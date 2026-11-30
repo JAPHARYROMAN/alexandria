@@ -49,10 +49,14 @@ export interface NewEdition {
 }
 
 type Target = { work_id: string } | { edition_id: string } | { agent_id: string };
+const TARGET_COLUMNS: ReadonlySet<string> = new Set(["work_id", "edition_id", "agent_id"]);
 
 export async function attachIdentifier(tx: Sql, target: Target, input: IdentifierInput): Promise<void> {
   const scope = IDENTIFIER_SCOPES[input.type];
-  const col = Object.keys(target)[0] as "work_id" | "edition_id" | "agent_id";
+  const keys = Object.keys(target);
+  const col = keys[0] as "work_id" | "edition_id" | "agent_id";
+  if (keys.length !== 1 || !TARGET_COLUMNS.has(col))
+    throw new Error("identifier target must be one of work_id, edition_id, agent_id");
   if (scope !== "any" && `${scope}_id` !== col) {
     throw new Error(`identifier ${input.type} belongs on a ${scope}, not ${col.replace("_id", "")}`);
   }

@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { describe, test } from "node:test";
-import { claim } from "../../src/compute/jobs.ts";
+import { evaluateRights } from "../../src/admission/rights.ts";
+import { claim, insertJob } from "../../src/compute/jobs.ts";
 import {
   approveSource,
   disableSource,
@@ -89,9 +90,70 @@ describe("source registry (M01-T11)", () => {
        values ('example-source', 'r1', 'work', now(), $1, 't', $2)`,
       ["f".repeat(64), rows[0]?.id],
     );
+    const work = { kind: "work", id: rows[0]?.id as string } as const;
+    assert.equal((await evaluateRights(db, work, "index_metadata")).reason, "source_policy");
     await disableSource(db, admin, "example-source", "maintenance");
     const left = await db.query("select 1 from source_record where source_id = 'example-source'");
     assert.equal(left.rows.length, 1);
+    // ...and they stay searchable: metadata rights from the approved policy still hold.
+    assert.equal((await evaluateRights(db, work, "index_metadata")).reason, "source_policy");
+    assert.equal((await evaluateRights(db, work, "discover")).allowed, true);
+    await db.close();
+  });
+
+  test("narrowing a policy stops work queued before the change (review H3)", async () => {
+    const { db, admin } = await setup();
+    await importRegistry(db, admin, "sources:\n- name: Example Source\n");
+    await approveSource(db, admin, "example-source", {
+      ...REVIEW,
+      permittedOperations: ["discover", "acquire"],
+    });
+    const queued = await enqueueSourceJob(db, admin, "example-source", {
+      kind: "fetch",
+      operation: "acquire",
+      payload: {},
+      idempotencyKey: "ex:acq",
+    });
+    await disableSource(db, admin, "example-source", "terms changed");
+    await approveSource(db, admin, "example-source", REVIEW); // discover + index_metadata only
+    const queue = sourceQueue("example-source");
+    assert.equal(await claim(db, { queue, workerId: "w", leaseSeconds: 30 }), null);
+    const { rows } = await db.query<{ state: string; last_error_class: string }>(
+      "select state, last_error_class from job where id = $1",
+      [queued.id],
+    );
+    assert.deepEqual(rows[0], { state: "failed", last_error_class: "policy_denied" });
+    await db.close();
+  });
+
+  test("a job inserted around the enqueue gate is still refused at claim time (review M2)", async () => {
+    const { db, admin } = await setup();
+    await importRegistry(db, admin, "sources:\n- name: Example Source\n");
+    await approveSource(db, admin, "example-source", REVIEW);
+    const queue = sourceQueue("example-source");
+    const bad = await insertJob(db, {
+      queue,
+      kind: "x",
+      payload: { operation: "redistribute" },
+      idempotencyKey: "raw:1",
+    });
+    const noOp = await insertJob(db, { queue, kind: "x", idempotencyKey: "raw:2" });
+    const ok = await insertJob(db, {
+      queue,
+      kind: "x",
+      payload: { operation: "discover" },
+      idempotencyKey: "raw:3",
+    });
+    const claimed = await claim(db, { queue, workerId: "w", leaseSeconds: 30 });
+    assert.equal(claimed?.id, ok.id, "only the permitted operation is handed to a worker");
+    const { rows } = await db.query<{ id: number; state: string }>(
+      "select id::int as id, state from job where id = any($1) order by id",
+      [[bad.id, noOp.id]],
+    );
+    assert.deepEqual(
+      rows.map((r) => r.state),
+      ["failed", "failed"],
+    );
     await db.close();
   });
 

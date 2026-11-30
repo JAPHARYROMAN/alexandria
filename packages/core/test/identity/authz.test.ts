@@ -70,6 +70,13 @@ describe("authorization (M01-T10)", () => {
   test("missing or weak session secret fails closed (no fallback secret)", () => {
     assert.throws(() => loadSessionSecret({}), ConfigurationError);
     assert.throws(() => loadSessionSecret({ [SESSION_SECRET_ENV]: "your-secret-key" }), ConfigurationError);
+    // Long enough but not random (review L3).
+    assert.throws(() => loadSessionSecret({ [SESSION_SECRET_ENV]: "A".repeat(43) }), /variety/);
+    assert.throws(
+      () =>
+        loadSessionSecret({ [SESSION_SECRET_ENV]: Buffer.from("changeme".repeat(6)).toString("base64url") }),
+      /variety/,
+    );
     const ok = loadSessionSecret({ [SESSION_SECRET_ENV]: randomBytes(32).toString("base64url") });
     assert.equal(ok.length, 32);
   });

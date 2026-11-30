@@ -10,6 +10,8 @@ export class InvalidSessionError extends Error {}
 
 export const SESSION_SECRET_ENV = "ALEXANDRIA_SESSION_SECRET";
 const MIN_SECRET_BYTES = 32;
+/** 32 random bytes have ~30 distinct values; fewer than 16 means a typed or repeated "secret". */
+const MIN_DISTINCT_BYTES = 16;
 
 export function loadSessionSecret(env: Record<string, string | undefined> = process.env): Buffer {
   const raw = env[SESSION_SECRET_ENV];
@@ -22,6 +24,11 @@ export function loadSessionSecret(env: Record<string, string | undefined> = proc
   if (secret.length < MIN_SECRET_BYTES) {
     throw new ConfigurationError(
       `${SESSION_SECRET_ENV} must be base64url of at least ${MIN_SECRET_BYTES} random bytes`,
+    );
+  }
+  if (new Set(secret).size < MIN_DISTINCT_BYTES) {
+    throw new ConfigurationError(
+      `${SESSION_SECRET_ENV} has too little variety to be random; generate one with crypto.randomBytes(32)`,
     );
   }
   return secret;

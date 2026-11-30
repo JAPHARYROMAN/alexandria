@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import { evaluateRights, recordRightsDecision } from "../../src/admission/rights.ts";
 import { parseHistoricalDate } from "../../src/catalogue/historical-date.ts";
-import { createEdition, createWork } from "../../src/catalogue/works.ts";
+import { attachIdentifier, createEdition, createWork } from "../../src/catalogue/works.ts";
 import { loadActor } from "../../src/identity/authz.ts";
 import { freshDb, insertPrincipal, rejectsWithConstraint } from "../helpers.ts";
 
@@ -186,6 +186,47 @@ describe("canonical schema (M01-T03)", () => {
     );
     const workLevel = await evaluateRights(db, { kind: "work", id: workId }, "redistribute");
     assert.equal(workLevel.allowed, false, "edition rights do not leak to the work");
+    await db.close();
+  });
+  test("historical-date check: components and precision must agree with the interval (review L5)", async () => {
+    const db = await freshDb();
+    const bad: Array<[string, number, number, string]> = [
+      ["day precision spanning two days", 18590101, 18590102, "day"],
+      ["month 13", 18591301, 18591331, "range"],
+      ["day 0", 18590100, 18590131, "range"],
+      ["month precision across months", 18590101, 18590228, "month"],
+      ["year precision across years", 18590101, 18601231, "year"],
+    ];
+    for (const [label, e, l, p] of bad) {
+      await assert.rejects(
+        db.query(
+          `insert into work(title, title_normalized, created_earliest, created_latest, created_precision, created_circa)
+           values ('t', 't', $1, $2, $3, false)`,
+          [e, l, p],
+        ),
+        /check constraint/,
+        label,
+      );
+    }
+    // BCE keys (negative) with valid components are accepted: 300 BCE = astronomical -299.
+    const bce = parseHistoricalDate("300 BCE");
+    await db.query(
+      `insert into work(title, title_normalized, created_earliest, created_latest, created_precision, created_circa)
+       values ('t', 't', $1, $2, 'year', false)`,
+      [bce.earliest, bce.latest],
+    );
+    await db.close();
+  });
+
+  test("attachIdentifier refuses an unknown target column (review L4)", async () => {
+    const db = await freshDb();
+    await assert.rejects(
+      attachIdentifier(db, { "work_id) values (null); --": "x" } as never, {
+        type: "doi",
+        value: "10.1000/x",
+      }),
+      /identifier target/,
+    );
     await db.close();
   });
 });

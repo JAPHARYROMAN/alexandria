@@ -3,8 +3,15 @@
 // Guarantees:
 //   - a job is held by at most one live lease (row lock + FOR UPDATE SKIP LOCKED);
 //   - an expired lease is reclaimable; exhausted attempts go to dead_letter, never silently dropped;
-//   - completion commits the job's effects and its success in ONE transaction, guarded by
-//     lease ownership, so a worker that lost its lease cannot also commit results (exactly-once effects).
+//   - every claim gets a fresh lease token (fencing token); heartbeat, complete and fail must present
+//     it, so a stale execution can never act on a later lease, even with the same worker id;
+//   - completion commits the job's effects and its success in ONE transaction, only while the lease
+//     is held and unexpired, so a worker that lost its lease cannot also commit results;
+//   - source jobs pass the source policy gate (AX-039) again at claim time, so narrowing or disabling a
+//     source's policy also stops work that was queued before the change.
+// Limitation: proven on single-connection PGlite only; multi-connection contention needs B-01.
+
+import { randomUUID } from "node:crypto";
 import { type Actor, authorize } from "../identity/authz.ts";
 import { recordAudit, sha256Json } from "../platform/audit.ts";
 import type { Sql } from "../platform/db.ts";
@@ -21,6 +28,7 @@ export interface Job {
   state: JobState;
   attempts: number;
   max_attempts: number;
+  /** Fencing token for this claim: pass it to heartbeat/complete/fail. */
   lease_owner: string | null;
   correlation_id: string;
 }
@@ -40,7 +48,26 @@ export interface EnqueueInput {
   delaySeconds?: number;
 }
 
-export async function enqueue(sql: Sql, input: EnqueueInput): Promise<{ id: number; created: boolean }> {
+/** Queue names reserved for source jobs; only enqueueSourceJob (policy-checked) may target them. */
+export const SOURCE_QUEUE_PREFIX = "source:";
+
+export async function enqueue(
+  sql: Sql,
+  actor: Actor,
+  input: EnqueueInput,
+): Promise<{ id: number; created: boolean }> {
+  authorize(actor, "job.enqueue");
+  if (input.queue.startsWith(SOURCE_QUEUE_PREFIX) || input.sourceId !== undefined) {
+    throw new Error("source jobs must be enqueued through enqueueSourceJob (policy gate)");
+  }
+  return insertJob(sql, input);
+}
+
+/**
+ * Inserts a job without authorization or policy checks. Internal to the platform: callers must have
+ * performed both (enqueueSourceJob does). Even so, claim() re-checks source policy for source jobs.
+ */
+export async function insertJob(sql: Sql, input: EnqueueInput): Promise<{ id: number; created: boolean }> {
   const { rows } = await sql.query<{ id: number }>(
     `insert into job(queue, kind, payload, idempotency_key, source_id, priority, max_attempts, run_after)
      values ($1, $2, $3, $4, $5, $6, $7, now() + make_interval(secs => $8))
@@ -72,10 +99,32 @@ export interface ClaimOptions {
   leaseSeconds: number;
 }
 
-/** Claims the next runnable job, or returns null. Expired, exhausted leases are dead-lettered first. */
+/**
+ * Claims the next runnable job, or returns null. Expired, exhausted leases are dead-lettered first;
+ * source jobs whose source is no longer approved for the job's operation are failed with
+ * `policy_denied` instead of being handed to a worker.
+ */
 export async function claim(db: Sql, o: ClaimOptions): Promise<Job | null> {
   if (!(o.leaseSeconds > 0)) throw new Error("leaseSeconds must be positive");
+  const token = `${o.workerId}#${randomUUID()}`;
   return db.transaction(async (tx) => {
+    await tx.query(
+      `update job j set state = 'failed', lease_owner = null, lease_expires_at = null,
+              last_error_class = 'policy_denied',
+              last_error = 'source not approved for this operation at claim time',
+              finished_at = now(), updated_at = now()
+        where j.queue = $1
+          and not exists (select 1 from queue_control q where q.queue = j.queue and q.paused)
+          and ((j.state = 'queued' and j.run_after <= now())
+               or (j.state in ('leased', 'running') and j.lease_expires_at < now()))
+          and (j.source_id is not null or j.queue like 'source:%')
+          and not exists (
+            select 1 from source s
+             where s.id = coalesce(j.source_id, substr(j.queue, 8))
+               and s.status = 'approved'
+               and (j.payload ->> 'operation') = any(s.permitted_operations))`,
+      [o.queue],
+    );
     await tx.query(
       `update job set state = 'dead_letter', lease_owner = null, lease_expires_at = null,
               last_error_class = coalesce(last_error_class, 'lease_expired'),
@@ -98,7 +147,7 @@ export async function claim(db: Sql, o: ClaimOptions): Promise<Job | null> {
            for update skip locked
            limit 1)
         returning ${JOB_COLUMNS}`,
-      [o.queue, o.workerId, o.leaseSeconds],
+      [o.queue, token, o.leaseSeconds],
     );
     return rows[0] ?? null;
   });
@@ -108,14 +157,14 @@ export async function claim(db: Sql, o: ClaimOptions): Promise<Job | null> {
 export async function heartbeat(
   db: Sql,
   jobId: number,
-  workerId: string,
+  leaseToken: string,
   leaseSeconds: number,
 ): Promise<boolean> {
   const r = await db.query(
     `update job set state = 'running', lease_expires_at = now() + make_interval(secs => $3),
             last_heartbeat_at = now(), updated_at = now()
       where id = $1 and lease_owner = $2 and state in ('leased', 'running') and lease_expires_at > now()`,
-    [jobId, workerId, leaseSeconds],
+    [jobId, leaseToken, leaseSeconds],
   );
   return r.affectedRows === 1;
 }
@@ -123,30 +172,30 @@ export async function heartbeat(
 export class LeaseLostError extends Error {}
 
 /**
- * Commits `effects` and marks the job succeeded atomically, only if this worker still owns the lease.
- * Returns false (and commits nothing) if the lease was lost.
+ * Commits `effects` and marks the job succeeded atomically, only while `leaseToken` still holds an
+ * unexpired lease. Returns false (and commits nothing) if the lease was lost or has expired.
  */
 export async function complete(
   db: Sql,
   jobId: number,
-  workerId: string,
+  leaseToken: string,
   result: Record<string, unknown>,
   effects?: (tx: Sql) => Promise<void>,
 ): Promise<boolean> {
   try {
     return await db.transaction(async (tx) => {
       const owned = await tx.query(
-        "select 1 from job where id = $1 and lease_owner = $2 and state in ('leased', 'running') for update",
-        [jobId, workerId],
+        `select 1 from job where id = $1 and lease_owner = $2 and state in ('leased', 'running')
+           and lease_expires_at > now() for update`,
+        [jobId, leaseToken],
       );
-      if (owned.rows.length !== 1)
-        throw new LeaseLostError(`job ${jobId} is no longer leased by ${workerId}`);
+      if (owned.rows.length !== 1) throw new LeaseLostError(`job ${jobId}: lease ${leaseToken} is not held`);
       if (effects) await effects(tx);
       await tx.query(
         `update job set state = 'succeeded', result = $3, result_sha256 = $4, lease_owner = null,
                 lease_expires_at = null, finished_at = now(), updated_at = now()
           where id = $1 and lease_owner = $2`,
-        [jobId, workerId, JSON.stringify(result), sha256Json(result)],
+        [jobId, leaseToken, JSON.stringify(result), sha256Json(result)],
       );
       return true;
     });
@@ -179,14 +228,14 @@ export function backoffSeconds(attempt: number, o: BackoffOptions = {}): number 
 export async function fail(
   db: Sql,
   jobId: number,
-  workerId: string,
+  leaseToken: string,
   f: FailureInput,
   backoff: BackoffOptions = {},
 ): Promise<JobState | null> {
   return db.transaction(async (tx) => {
     const { rows } = await tx.query<{ attempts: number; max_attempts: number }>(
       "select attempts, max_attempts from job where id = $1 and lease_owner = $2 and state in ('leased','running') for update",
-      [jobId, workerId],
+      [jobId, leaseToken],
     );
     const j = rows[0];
     if (!j) return null;
@@ -197,7 +246,7 @@ export async function fail(
               run_after = case when $3 = 'queued' then now() + make_interval(secs => $6) else run_after end,
               finished_at = case when $3 = 'queued' then null else now() end, updated_at = now()
         where id = $1 and lease_owner = $2`,
-      [jobId, workerId, next, f.errorClass, f.message.slice(0, 2000), backoffSeconds(j.attempts, backoff)],
+      [jobId, leaseToken, next, f.errorClass, f.message.slice(0, 2000), backoffSeconds(j.attempts, backoff)],
     );
     return next;
   });
@@ -256,9 +305,10 @@ export type RunOnceOutcome =
 export async function runOnce(db: Sql, o: RunOnceOptions): Promise<RunOnceOutcome> {
   const job = await claim(db, o);
   if (!job) return { status: "idle" };
+  const lease = job.lease_owner as string;
   const handler = o.handlers[job.kind];
   if (!handler) {
-    const next = await fail(db, job.id, o.workerId, {
+    const next = await fail(db, job.id, lease, {
       errorClass: "unknown_kind",
       message: `no handler for ${job.kind}`,
       retryable: false,
@@ -268,7 +318,7 @@ export async function runOnce(db: Sql, o: RunOnceOptions): Promise<RunOnceOutcom
   let lost = false;
   const timer = setInterval(
     () => {
-      heartbeat(db, job.id, o.workerId, o.leaseSeconds).then(
+      heartbeat(db, job.id, lease, o.leaseSeconds).then(
         (ok) => {
           if (!ok) lost = true;
         },
@@ -282,11 +332,11 @@ export async function runOnce(db: Sql, o: RunOnceOptions): Promise<RunOnceOutcom
   try {
     const outcome = await handler(job);
     if (lost) return { status: "lease_lost", jobId: job.id };
-    const ok = await complete(db, job.id, o.workerId, outcome.result, outcome.effects);
+    const ok = await complete(db, job.id, lease, outcome.result, outcome.effects);
     return ok ? { status: "succeeded", jobId: job.id } : { status: "lease_lost", jobId: job.id };
   } catch (e) {
     const err = e as Error;
-    const next = await fail(db, job.id, o.workerId, {
+    const next = await fail(db, job.id, lease, {
       errorClass: err.name || "Error",
       message: err.message,
       retryable: !(e instanceof PermanentJobError),

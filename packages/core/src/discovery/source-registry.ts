@@ -3,7 +3,7 @@
 // policy review; disabling preserves every existing record (AX-034.01).
 import { parse } from "yaml";
 import type { RightsAction } from "../admission/rights.ts";
-import { enqueue } from "../compute/jobs.ts";
+import { insertJob } from "../compute/jobs.ts";
 import { type Actor, actorPrincipalId, authorize } from "../identity/authz.ts";
 import { recordAudit } from "../platform/audit.ts";
 import { maybeOne, type Sql } from "../platform/db.ts";
@@ -185,7 +185,7 @@ export async function enqueueSourceJob(
     if (!s.permitted_operations.includes(input.operation)) {
       throw new SourceNotActiveError(`source ${sourceId} policy does not permit ${input.operation}`);
     }
-    const job = await enqueue(tx, {
+    const job = await insertJob(tx, {
       queue: sourceQueue(sourceId),
       kind: input.kind,
       payload: { ...input.payload, operation: input.operation },

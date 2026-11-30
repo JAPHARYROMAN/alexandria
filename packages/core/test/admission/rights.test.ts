@@ -43,9 +43,6 @@ describe("rights evaluation (M01-T06)", () => {
         basis: "test",
       });
       row.granted = (await evaluateRights(db, obj, action)).allowed;
-      row.expired = (
-        await evaluateRights(db, obj, action, { at: new Date(Date.now() + 86400e3 * 365 * 100) })
-      ).allowed;
       await revokeRightsDecision(db, reviewer, granted, "test revocation");
       row.revoked = (await evaluateRights(db, obj, action)).allowed;
       // expiry: a grant that expires tomorrow is inactive the day after
@@ -56,14 +53,14 @@ describe("rights evaluation (M01-T06)", () => {
         basis: "time-limited",
         expiresAt: new Date(Date.now() + 86400e3),
       });
-      row.expiredReal = (
+      row.expired = (
         await evaluateRights(db, obj, action, { at: new Date(Date.now() + 2 * 86400e3) })
       ).allowed;
     }
     for (const action of RIGHTS_ACTIONS) {
       assert.deepEqual(
         results[action],
-        { unknown: false, granted: true, expired: true, revoked: false, expiredReal: false },
+        { unknown: false, granted: true, revoked: false, expired: false },
         action,
       );
     }
@@ -116,11 +113,122 @@ describe("rights evaluation (M01-T06)", () => {
     });
     assert.equal((await evaluateRights(db, obj, "acquire")).reason, "unknown_rights");
     await db.query("update source set status = 'disabled', disabled_reason = 'test' where id = 'src'");
-    assert.equal(
-      (await evaluateRights(db, obj, "index_metadata")).allowed,
-      false,
-      "disabled source grants nothing",
+    // M01-T11: disabling stops new requests but keeps catalogued records searchable.
+    assert.equal((await evaluateRights(db, obj, "index_metadata")).reason, "source_policy");
+    assert.equal((await evaluateRights(db, obj, "acquire")).allowed, false);
+    // A source that was never approved confers nothing, even with operations listed.
+    await db.query(
+      `insert into source(id, name, status, permitted_operations, disabled_reason)
+       values ('never', 'Never approved', 'disabled', '{discover,index_metadata}', 'x')`,
     );
+    const { rows } = await db.query<{ id: string }>(
+      "insert into edition(work_id, title) values ($1, 'other') returning id",
+      [workId],
+    );
+    const other = rows[0]?.id as string;
+    await db.query(
+      `insert into source_record(source_id, external_id, record_kind, observed_at, raw_sha256, connector_version, edition_id)
+       values ('never', 'n1', 'edition', now(), $1, 't', $2)`,
+      ["c".repeat(64), other],
+    );
+    assert.equal((await evaluateRights(db, { kind: "edition", id: other }, "discover")).allowed, false);
+    await db.close();
+  });
+
+  test("source-policy fallback ignores withdrawn/restricted/quarantined records and record-level denials (review M3)", async () => {
+    const { db, reviewer, workId } = await setup();
+    const admin = await insertPrincipal(db, ["admin"], "admin");
+    await db.query(
+      `insert into source(id, name, status, permitted_operations, allowed_hosts, rate_limit_per_minute, policy_urls,
+         policy_reviewed_on, policy_reviewer, approved_by, approved_at)
+       values ('src', 'Src', 'approved', '{discover,index_metadata}', '{example.org}', 60, '{https://example.org/terms}',
+         '2026-11-30', 'test', $1, now())`,
+      [admin],
+    );
+    const insertRecord = async (ext: string, state: string) => {
+      const { rows } = await db.query<{ id: string }>(
+        `insert into source_record(source_id, external_id, record_kind, observed_at, raw_sha256, connector_version, work_id, state)
+         values ('src', $1, 'work', now(), $2, 't', $3, $4) returning id`,
+        [ext, "c".repeat(64), workId, state],
+      );
+      return rows[0]?.id as string;
+    };
+    const work = { kind: "work", id: workId } as const;
+    for (const state of ["withdrawn", "restricted", "quarantined"]) {
+      await insertRecord(`r-${state}`, state);
+      assert.equal((await evaluateRights(db, work, "discover")).allowed, false, state);
+    }
+    const denied = await insertRecord("r-denied", "metadata_accepted");
+    await recordRightsDecision(db, reviewer, {
+      object: { kind: "source_record", id: denied },
+      action: "discover",
+      decision: "denied",
+      basis: "takedown request",
+    });
+    assert.equal(
+      (await evaluateRights(db, { kind: "source_record", id: denied }, "discover")).allowed,
+      false,
+    );
+    assert.equal((await evaluateRights(db, work, "discover")).allowed, false, "not via the denied record");
+    assert.equal(
+      (await evaluateRights(db, work, "index_metadata")).reason,
+      "source_policy",
+      "other actions unaffected",
+    );
+    await db.close();
+  });
+
+  test("no jurisdiction given: any country's denial applies, only global grants count (review M4)", async () => {
+    const { db, reviewer, editionId } = await setup();
+    const obj = { kind: "edition", id: editionId } as const;
+    await recordRightsDecision(db, reviewer, {
+      object: obj,
+      action: "acquire",
+      decision: "granted",
+      basis: "license",
+    });
+    await recordRightsDecision(db, reviewer, {
+      object: obj,
+      action: "acquire",
+      decision: "denied",
+      basis: "court order",
+      jurisdiction: "DE",
+    });
+    await recordRightsDecision(db, reviewer, {
+      object: obj,
+      action: "preserve",
+      decision: "granted",
+      basis: "national exception",
+      jurisdiction: "FR",
+    });
+    assert.equal((await evaluateRights(db, obj, "acquire")).allowed, false);
+    assert.equal((await evaluateRights(db, obj, "acquire", { jurisdiction: "US" })).allowed, true);
+    assert.equal((await evaluateRights(db, obj, "preserve")).allowed, false, "a country grant is not global");
+    assert.equal((await evaluateRights(db, obj, "preserve", { jurisdiction: "FR" })).allowed, true);
+    await assert.rejects(evaluateRights(db, obj, "preserve", { jurisdiction: "global" }), /ISO 3166/);
+    await db.close();
+  });
+
+  test("point-in-time evaluation honours revocation time (review L2)", async () => {
+    const { db, reviewer, editionId } = await setup();
+    const obj = { kind: "edition", id: editionId } as const;
+    await recordRightsDecision(db, reviewer, {
+      object: obj,
+      action: "transform",
+      decision: "granted",
+      basis: "license",
+    });
+    const denial = await recordRightsDecision(db, reviewer, {
+      object: obj,
+      action: "transform",
+      decision: "denied",
+      basis: "dispute",
+    });
+    const duringDenial = new Date();
+    await new Promise((r) => setTimeout(r, 20));
+    await revokeRightsDecision(db, reviewer, denial, "dispute resolved");
+    assert.equal((await evaluateRights(db, obj, "transform", { at: duringDenial })).allowed, false);
+    assert.equal((await evaluateRights(db, obj, "transform")).allowed, true);
     await db.close();
   });
 

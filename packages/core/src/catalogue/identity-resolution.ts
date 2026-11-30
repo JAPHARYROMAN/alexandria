@@ -2,7 +2,10 @@
 //   - exact persistent identifiers that point at exactly one active work → automatic link;
 //   - identifiers pointing at several works → conflict (no link, merge candidate for review);
 //   - similarity (title, creators, date) → merge *candidate* only; never an automatic merge;
-//   - merges keep the merged work's row and record a manifest so split restores it exactly.
+//   - only ACTIVE works are matched or proposed; a withdrawn work is never a target;
+//   - merges keep the merged work's row and record a manifest so split restores it exactly;
+//   - merges are refused while the merged work carries an active rights denial (it would otherwise be
+//     silently dropped: rights never transfer between works), and splits must be undone LIFO.
 import { type Actor, actorPrincipalId, authorize } from "../identity/authz.ts";
 import { recordAudit } from "../platform/audit.ts";
 import { maybeOne, type Sql } from "../platform/db.ts";
@@ -47,16 +50,17 @@ export type Resolution =
 
 export const CANDIDATE_THRESHOLD = 0.75;
 
-/** Follows merged_into to the active survivor. */
-async function survivorOf(sql: Sql, workId: string): Promise<string> {
+/** Follows merged_into to the survivor; returns null unless that survivor is active. */
+async function activeSurvivorOf(sql: Sql, workId: string): Promise<string | null> {
   let current = workId;
   for (let hops = 0; hops < 32; hops++) {
-    const w = await maybeOne<{ merged_into: string | null }>(
+    const w = await maybeOne<{ merged_into: string | null; lifecycle: string }>(
       sql,
-      "select merged_into from work where id = $1",
+      "select merged_into, lifecycle from work where id = $1",
       [current],
     );
-    if (!w?.merged_into) return current;
+    if (!w) return null;
+    if (!w.merged_into) return w.lifecycle === "active" ? current : null;
     current = w.merged_into;
   }
   throw new Error(`merge chain too deep from ${workId}`);
@@ -95,8 +99,15 @@ export async function resolveWork(sql: Sql, obs: Observation): Promise<Resolutio
         where i.type = $1 and i.value = $2 and coalesce(i.work_id, e.work_id) is not null`,
       [ident.type, value],
     );
-    if (rows.length > 0) via.push({ type: ident.type, value });
-    for (const r of rows) workIds.add(await survivorOf(sql, r.work_id));
+    let hit = false;
+    for (const r of rows) {
+      const w = await activeSurvivorOf(sql, r.work_id);
+      if (w) {
+        workIds.add(w);
+        hit = true;
+      }
+    }
+    if (hit) via.push({ type: ident.type, value });
   }
   if (workIds.size === 1) return { outcome: "matched", workId: [...workIds][0] as string, via };
   if (workIds.size > 1) return { outcome: "conflict", workIds: [...workIds].sort(), via };
@@ -127,8 +138,10 @@ export async function resolveWork(sql: Sql, obs: Observation): Promise<Resolutio
       [obs.contentSha256],
     );
     for (const r of same) {
+      const w = await activeSurvivorOf(sql, r.work_id);
+      if (!w || candidates.some((c) => c.workId === w)) continue;
       candidates.push({
-        workId: await survivorOf(sql, r.work_id),
+        workId: w,
         score: 0.9,
         evidence: { title: 0, creators: 0, date: null, identicalBytes: true },
       });
@@ -153,24 +166,64 @@ export async function resolveWork(sql: Sql, obs: Observation): Promise<Resolutio
   return { outcome: "unmatched", candidates };
 }
 
+/** Records a possible duplicate pair for review (never merges). Contributors and system resolvers may propose. */
 export async function proposeMergeCandidate(
-  sql: Sql,
+  db: Sql,
+  actor: Actor,
   workA: string,
   workB: string,
   score: number,
   evidence: Record<string, unknown>,
 ): Promise<string> {
+  authorize(actor, "catalogue.contribute");
   if (workA === workB) throw new Error("cannot propose a work as its own duplicate");
   const [a, b] = workA < workB ? [workA, workB] : [workB, workA];
-  const { rows } = await sql.query<{ id: string }>(
-    `insert into merge_candidate(work_a, work_b, score, evidence) values ($1, $2, $3, $4)
-     on conflict (work_a, work_b) do update set score = greatest(merge_candidate.score, excluded.score)
-     returning id`,
-    [a, b, score, JSON.stringify(evidence)],
-  );
-  const id = rows[0]?.id;
-  if (!id) throw new Error("merge candidate upsert returned no id");
-  return id;
+  return db.transaction(async (tx) => {
+    const { rows } = await tx.query<{ id: string }>(
+      `insert into merge_candidate(work_a, work_b, score, evidence) values ($1, $2, $3, $4)
+       on conflict (work_a, work_b) do update set score = greatest(merge_candidate.score, excluded.score)
+       returning id`,
+      [a, b, score, JSON.stringify(evidence)],
+    );
+    const id = rows[0]?.id;
+    if (!id) throw new Error("merge candidate upsert returned no id");
+    await recordAudit(tx, {
+      actor,
+      action: "identity.propose_candidate",
+      objectKind: "merge_candidate",
+      objectId: id,
+      details: { workA: a, workB: b, score, evidence },
+    });
+    return id;
+  });
+}
+
+/** A reviewer rejects a proposed pair: they are not the same work. */
+export async function rejectMergeCandidate(
+  db: Sql,
+  actor: Actor,
+  candidateId: string,
+  rationale: string,
+): Promise<void> {
+  authorize(actor, "identity.review_candidate");
+  const by = actorPrincipalId(actor);
+  if (!by) throw new Error("candidate review requires a named reviewer");
+  if (rationale.trim().length === 0) throw new Error("rejection rationale is required");
+  await db.transaction(async (tx) => {
+    const r = await tx.query(
+      `update merge_candidate set status = 'rejected', reviewed_by = $2, reviewed_at = now()
+        where id = $1 and status = 'open' returning id`,
+      [candidateId, by],
+    );
+    if (r.rows.length !== 1) throw new MergeConflictError(`candidate ${candidateId} is not open`);
+    await recordAudit(tx, {
+      actor,
+      action: "identity.reject_candidate",
+      objectKind: "merge_candidate",
+      objectId: candidateId,
+      details: { rationale },
+    });
+  });
 }
 
 interface Manifest {
@@ -180,6 +233,8 @@ interface Manifest {
   artifacts: string[];
   workAgents: Array<{ agent_id: string; role: string }>;
   workDomains: string[];
+  /** The reviewed merge_candidate this merge accepted; reopened on split. */
+  candidateId?: string | null;
 }
 
 export class MergeConflictError extends Error {}
@@ -193,6 +248,7 @@ export async function mergeWorks(
   candidateId?: string,
 ): Promise<string> {
   authorize(actor, "identity.merge");
+  if (candidateId) authorize(actor, "identity.review_candidate");
   const by = actorPrincipalId(actor);
   if (!by) throw new Error("merges require a named reviewer");
   if (rationale.trim().length === 0) throw new Error("merge rationale is required");
@@ -205,14 +261,42 @@ export async function mergeWorks(
     if (works.length !== 2 || works.some((w) => w.lifecycle !== "active")) {
       throw new MergeConflictError("both works must exist and be active");
     }
+    if (candidateId) {
+      const [a, b] = survivorId < mergedId ? [survivorId, mergedId] : [mergedId, survivorId];
+      const c = await maybeOne<{ status: string }>(
+        tx,
+        "select status from merge_candidate where id = $1 and work_a = $2 and work_b = $3 for update",
+        [candidateId, a, b],
+      );
+      if (!c) throw new MergeConflictError(`candidate ${candidateId} is not about these two works`);
+      if (c.status !== "open") throw new MergeConflictError(`candidate ${candidateId} is ${c.status}`);
+    }
+    // Rights never transfer between works: a denial on the merged work would stop applying to
+    // anything once its editions hang off the survivor. Refuse until a reviewer re-decides it.
+    const denials = await tx.query<{ id: string }>(
+      `select id from rights_decision
+        where work_id = $1 and decision = 'denied' and revoked_at is null
+          and (expires_at is null or expires_at > now())`,
+      [mergedId],
+    );
+    if (denials.rows.length > 0) {
+      throw new MergeConflictError(
+        `work ${mergedId} has ${denials.rows.length} active rights denial(s); record them on the survivor or revoke them before merging`,
+      );
+    }
     const ids = async <T>(q: string): Promise<T[]> =>
       (await tx.query<{ v: T }>(q, [mergedId, survivorId])).rows.map((r) => r.v);
     const manifest: Manifest = {
       editions: await ids<string>(
         "update edition set work_id = $2, updated_at = now() where work_id = $1 returning id as v",
       ),
+      // An identifier the survivor already carries stays on the merged row (it still resolves to the
+      // survivor via merged_into); moving it would violate identifier_assignment_uq.
       identifiers: await ids<number>(
-        "update identifier set work_id = $2 where work_id = $1 returning id::int as v",
+        `update identifier set work_id = $2 where work_id = $1
+           and not exists (select 1 from identifier s where s.work_id = $2
+                             and s.type = identifier.type and s.value = identifier.value)
+         returning id::int as v`,
       ),
       sourceRecords: await ids<string>(
         "update source_record set work_id = $2 where work_id = $1 returning id as v",
@@ -235,6 +319,7 @@ export async function mergeWorks(
           [mergedId, survivorId],
         )
       ).rows.map((r) => r.domain_code),
+      candidateId: candidateId ?? null,
     };
     await tx.query(
       "update work set lifecycle = 'merged', merged_into = $2, updated_at = now() where id = $1",
@@ -290,6 +375,19 @@ export async function splitMerge(db: Sql, actor: Actor, mergeId: string, rationa
     if (survivor?.lifecycle !== "active") {
       throw new MergeConflictError("survivor is no longer active; reverse its later merge first");
     }
+    // LIFO: a later merge into the same survivor may depend on rows this one moved (e.g. a shared
+    // author it left in place because this merge had already put one there).
+    const later = await tx.query<{ id: string }>(
+      `select l.id from work_merge l join work_merge m on m.id = $1
+        where l.survivor_id = m.survivor_id and l.id <> m.id and l.reversed_at is null
+          and l.seq > m.seq`,
+      [mergeId],
+    );
+    if (later.rows.length > 0) {
+      throw new MergeConflictError(
+        `reverse later merge(s) into this survivor first: ${later.rows.map((r) => r.id).join(", ")}`,
+      );
+    }
     const back = m.merged_id;
     const mf = m.manifest;
     await tx.query("update edition set work_id = $1, updated_at = now() where id = any($2)", [
@@ -318,6 +416,12 @@ export async function splitMerge(db: Sql, actor: Actor, mergeId: string, rationa
       mergeId,
       by,
     ]);
+    if (mf.candidateId) {
+      await tx.query(
+        "update merge_candidate set status = 'open', reviewed_by = null, reviewed_at = null where id = $1",
+        [mf.candidateId],
+      );
+    }
     await recordAudit(tx, {
       actor,
       action: "identity.split",

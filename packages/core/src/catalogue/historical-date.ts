@@ -70,6 +70,21 @@ function toAstronomical(year: number, bce: boolean): number {
   return year;
 }
 
+const MONTHS = [
+  "january",
+  "february",
+  "march",
+  "april",
+  "may",
+  "june",
+  "july",
+  "august",
+  "september",
+  "october",
+  "november",
+  "december",
+];
+
 const CIRCA = /^(?:c\.|ca\.|circa|approx\.?|approximately|about|~)\s*/i;
 const BCE = /\s*(?:bce|b\.c\.e\.|bc|b\.c\.)$/i;
 const CE = /\s*(?:ce|c\.e\.|ad|a\.d\.)$/i;
@@ -149,8 +164,24 @@ function parseSingle(raw: string, inheritedBce: boolean): { e: number; l: number
   if (m?.[1] && m[2]) {
     if (bce) throw new Error("month-precision BCE dates are not supported in this form");
     const y = toAstronomical(Number(m[1]), false);
-    const mo = Number(m[2]);
-    if (mo < 1 || mo > 12) throw new Error("month out of range");
+    const tail = Number(m[2]);
+    // "1914-18" is a bibliographic abbreviated range; "1972-05" is ISO year-month. When the tail
+    // exceeds the year's last two digits ("1910-12") the abbreviated-range reading is possible: take
+    // the interval covering every plausible reading rather than guess the narrower one (Doc V).
+    if (tail > y % 100) {
+      const endYear = y - (y % 100) + tail;
+      return { e: dateKey(y, 1, 1), l: dateKey(endYear, 12, 31), p: "range" };
+    }
+    if (tail < 1 || tail > 12) throw new Error("month out of range");
+    return { e: dateKey(y, tail, 1), l: dateKey(y, tail, daysInMonth(y, tail)), p: "month" };
+  }
+  m = /^([a-z]{3,9})\.?\s+(\d{1,4})$/.exec(s);
+  if (m?.[1] && m[2]) {
+    const word = m[1];
+    const mo = MONTHS.findIndex((name) => name.startsWith(word)) + 1;
+    if (mo === 0) throw new Error("unrecognised month name");
+    if (bce) throw new Error("month-precision BCE dates are not supported in this form");
+    const y = toAstronomical(Number(m[2]), false);
     return { e: dateKey(y, mo, 1), l: dateKey(y, mo, daysInMonth(y, mo)), p: "month" };
   }
   m = /^(\d{1,6})$/.exec(s);
@@ -186,11 +217,14 @@ export function parseHistoricalDate(input: string): HistoricalDate {
   try {
     const deep = DEEP_TIME.exec(s);
     if (deep?.[1] && deep[2]) {
-      // Precision implied by stated significant digits: "4.5 Ga" means 4.45–4.55 Ga.
+      // Precision implied by stated significant digits: "4.5 Ga" means 4.45–4.55 Ga. Trailing zeros of a
+      // whole number are not taken as significant ("1000 ka" is read as coarsely as "1 Ma").
       const value = deep[1];
       const scale = DEEP_SCALE[deep[2].toLowerCase()] ?? 0;
-      const decimals = value.includes(".") ? (value.split(".")[1]?.length ?? 0) : 0;
-      const half = scale / 10 ** decimals / 2;
+      const unit = value.includes(".")
+        ? 10 ** -(value.split(".")[1]?.length ?? 0)
+        : 10 ** (/0*$/.exec(value)?.[0].length ?? 0);
+      const half = (scale * unit) / 2;
       const center = Number(value) * scale;
       const fromYear = Math.round(BEFORE_PRESENT_EPOCH - (center + half));
       const toYear = Math.round(BEFORE_PRESENT_EPOCH - (center - half));
@@ -230,6 +264,34 @@ function formatYear(y: number): string {
   return y <= 0 ? `${1 - y} BCE` : `${y}`;
 }
 
+function ordinalSuffix(n: number): string {
+  const t = n % 100;
+  if (t >= 11 && t <= 13) return `${n}th`;
+  return `${n}${["th", "st", "nd", "rd"][n % 10] ?? "th"}`;
+}
+
+/** Text for a decade/century/millennium interval that parses back to the same interval and precision. */
+function formatSpan(ey: number, ly: number, precision: DatePrecision): string | null {
+  const width = ly - ey + 1;
+  const ce = ey >= 1;
+  const bce = ly <= 0;
+  if (precision === "decade" && width === 10) {
+    if (ce && ey % 10 === 0) return `${ey}s`;
+    if (bce && (1 - ly) % 10 === 0) return `${1 - ly}s BCE`;
+  }
+  if (precision === "century" && width === 100) {
+    if (ce && ey % 100 === 0) return `${ey}s`;
+    if (ce && ey % 100 === 1) return `${ordinalSuffix((ey - 1) / 100 + 1)} century`;
+    if (bce && (1 - ly) % 100 === 0) return `${1 - ly}s BCE`;
+    if (bce && (1 - ly) % 100 === 1) return `${ordinalSuffix((1 - ey) / 100)} century BCE`;
+  }
+  if (precision === "millennium" && width === 1000) {
+    if (ce && ey % 1000 === 1) return `${ordinalSuffix((ey - 1) / 1000 + 1)} millennium`;
+    if (bce && (1 - ly) % 1000 === 1) return `${ordinalSuffix((1 - ey) / 1000)} millennium BCE`;
+  }
+  return null;
+}
+
 /** Human-readable rendering that never claims more precision than stored. */
 export function formatHistoricalDate(d: HistoricalDate): string {
   if (d.precision === "unknown" || d.earliest === null || d.latest === null) return "Date unknown";
@@ -240,12 +302,17 @@ export function formatHistoricalDate(d: HistoricalDate): string {
   switch (d.precision) {
     case "day":
       return `${prefix}${ey}-${pad(Math.floor(keyMonthDay(d.earliest) / 100))}-${pad(keyMonthDay(d.earliest) % 100)}`;
-    case "month":
-      return `${prefix}${ey}-${pad(Math.floor(keyMonthDay(d.earliest) / 100))}`;
+    case "month": {
+      const mo = Math.floor(keyMonthDay(d.earliest) / 100);
+      // ISO "YYYY-MM" only where it cannot be read as an abbreviated range (e.g. not "1910-12").
+      if (mo <= ey % 100) return `${prefix}${ey}-${pad(mo)}`;
+      const name = MONTHS[mo - 1] ?? "";
+      return `${prefix}${name.charAt(0).toUpperCase()}${name.slice(1)} ${ey}`;
+    }
     case "year":
       return `${prefix}${formatYear(ey)}`;
     default:
-      return `${prefix}${formatYear(ey)} – ${formatYear(ly)}`;
+      return `${prefix}${formatSpan(ey, ly, d.precision) ?? `${formatYear(ey)} – ${formatYear(ly)}`}`;
   }
 }
 

@@ -5,9 +5,18 @@
 //      text is not public domain because the original is — AX-024 scenario).
 //   2. An active denial overrides any grant.
 //   3. An active (unrevoked, unexpired, jurisdiction-matching) grant permits.
-//   4. Otherwise rights are unknown: acquire/preserve/redistribute/transform are
-//      denied; discover/index_metadata are permitted only where an APPROVED
-//      source whose policy lists that operation supplied the object.
+//      "Active" is judged at the evaluation instant: a decision revoked after
+//      `at` still counts when evaluating `at`.
+//   4. Jurisdiction: with a jurisdiction, global and that country's decisions
+//      apply. Without one, EVERY country's denial applies (deny wins under
+//      uncertainty) and only global grants count.
+//   5. Otherwise rights are unknown: acquire/preserve/redistribute/transform are
+//      denied; discover/index_metadata are permitted only through a source
+//      record that (a) came from a source whose policy, as approved, lists that
+//      operation — the source may since have been disabled: disabling stops new
+//      requests but keeps already-catalogued records searchable (M01-T11) —
+//      (b) is not withdrawn, restricted or quarantined, and (c) carries no
+//      active denial of that action itself.
 import { type Actor, actorPrincipalId, authorize } from "../identity/authz.ts";
 import { recordAudit } from "../platform/audit.ts";
 import { maybeOne, type Sql } from "../platform/db.ts";
@@ -138,6 +147,13 @@ function objectOf(row: Record<string, unknown>): [RightsObject["kind"], string] 
   throw new Error("rights decision row has no object");
 }
 
+/** SQL predicate: rights_decision row `d` is active at $3 (or now, when $3 is null). */
+function activeAt3(d: string): string {
+  return `(${d}.revoked_at is null or ${d}.revoked_at > coalesce($3::timestamptz, now()))
+        and (${d}.expires_at is null or ${d}.expires_at > coalesce($3::timestamptz, now()))
+        and ${d}.decided_at <= coalesce($3::timestamptz, now())`;
+}
+
 export type RightsReason = "granted" | "denied" | "source_policy" | "unknown_rights";
 
 export interface RightsEvaluation {
@@ -157,15 +173,17 @@ export async function evaluateRights(
   action: RightsAction,
   options: EvaluateOptions = {},
 ): Promise<RightsEvaluation> {
-  const jurisdiction = options.jurisdiction ?? "global";
+  const jurisdiction = options.jurisdiction ?? null;
+  if (jurisdiction !== null && !/^[A-Z]{2}$/.test(jurisdiction)) {
+    throw new Error(`jurisdiction must be an ISO 3166-1 alpha-2 code, got ${jurisdiction}`);
+  }
   const at = options.at ?? null;
   const { rows } = await sql.query<{ id: string; decision: "granted" | "denied" }>(
-    `select id, decision from rights_decision
-      where ${COLUMN[object.kind]} = $1 and action = $2
-        and revoked_at is null
-        and (expires_at is null or expires_at > coalesce($3::timestamptz, now()))
-        and decided_at <= coalesce($3::timestamptz, now())
-        and (jurisdiction = 'global' or jurisdiction = $4)`,
+    `select d.id, d.decision from rights_decision d
+      where d.${COLUMN[object.kind]} = $1 and d.action = $2
+        and ${activeAt3("d")}
+        and (d.jurisdiction = 'global' or d.jurisdiction = $4
+             or ($4::text is null and d.decision = 'denied'))`,
     [object.id, action, at, jurisdiction],
   );
   const denials = rows.filter((r) => r.decision === "denied");
@@ -177,10 +195,15 @@ export async function evaluateRights(
     const permitted = await maybeOne<{ ok: boolean }>(
       sql,
       `select true as ok from source_record sr join source s on s.id = sr.source_id
-        where s.status = 'approved' and $2 = any(s.permitted_operations)
+        where (s.status = 'approved' or (s.status = 'disabled' and s.approved_at is not null))
+          and $2 = any(s.permitted_operations)
+          and sr.state not in ('withdrawn', 'restricted', 'quarantined')
           and ${object.kind === "source_record" ? "sr.id" : `sr.${COLUMN[object.kind]}`} = $1
+          and not exists (
+            select 1 from rights_decision d
+             where d.source_record_id = sr.id and d.action = $2 and d.decision = 'denied' and ${activeAt3("d")})
         limit 1`,
-      [object.id, action],
+      [object.id, action, at],
     );
     if (permitted) return { allowed: true, reason: "source_policy", decisionIds: [] };
   }

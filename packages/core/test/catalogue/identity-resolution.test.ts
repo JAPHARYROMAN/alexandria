@@ -5,6 +5,7 @@
 // is fabricated for the test and must never be presented as a real record.
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
+import { evaluateRights, recordRightsDecision, revokeRightsDecision } from "../../src/admission/rights.ts";
 import { parseHistoricalDate } from "../../src/catalogue/historical-date.ts";
 import {
   CANDIDATE_THRESHOLD,
@@ -12,13 +13,24 @@ import {
   mergeWorks,
   type Observation,
   proposeMergeCandidate,
+  rejectMergeCandidate,
   resolveWork,
   splitMerge,
 } from "../../src/catalogue/identity-resolution.ts";
 import { createEdition, createWork } from "../../src/catalogue/works.ts";
-import { AuthorizationError, loadActor } from "../../src/identity/authz.ts";
+import { ANONYMOUS, AuthorizationError, loadActor, systemActor } from "../../src/identity/authz.ts";
 import type { Database } from "../../src/platform/db.ts";
 import { freshDb, insertPrincipal } from "../helpers.ts";
+
+async function agentOf(db: Database, workId: string): Promise<string> {
+  const { rows } = await db.query<{ agent_id: string }>(
+    "select agent_id from work_agent where work_id = $1 limit 1",
+    [workId],
+  );
+  const id = rows[0]?.agent_id;
+  if (!id) throw new Error("fixture work has no agent");
+  return id;
+}
 
 function isbn13(core12: string): string {
   let sum = 0;
@@ -209,8 +221,141 @@ describe("identity resolution (M01-T05)", () => {
       work_agent: await q("select work_id, agent_id, role from work_agent order by work_id, agent_id, role"),
       work_domain: await q("select work_id, domain_code from work_domain order by work_id, domain_code"),
       artifact: await q("select id, work_id, edition_id from artifact order by id"),
+      edition_agent: await q("select edition_id, agent_id, role from edition_agent order by 1, 2, 3"),
+      rights_decision: await q(
+        "select id, work_id, edition_id, action, decision, revoked_at from rights_decision order by id",
+      ),
+      work_assessment: await q("select id, work_id, dimension, value from work_assessment order by id"),
+      merge_candidate: await q(
+        "select id, work_a, work_b, status, reviewed_by, reviewed_at from merge_candidate order by id",
+      ),
     };
   }
+
+  test("shared work identifiers and authors: merge succeeds, split restores exactly (review H1)", async () => {
+    const db = await freshDb();
+    const s = await seed(db);
+    // Two records of the same work, both asserting the same Wikidata item and the same author.
+    const dup = await createWork(db, s.reviewer, {
+      title: "Origin of Species",
+      creators: [{ id: await agentOf(db, s.origin), kind: "person" }],
+      identifiers: [
+        { type: "wikidata", value: "Q900001" },
+        { type: "olid_work", value: "OL900098W" },
+      ],
+    });
+    await db.query("insert into identifier(type, value, work_id) values ('wikidata', 'Q900001', $1)", [
+      s.origin,
+    ]);
+    const conflict = await resolveWork(db, {
+      title: "x",
+      creators: [],
+      identifiers: [{ type: "wikidata", value: "Q900001" }],
+    });
+    assert.equal(conflict.outcome, "conflict", "the documented review case");
+    const before = await snapshot(db);
+    const mergeId = await mergeWorks(db, s.reviewer, s.origin, dup, "same work");
+    for (const value of ["Q900001", "OL900098W"]) {
+      const r = await resolveWork(db, {
+        title: "x",
+        creators: [],
+        identifiers: [{ type: value.startsWith("Q") ? "wikidata" : "olid_work", value }],
+      });
+      assert.deepEqual(r.outcome === "matched" && r.workId, s.origin, value);
+    }
+    await splitMerge(db, s.reviewer, mergeId, "undo");
+    assert.deepEqual(await snapshot(db), before);
+    await db.close();
+  });
+
+  test("a merge that would drop an active rights denial is refused (review H2)", async () => {
+    const db = await freshDb();
+    const s = await seed(db);
+    const dup = await createWork(db, s.reviewer, { title: "Origin of Species (record B)" });
+    await recordRightsDecision(db, s.reviewer, {
+      object: { kind: "work", id: s.origin },
+      action: "redistribute",
+      decision: "granted",
+      basis: "public domain",
+    });
+    const takedown = await recordRightsDecision(db, s.reviewer, {
+      object: { kind: "work", id: dup },
+      action: "redistribute",
+      decision: "denied",
+      basis: "takedown",
+    });
+    await assert.rejects(mergeWorks(db, s.reviewer, s.origin, dup, "dup"), /active rights denial/);
+    assert.equal(
+      (await evaluateRights(db, { kind: "work", id: dup }, "redistribute")).allowed,
+      false,
+      "denial still in force on its work",
+    );
+    await revokeRightsDecision(db, s.reviewer, takedown, "re-decided on survivor");
+    await mergeWorks(db, s.reviewer, s.origin, dup, "dup, rights re-decided");
+    await db.close();
+  });
+
+  test("splits are last-in-first-out per survivor (review M5)", async () => {
+    const db = await freshDb();
+    const s = await seed(db);
+    const author = [{ name: "Author X", kind: "person" as const }];
+    const a = await createWork(db, s.reviewer, { title: "A", creators: author });
+    const b = await createWork(db, s.reviewer, { title: "B" });
+    const c = await createWork(db, s.reviewer, { title: "C", creators: author });
+    const before = await snapshot(db);
+    const m1 = await mergeWorks(db, s.reviewer, b, a, "a is b");
+    const m2 = await mergeWorks(db, s.reviewer, b, c, "c is b");
+    await assert.rejects(splitMerge(db, s.reviewer, m1, "out of order"), /reverse later merge/);
+    await splitMerge(db, s.reviewer, m2, "undo c");
+    await splitMerge(db, s.reviewer, m1, "undo a");
+    assert.deepEqual(await snapshot(db), before);
+    await db.close();
+  });
+
+  test("candidates: proposals are authorized and audited; merge validates the pair; split reopens it (review M6, M7)", async () => {
+    const db = await freshDb();
+    const s = await seed(db);
+    await assert.rejects(
+      proposeMergeCandidate(db, ANONYMOUS, s.principlesA, s.principlesB, 0.8, {}),
+      AuthorizationError,
+    );
+    const system = systemActor("system:resolver");
+    const pq = await proposeMergeCandidate(db, system, s.principlesA, s.principlesB, 0.8, { title: 1 });
+    const oe = await proposeMergeCandidate(db, system, s.origin, s.essays, 0.76, { title: 0.5 });
+    const audits = await db.query("select 1 from audit_event where action = 'identity.propose_candidate'");
+    assert.equal(audits.rows.length, 2);
+    await assert.rejects(
+      mergeWorks(db, s.reviewer, s.origin, s.essays, "wrong candidate", pq),
+      /not about these two works/,
+    );
+    const contributor = await loadActor(db, await insertPrincipal(db, ["contributor"], "c2"));
+    await assert.rejects(rejectMergeCandidate(db, contributor, pq, "no"), AuthorizationError);
+    await rejectMergeCandidate(db, s.reviewer, pq, "different authors and dates");
+    await assert.rejects(
+      mergeWorks(db, s.reviewer, s.principlesA, s.principlesB, "rejected pair", pq),
+      /is rejected/,
+    );
+    const mergeId = await mergeWorks(db, s.reviewer, s.origin, s.essays, "fixture", oe);
+    await splitMerge(db, s.reviewer, mergeId, "undo");
+    const { rows } = await db.query<{ status: string }>("select status from merge_candidate where id = $1", [
+      oe,
+    ]);
+    assert.equal(rows[0]?.status, "open", "split reopens the candidate for review");
+    await db.close();
+  });
+
+  test("identifiers of a withdrawn work never match (review M8)", async () => {
+    const db = await freshDb();
+    const s = await seed(db);
+    await db.query("update work set lifecycle = 'withdrawn' where id = $1", [s.origin]);
+    const r = await resolveWork(db, {
+      title: "x",
+      creators: [],
+      identifiers: [{ type: "olid_work", value: "OL900001W" }],
+    });
+    assert.deepEqual(r, { outcome: "unmatched", candidates: [] });
+    await db.close();
+  });
 
   test("merge then split restores every row exactly; both are audited", async () => {
     const db = await freshDb();
@@ -232,7 +377,7 @@ describe("identity resolution (M01-T05)", () => {
       "insert into artifact(work_id, representation, media_type, external_url) values ($1, 'original', 'text/html', 'https://example.org/c1')",
       [dup],
     );
-    const cand = await proposeMergeCandidate(db, s.origin, dup, 0.8, { reason: "fixture" });
+    const cand = await proposeMergeCandidate(db, s.reviewer, s.origin, dup, 0.8, { reason: "fixture" });
 
     const before = await snapshot(db);
     const mergeId = await mergeWorks(db, s.reviewer, s.origin, dup, "same work, reprint record", cand);
@@ -258,7 +403,7 @@ describe("identity resolution (M01-T05)", () => {
     );
     assert.deepEqual(
       audits.rows.map((a) => a.action),
-      ["identity.merge", "identity.split"],
+      ["identity.propose_candidate", "identity.merge", "identity.split"],
     );
     await assert.rejects(splitMerge(db, s.reviewer, mergeId, "again"), MergeConflictError);
     await db.close();

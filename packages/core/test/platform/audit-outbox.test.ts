@@ -103,4 +103,32 @@ describe("transactional outbox (M01-T08)", () => {
     assert.equal(await drain(db, "fragile", ["work.changed"], async () => {}), 1);
     await db.close();
   });
+
+  test("a poison event is dead-lettered after maxAttempts and no longer blocks later events (review M9)", async () => {
+    const db = await freshDb();
+    const actor = systemActor("system:test");
+    const poison = await createWork(db, actor, { title: "poison" });
+    await createWork(db, actor, { title: "healthy" });
+    const seen: string[] = [];
+    const handler = async (_tx: unknown, e: OutboxEvent) => {
+      if (e.aggregate_id === poison) throw new Error("cannot project");
+      seen.push(e.aggregate_id);
+    };
+    for (let i = 0; i < 2; i++) {
+      await assert.rejects(drain(db, "c", ["work.changed"], handler, { maxAttempts: 3 }), /cannot project/);
+    }
+    assert.deepEqual(
+      seen,
+      [],
+      "order is kept: nothing overtakes the failing event before it is dead-lettered",
+    );
+    assert.equal(await drain(db, "c", ["work.changed"], handler, { maxAttempts: 3 }), 1);
+    assert.equal(seen.length, 1);
+    const { rows } = await db.query<{ outcome: string; attempts: number; last_error: string }>(
+      `select r.outcome, f.attempts, f.last_error from consumer_receipt r
+         join consumer_failure f using (consumer, event_id) where r.consumer = 'c'`,
+    );
+    assert.deepEqual(rows, [{ outcome: "dead_letter", attempts: 3, last_error: "cannot project" }]);
+    await db.close();
+  });
 });

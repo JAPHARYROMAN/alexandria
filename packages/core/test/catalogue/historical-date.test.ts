@@ -29,6 +29,11 @@ describe("historical dates (M01-T04)", () => {
     ["AD 1066", dateKey(1066, 1, 1), dateKey(1066, 12, 31), "year", false],
     ["1st millennium BCE", dateKey(-999, 1, 1), dateKey(0, 12, 31), "millennium", false],
     ["1800s", dateKey(1800, 1, 1), dateKey(1899, 12, 31), "century", false],
+    // Review L1: abbreviated ranges, and "1910-12" read widely (Dec 1910 or 1910–1912).
+    ["1914-18", dateKey(1914, 1, 1), dateKey(1918, 12, 31), "range", false],
+    ["1910-12", dateKey(1910, 1, 1), dateKey(1912, 12, 31), "range", false],
+    ["December 1910", dateKey(1910, 12, 1), dateKey(1910, 12, 31), "month", false],
+    ["Sept. 1859", dateKey(1859, 9, 1), dateKey(1859, 9, 30), "month", false],
   ];
   for (const [input, e, l, p, circa] of cases) {
     test(`parses "${input}" without adding precision`, () => {
@@ -49,6 +54,16 @@ describe("historical dates (M01-T04)", () => {
     // 4.45–4.55 billion years before 1950.
     assert.equal(Math.floor(d.earliest / 10000), 1950 - 4_550_000_000);
     assert.equal(Math.floor(d.latest / 10000), 1950 - 4_450_000_000);
+  });
+
+  test("deep time: trailing zeros are not significant (review L1)", () => {
+    const width = (s: string) => {
+      const d = parseHistoricalDate(s);
+      return Math.floor((d.latest ?? 0) / 10000) - Math.floor((d.earliest ?? 0) / 10000);
+    };
+    assert.equal(width("1000 ka"), width("1 Ma"));
+    assert.equal(width("1 Ma"), 1_000_000);
+    assert.equal(width("1.0 Ma"), 100_000, "a stated decimal is significant");
   });
 
   test("rejects malformed and impossible dates instead of guessing", () => {
@@ -83,15 +98,41 @@ describe("historical dates (M01-T04)", () => {
       seed = (seed * 1103515245 + 12345) % 2 ** 31;
       return seed % n;
     };
+    const ord = (n: number) =>
+      n % 100 >= 11 && n % 100 <= 13 ? "th" : (["th", "st", "nd", "rd"][n % 10] ?? "th");
+    const months = [
+      "Jan",
+      "February",
+      "Mar.",
+      "april",
+      "May",
+      "June",
+      "Jul",
+      "Aug",
+      "Sep",
+      "October",
+      "Nov",
+      "Dec",
+    ];
     for (let i = 0; i < 2000; i++) {
-      const kind = rand(3);
+      const kind = rand(9);
       const year = kind === 0 ? -rand(5000) : 1 + rand(2100); // astronomical; 0 = 1 BCE
-      const input =
-        kind === 2 && year > 0
-          ? `${year}-${String(1 + rand(12)).padStart(2, "0")}`
-          : year <= 0
-            ? `${1 - year} BCE`
-            : String(year);
+      const n = 1 + rand(30);
+      const inputs = [
+        `${1 - year} BCE`,
+        String(year),
+        `${year}-${String(1 + rand(12)).padStart(2, "0")}`,
+        `${Math.max(1, Math.floor(year / 10)) * 10}s`, // decade or "1800s"-style century
+        `${n}${ord(n)} century${rand(2) ? " BCE" : ""}`,
+        `${1 + rand(5)}${ord(1 + rand(5))} millennium${rand(2) ? " BCE" : ""}`.replace(
+          /(\d)(st|nd|rd|th)/,
+          (_, d) => `${d}${ord(Number(d))}`,
+        ),
+        `${year}-${year + rand(300)}`,
+        `${months[rand(12)]} ${year}`,
+        `${(rand(50) + 1) * 10}s BCE`,
+      ];
+      const input = inputs[kind] as string;
       const d = parseHistoricalDate(input);
       const again = parseHistoricalDate(formatHistoricalDate(d));
       assert.equal(again.earliest, d.earliest, input);

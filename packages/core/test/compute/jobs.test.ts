@@ -28,8 +28,8 @@ const SYSTEM = systemActor("system:test");
 describe("durable jobs (M01-T07)", () => {
   test("idempotency key: duplicate enqueue returns the existing job", async () => {
     const db = await freshDb();
-    const a = await enqueue(db, { queue: "q", kind: "k", idempotencyKey: "src:rec:v1:harvest" });
-    const b = await enqueue(db, { queue: "q", kind: "k", idempotencyKey: "src:rec:v1:harvest" });
+    const a = await enqueue(db, SYSTEM, { queue: "q", kind: "k", idempotencyKey: "src:rec:v1:harvest" });
+    const b = await enqueue(db, SYSTEM, { queue: "q", kind: "k", idempotencyKey: "src:rec:v1:harvest" });
     assert.equal(a.created, true);
     assert.equal(b.created, false);
     assert.equal(a.id, b.id);
@@ -38,7 +38,7 @@ describe("durable jobs (M01-T07)", () => {
 
   test("a leased job cannot be claimed by a second worker until its lease expires", async () => {
     const db = await freshDb();
-    await enqueue(db, { queue: "q", kind: "k", idempotencyKey: "one" });
+    await enqueue(db, SYSTEM, { queue: "q", kind: "k", idempotencyKey: "one" });
     const first = await claim(db, { queue: "q", workerId: "w1", leaseSeconds: 0.4 });
     assert.ok(first);
     assert.equal(await claim(db, { queue: "q", workerId: "w2", leaseSeconds: 30 }), null);
@@ -47,9 +47,11 @@ describe("durable jobs (M01-T07)", () => {
     assert.equal(second?.id, first.id);
     assert.equal(second?.attempts, 2);
     // The original worker lost its lease: heartbeat and completion are refused, nothing is committed.
-    assert.equal(await heartbeat(db, first.id, "w1", 30), false);
-    assert.equal(await complete(db, first.id, "w1", { by: "w1" }), false);
-    assert.equal(await complete(db, first.id, "w2", { by: "w2" }), true);
+    assert.ok(first.lease_owner?.startsWith("w1#") && second?.lease_owner?.startsWith("w2#"));
+    assert.equal(await heartbeat(db, first.id, first.lease_owner as string, 30), false);
+    assert.equal(await complete(db, first.id, first.lease_owner as string, { by: "w1" }), false);
+    assert.equal(await complete(db, first.id, "w2", { by: "w2" }), false, "a bare worker id is not a lease");
+    assert.equal(await complete(db, first.id, second?.lease_owner as string, { by: "w2" }), true);
     const { rows } = await db.query<{ state: string; result: { by: string } }>(
       "select state, result from job where id = $1",
       [first.id],
@@ -61,11 +63,11 @@ describe("durable jobs (M01-T07)", () => {
   test("effects commit atomically with success; failing effects leave no partial result", async () => {
     const db = await freshDb();
     await db.exec("create table effect_probe (job_id int primary key, note text not null)");
-    const { id } = await enqueue(db, { queue: "q", kind: "k", idempotencyKey: "atomic" });
+    const { id } = await enqueue(db, SYSTEM, { queue: "q", kind: "k", idempotencyKey: "atomic" });
     const job = await claim(db, { queue: "q", workerId: "w", leaseSeconds: 30 });
     assert.equal(job?.id, id);
     await assert.rejects(
-      complete(db, id, "w", { ok: true }, async (tx) => {
+      complete(db, id, job?.lease_owner as string, { ok: true }, async (tx) => {
         await tx.query("insert into effect_probe values ($1, 'first')", [id]);
         await tx.query("insert into effect_probe values ($1, null)", [id]); // violates not null
       }),
@@ -79,13 +81,18 @@ describe("durable jobs (M01-T07)", () => {
 
   test("retryable failures back off; exhausted attempts dead-letter with error class preserved", async () => {
     const db = await freshDb();
-    const { id } = await enqueue(db, { queue: "q", kind: "k", idempotencyKey: "flaky", maxAttempts: 2 });
+    const { id } = await enqueue(db, SYSTEM, {
+      queue: "q",
+      kind: "k",
+      idempotencyKey: "flaky",
+      maxAttempts: 2,
+    });
     let job = await claim(db, { queue: "q", workerId: "w", leaseSeconds: 30 });
     assert.equal(
       await fail(
         db,
         id,
-        "w",
+        job?.lease_owner as string,
         { errorClass: "Timeout", message: "t1", retryable: true },
         { baseSeconds: 0.01 },
       ),
@@ -95,7 +102,11 @@ describe("durable jobs (M01-T07)", () => {
     job = await claim(db, { queue: "q", workerId: "w", leaseSeconds: 30 });
     assert.equal(job?.attempts, 2);
     assert.equal(
-      await fail(db, id, "w", { errorClass: "Timeout", message: "t2", retryable: true }),
+      await fail(db, id, job?.lease_owner as string, {
+        errorClass: "Timeout",
+        message: "t2",
+        retryable: true,
+      }),
       "dead_letter",
     );
     const { rows } = await db.query<{ state: string; last_error_class: string; last_error: string }>(
@@ -108,7 +119,12 @@ describe("durable jobs (M01-T07)", () => {
 
   test("an expired lease on the final attempt is dead-lettered, not lost", async () => {
     const db = await freshDb();
-    const { id } = await enqueue(db, { queue: "q", kind: "k", idempotencyKey: "last", maxAttempts: 1 });
+    const { id } = await enqueue(db, SYSTEM, {
+      queue: "q",
+      kind: "k",
+      idempotencyKey: "last",
+      maxAttempts: 1,
+    });
     await claim(db, { queue: "q", workerId: "w", leaseSeconds: 0.2 });
     await sleep(400);
     assert.equal(await claim(db, { queue: "q", workerId: "w2", leaseSeconds: 30 }), null);
@@ -129,12 +145,12 @@ describe("durable jobs (M01-T07)", () => {
 
   test("pausing a queue stops new claims; resume continues; anonymous cannot pause", async () => {
     const db = await freshDb();
-    await enqueue(db, { queue: "source:x", kind: "k", idempotencyKey: "p1" });
-    await assert.rejects(pauseQueue(db, ANONYMOUS, "source:x", "quota"), AuthorizationError);
-    await pauseQueue(db, SYSTEM, "source:x", "daily quota reached");
-    assert.equal(await claim(db, { queue: "source:x", workerId: "w", leaseSeconds: 30 }), null);
-    await resumeQueue(db, SYSTEM, "source:x");
-    assert.ok(await claim(db, { queue: "source:x", workerId: "w", leaseSeconds: 30 }));
+    await enqueue(db, SYSTEM, { queue: "pausable", kind: "k", idempotencyKey: "p1" });
+    await assert.rejects(pauseQueue(db, ANONYMOUS, "pausable", "quota"), AuthorizationError);
+    await pauseQueue(db, SYSTEM, "pausable", "daily quota reached");
+    assert.equal(await claim(db, { queue: "pausable", workerId: "w", leaseSeconds: 30 }), null);
+    await resumeQueue(db, SYSTEM, "pausable");
+    assert.ok(await claim(db, { queue: "pausable", workerId: "w", leaseSeconds: 30 }));
     const audits = await db.query("select action from audit_event where object_kind = 'queue' order by id");
     assert.deepEqual(
       audits.rows.map((r) => r.action),
@@ -145,8 +161,8 @@ describe("durable jobs (M01-T07)", () => {
 
   test("runOnce: permanent errors fail without retry; unknown kinds fail", async () => {
     const db = await freshDb();
-    await enqueue(db, { queue: "q", kind: "bad", idempotencyKey: "perm" });
-    await enqueue(db, { queue: "q", kind: "mystery", idempotencyKey: "unknown" });
+    await enqueue(db, SYSTEM, { queue: "q", kind: "bad", idempotencyKey: "perm" });
+    await enqueue(db, SYSTEM, { queue: "q", kind: "mystery", idempotencyKey: "unknown" });
     const handlers = {
       bad: async () => {
         throw new PermanentJobError("malformed payload");
@@ -166,6 +182,53 @@ describe("durable jobs (M01-T07)", () => {
     await db.close();
   });
 
+  test("same worker id, stale attempt: the earlier execution cannot complete the later lease (review M1)", async () => {
+    const db = await freshDb();
+    const { id } = await enqueue(db, SYSTEM, { queue: "q", kind: "k", idempotencyKey: "fence" });
+    const att1 = await claim(db, { queue: "q", workerId: "host-1", leaseSeconds: 0.3 });
+    await sleep(450);
+    const att2 = await claim(db, { queue: "q", workerId: "host-1", leaseSeconds: 30 });
+    assert.equal(att2?.id, id);
+    assert.notEqual(att1?.lease_owner, att2?.lease_owner, "each claim gets its own fencing token");
+    assert.equal(await complete(db, id, att1?.lease_owner as string, { by: "attempt-1" }), false);
+    assert.equal(await complete(db, id, att2?.lease_owner as string, { by: "attempt-2" }), true);
+    const { rows } = await db.query<{ result: unknown }>("select result from job where id = $1", [id]);
+    assert.deepEqual(rows[0]?.result, { by: "attempt-2" });
+    await db.close();
+  });
+
+  test("an expired but not yet reclaimed lease cannot complete (review M1, low)", async () => {
+    const db = await freshDb();
+    const { id } = await enqueue(db, SYSTEM, { queue: "q", kind: "k", idempotencyKey: "expired" });
+    const job = await claim(db, { queue: "q", workerId: "w", leaseSeconds: 0.2 });
+    await sleep(350);
+    assert.equal(await complete(db, id, job?.lease_owner as string, { late: true }), false);
+    await db.close();
+  });
+
+  test("enqueue requires job.enqueue and refuses source queues (review M2)", async () => {
+    const db = await freshDb();
+    await assert.rejects(
+      enqueue(db, ANONYMOUS, { queue: "q", kind: "k", idempotencyKey: "anon" }),
+      AuthorizationError,
+    );
+    await assert.rejects(
+      enqueue(db, SYSTEM, {
+        queue: "source:ex",
+        kind: "k",
+        idempotencyKey: "bypass",
+        payload: { operation: "redistribute" },
+      }),
+      /enqueueSourceJob/,
+    );
+    await assert.rejects(
+      enqueue(db, SYSTEM, { queue: "q", kind: "k", idempotencyKey: "bypass2", sourceId: "ex" }),
+      /enqueueSourceJob/,
+    );
+    assert.equal((await db.query("select 1 from job")).rows.length, 0);
+    await db.close();
+  });
+
   test("kill test: worker process killed mid-job; job re-leased after expiry, effects committed exactly once", async () => {
     const dir = await tempDir("killtest");
     const dataDir = join(dir.path, "pgdata");
@@ -173,7 +236,11 @@ describe("durable jobs (M01-T07)", () => {
       const setup = await openPglite({ dataDir });
       await migrate(setup);
       await setup.exec("create table effect_probe (job_id int primary key, worker text not null)");
-      const { id } = await enqueue(setup, { queue: "harvest", kind: "probe", idempotencyKey: "kill-1" });
+      const { id } = await enqueue(setup, SYSTEM, {
+        queue: "harvest",
+        kind: "probe",
+        idempotencyKey: "kill-1",
+      });
       await setup.close();
 
       const child = spawn(
