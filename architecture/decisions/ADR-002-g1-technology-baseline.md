@@ -1,6 +1,6 @@
 # ADR-002 — G1 technology baseline
 
-Status: **PROPOSED — requires founder approval (Doc VII: founder approves major architecture)**
+Status: **ACCEPTED** — founder approval 2026-11-30 ("Approve, start M01")
 Date: 2026-11-30 · Milestone: M00 · Requirements: AX-089, AX-090, AX-091, AX-093, AX-043.02 · Conflicts: C-09, C-11
 
 ## Context

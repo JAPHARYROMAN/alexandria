@@ -1,6 +1,6 @@
 # ADR-001 — Repository baseline and layout
 
-Status: **ACCEPTED (baseline part, reversible) / PROPOSED (layout part, awaiting founder approval)**
+Status: **ACCEPTED** — founder approval 2026-11-30 ("Approve, start M01")
 Date: 2026-11-30 · Milestone: M00 · Requirements: AX-089, AX-099; Doc II Art. 10, 51; Doc VII
 
 ## Context

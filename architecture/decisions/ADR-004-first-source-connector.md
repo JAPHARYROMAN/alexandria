@@ -1,6 +1,6 @@
 # ADR-004 — First source connector and first artifact source
 
-Status: **PROPOSED — requires founder approval of the source (Doc VIII M02: "one approved real source")**
+Status: **ACCEPTED** — founder approval 2026-11-30 ("Approve, start M01")
 Date: 2026-11-30 · Milestone: M00 → M02/M04 · Requirements: AX-033, AX-034, AX-035, AX-038, AX-026 · Conflict: C-01
 
 ## Context

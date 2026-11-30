@@ -1,6 +1,6 @@
 # ADR-003 — Database runtime for development and tests
 
-Status: **PROPOSED**
+Status: **ACCEPTED** — founder approval 2026-11-30 ("Approve, start M01")
 Date: 2026-11-30 · Milestone: M00 · Requirements: AX-090.03, AX-099.02 · Blocker: B-01
 
 ## Context
