@@ -537,7 +537,7 @@ entries:
   maturity: L3
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
-  - "M01 055a851: npm test pass + 15/15 mutation checks caught (verification/evidence/M01/); locally tested, not field-validated"
+  - "M01 ab7563f: suite passes on PGlite and on PostgreSQL 19.0 + 16.16; 16/16 mutation checks caught (verification/evidence/M01/); locally tested, not field-validated"
   owner: CEA
   blockers: []
   implementation_paths:
@@ -589,7 +589,7 @@ entries:
   maturity: L3
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
-  - "M01 055a851: npm test pass + 15/15 mutation checks caught (verification/evidence/M01/); locally tested, not field-validated"
+  - "M01 ab7563f: suite passes on PGlite and on PostgreSQL 19.0 + 16.16; 16/16 mutation checks caught (verification/evidence/M01/); locally tested, not field-validated"
   owner: CEA
   blockers: []
   implementation_paths:
@@ -650,7 +650,7 @@ entries:
   maturity: L3
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
-  - "M01 055a851: npm test pass + 15/15 mutation checks caught (verification/evidence/M01/); locally tested, not field-validated"
+  - "M01 ab7563f: suite passes on PGlite and on PostgreSQL 19.0 + 16.16; 16/16 mutation checks caught (verification/evidence/M01/); locally tested, not field-validated"
   owner: CEA
   blockers: []
   implementation_paths:
@@ -676,7 +676,7 @@ entries:
   maturity: L3
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
-  - "M01 055a851: npm test pass + 15/15 mutation checks caught (verification/evidence/M01/); locally tested, not field-validated"
+  - "M01 ab7563f: suite passes on PGlite and on PostgreSQL 19.0 + 16.16; 16/16 mutation checks caught (verification/evidence/M01/); locally tested, not field-validated"
   owner: CEA
   blockers: []
   implementation_paths:
@@ -719,7 +719,7 @@ entries:
   maturity: L3
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
-  - "M01 055a851: npm test pass + 15/15 mutation checks caught (verification/evidence/M01/); locally tested, not field-validated"
+  - "M01 ab7563f: suite passes on PGlite and on PostgreSQL 19.0 + 16.16; 16/16 mutation checks caught (verification/evidence/M01/); locally tested, not field-validated"
   owner: CEA
   blockers: []
   implementation_paths:
@@ -735,7 +735,7 @@ entries:
   maturity: L3
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
-  - "M01 055a851: npm test pass + 15/15 mutation checks caught (verification/evidence/M01/); locally tested, not field-validated"
+  - "M01 ab7563f: suite passes on PGlite and on PostgreSQL 19.0 + 16.16; 16/16 mutation checks caught (verification/evidence/M01/); locally tested, not field-validated"
   owner: CEA
   blockers: []
   implementation_paths:
@@ -753,7 +753,7 @@ entries:
   maturity: L3
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
-  - "M01 055a851: npm test pass + 15/15 mutation checks caught (verification/evidence/M01/); locally tested, not field-validated"
+  - "M01 ab7563f: suite passes on PGlite and on PostgreSQL 19.0 + 16.16; 16/16 mutation checks caught (verification/evidence/M01/); locally tested, not field-validated"
   owner: CEA
   blockers: []
   implementation_paths:
@@ -958,7 +958,7 @@ entries:
   maturity: L3
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
-  - "M01 055a851: npm test pass + 15/15 mutation checks caught (verification/evidence/M01/); locally tested, not field-validated"
+  - "M01 ab7563f: suite passes on PGlite and on PostgreSQL 19.0 + 16.16; 16/16 mutation checks caught (verification/evidence/M01/); locally tested, not field-validated"
   owner: CEA
   blockers: []
   implementation_paths:
@@ -1154,7 +1154,7 @@ entries:
   maturity: L3
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
-  - "M01 055a851: npm test pass + 15/15 mutation checks caught (verification/evidence/M01/); locally tested, not field-validated"
+  - "M01 ab7563f: suite passes on PGlite and on PostgreSQL 19.0 + 16.16; 16/16 mutation checks caught (verification/evidence/M01/); locally tested, not field-validated"
   owner: CEA
   blockers: []
   implementation_paths:
@@ -1169,7 +1169,7 @@ entries:
   maturity: L3
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
-  - "M01 055a851: npm test pass + 15/15 mutation checks caught (verification/evidence/M01/); locally tested, not field-validated"
+  - "M01 ab7563f: suite passes on PGlite and on PostgreSQL 19.0 + 16.16; 16/16 mutation checks caught (verification/evidence/M01/); locally tested, not field-validated"
   owner: CEA
   blockers: []
   implementation_paths:
@@ -1266,10 +1266,9 @@ entries:
   maturity: L3
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
-  - "M01 055a851: npm test pass + 15/15 mutation checks caught (verification/evidence/M01/); locally tested, not field-validated"
+  - "M01 ab7563f: suite passes on PGlite and on PostgreSQL 19.0 + 16.16; 16/16 mutation checks caught (verification/evidence/M01/); locally tested, not field-validated"
   owner: CEA
-  blockers:
-  - B-01
+  blockers: []
   implementation_paths:
   - packages/core/src/compute/jobs.ts
   - packages/core/src/discovery/source-registry.ts
@@ -1277,7 +1276,7 @@ entries:
   - packages/core/test/compute/jobs.test.ts
   - packages/core/test/discovery/source-registry.test.ts
   limitations:
-  - Pause/resume, disable-source kill switch, claim-time source policy gate, leases, retry limits, dead letter implemented; cancel and budget controls and remote operation (PC off) are M05. Concurrency unproven on real PostgreSQL (B-01).
+  - Pause/resume, disable-source kill switch, claim-time source policy gate, leases, retry limits, dead letter implemented; cancel and budget controls and remote operation (PC off) are M05. Contention verified on real PostgreSQL 19.0 and 16.16 (4 workers x 1,000 jobs).
 - id: AX-045.01
   status: NOT STARTED
   generation: G2
@@ -2491,7 +2490,7 @@ entries:
   maturity: L3
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
-  - "M01 055a851: npm test pass + 15/15 mutation checks caught (verification/evidence/M01/); locally tested, not field-validated"
+  - "M01 ab7563f: suite passes on PGlite and on PostgreSQL 19.0 + 16.16; 16/16 mutation checks caught (verification/evidence/M01/); locally tested, not field-validated"
   owner: CEA
   blockers: []
   implementation_paths:
@@ -2502,7 +2501,7 @@ entries:
   - packages/core/test/platform/audit-outbox.test.ts
   - packages/core/test/identity/authz.test.ts
   limitations:
-  - Authorization, idempotency, provenance fields, audit, outbox with consumer dead-letter implemented; structured logging, backups, rate limits not yet. Outbox ordering under concurrent publishers unverified (B-01).
+  - "Authorization, idempotency, provenance fields, audit, outbox with consumer dead-letter implemented; structured logging, backups, rate limits not yet. Outbox delivery is complete and deduplicated, but order follows commit visibility, not seq (tested on PostgreSQL): consumers must tolerate reordering."
 - id: AX-090.01
   status: PARTIALLY IMPLEMENTED
   generation: G1
@@ -2510,7 +2509,7 @@ entries:
   maturity: L3
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
-  - "M01 055a851: npm test pass + 15/15 mutation checks caught (verification/evidence/M01/); locally tested, not field-validated"
+  - "M01 ab7563f: suite passes on PGlite and on PostgreSQL 19.0 + 16.16; 16/16 mutation checks caught (verification/evidence/M01/); locally tested, not field-validated"
   owner: CEA
   blockers: []
   implementation_paths:
@@ -2526,7 +2525,7 @@ entries:
   maturity: L3
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
-  - "M01 055a851: npm test pass + 15/15 mutation checks caught (verification/evidence/M01/); locally tested, not field-validated"
+  - "M01 ab7563f: suite passes on PGlite and on PostgreSQL 19.0 + 16.16; 16/16 mutation checks caught (verification/evidence/M01/); locally tested, not field-validated"
   owner: CEA
   blockers: []
   implementation_paths:
@@ -2542,7 +2541,7 @@ entries:
   maturity: L3
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
-  - "M01 055a851: npm test pass + 15/15 mutation checks caught (verification/evidence/M01/); locally tested, not field-validated"
+  - "M01 ab7563f: suite passes on PGlite and on PostgreSQL 19.0 + 16.16; 16/16 mutation checks caught (verification/evidence/M01/); locally tested, not field-validated"
   owner: CEA
   blockers: []
   implementation_paths:
@@ -2784,16 +2783,15 @@ entries:
   maturity: L3
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
-  - "M01 055a851: npm test pass + 15/15 mutation checks caught (verification/evidence/M01/); locally tested, not field-validated"
+  - "M01 ab7563f: suite passes on PGlite and on PostgreSQL 19.0 + 16.16; 16/16 mutation checks caught (verification/evidence/M01/); locally tested, not field-validated"
   owner: CEA
-  blockers:
-  - B-01
+  blockers: []
   implementation_paths:
   - packages/core/src/platform/migrations.ts
   test_ids:
   - packages/core/test/platform/migrations.test.ts
   limitations:
-  - Automated tests for migrations and permissions exist; CI workflow committed but UNVERIFIED (no remote); real-PostgreSQL environment blocked (B-01).
+  - Automated tests for migrations and permissions exist; Real-PostgreSQL test environment (pinned digest) and full-suite runs on PostgreSQL 19.0 and 16.16 exist; CI workflow committed but UNVERIFIED (no remote).
 - id: AX-099.03
   status: NOT STARTED
   generation: G1
@@ -2819,7 +2817,7 @@ entries:
   maturity: L3
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
-  - "M01 055a851: npm test pass + 15/15 mutation checks caught (verification/evidence/M01/); locally tested, not field-validated"
+  - "M01 ab7563f: suite passes on PGlite and on PostgreSQL 19.0 + 16.16; 16/16 mutation checks caught (verification/evidence/M01/); locally tested, not field-validated"
   owner: CEA
   blockers: []
   implementation_paths:
@@ -2835,7 +2833,7 @@ entries:
   maturity: L3
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
-  - "M01 055a851: npm test pass + 15/15 mutation checks caught (verification/evidence/M01/); locally tested, not field-validated"
+  - "M01 ab7563f: suite passes on PGlite and on PostgreSQL 19.0 + 16.16; 16/16 mutation checks caught (verification/evidence/M01/); locally tested, not field-validated"
   owner: CEA
   blockers: []
   implementation_paths:
@@ -2870,7 +2868,7 @@ entries:
   maturity: L3
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
-  - "M01 055a851: npm test pass + 15/15 mutation checks caught (verification/evidence/M01/); locally tested, not field-validated"
+  - "M01 ab7563f: suite passes on PGlite and on PostgreSQL 19.0 + 16.16; 16/16 mutation checks caught (verification/evidence/M01/); locally tested, not field-validated"
   owner: CEA
   blockers: []
   implementation_paths:
@@ -2923,7 +2921,7 @@ entries:
   maturity: L3
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
-  - "M01 055a851: npm test pass + 15/15 mutation checks caught (verification/evidence/M01/); locally tested, not field-validated"
+  - "M01 ab7563f: suite passes on PGlite and on PostgreSQL 19.0 + 16.16; 16/16 mutation checks caught (verification/evidence/M01/); locally tested, not field-validated"
   owner: CEA
   blockers: []
   implementation_paths:

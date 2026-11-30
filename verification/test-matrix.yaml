@@ -113,19 +113,46 @@ tests:
   limitations: No source was activated; the real Open Library review is M02-T01 (founder approval).
 - id: M01-V10
   requirement_ids: [AX-099.02]
-  fixture: Real PostgreSQL (none available)
-  command: npm run test:pg
-  expected: SKIPPED (not PASS) without a configured database
-  actual: 1 test reported SKIPPED with reason B-01
-  evidence: verification/evidence/M01/clean-clone-055a851.txt
+  fixture: No database configured (DATABASE_URL unset)
+  command: npm test; npm run test:pg
+  expected: Real-PostgreSQL tests reported SKIPPED (not PASS) and counted; test:pg refuses to run
+  actual: npm test exit 0 with the 4 real-PostgreSQL tests counted as skipped; test:pg exit 2 with a message
+  evidence: verification/evidence/M01/clean-clone-f4c8add.txt
   reviewer: null
-  limitations: Blocked by B-01; M01-T12 is BLOCKED.
+  limitations: none
+- id: M01-V12
+  requirement_ids: [AX-099.02, AX-041.02, AX-044.03, AX-089.03, AX-090.03]
+  fixture: postgres@sha256:cac45fb483caee3668946088a1c0532db89d5285c28dbfeac889b4068296e06f (PostgreSQL 19.0) via docker-compose.test.yml; one created-and-dropped database per test
+  command: npm run db:test:up; DATABASE_URL=postgres://postgres@127.0.0.1:55432/postgres npm run test:pg
+  expected: The full suite passes on real PostgreSQL, including 4 workers x 1,000 jobs with 0 double-claims and 0 lost jobs, and a SIGKILL kill test
+  actual: Exit 0; 90/90 pass at f4c8add, all 4 workers active (250/252/248/250); 91/91 at ab7563f after adding the outbox test; 0 leftover test databases
+  evidence: verification/evidence/M01/clean-clone-f4c8add.txt
+  reviewer: mutation check (SKIP LOCKED removal fails the contention test)
+  limitations: Single host, local Docker; not a production-sized load or latency test.
+- id: M01-V13
+  requirement_ids: [AX-099.02]
+  fixture: postgres@sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d (PostgreSQL 16.16), throwaway container
+  command: DATABASE_URL=postgres://postgres@127.0.0.1:55433/postgres npm run test:pg
+  expected: The ADR-003 feature floor (PostgreSQL 16) runs the whole suite
+  actual: Exit 0; 90/90 pass at f4c8add
+  evidence: verification/evidence/M01/postgres16-floor.txt
+  reviewer: null
+  limitations: One run; the outbox ordering test (added later) was run on 19.0 only.
+- id: M01-V14
+  requirement_ids: [AX-089.03]
+  fixture: Two sessions on PostgreSQL 19.0; one holds a lower-seq publish open while the other commits
+  command: DATABASE_URL=... node --test packages/core/test/platform/outbox.pg.test.ts
+  expected: The late-committing event is delivered on the next drain (late, not lost)
+  actual: Exit 0; 1/1 pass; delivery order B, A while seq order is A, B
+  evidence: npm run test:pg at ab7563f (91/91)
+  reviewer: null
+  limitations: Documents that order follows commit visibility; consumers must tolerate reordering.
 - id: M01-V11
   requirement_ids: [AX-024, AX-026, AX-041, AX-089, AX-100, AX-034]
-  fixture: 15 deliberate source mutations, one at a time, restored from memory after each
-  command: node tools/m01/mutation-check.mjs
+  fixture: 16 deliberate source mutations, one at a time, restored from memory after each; run with DATABASE_URL so every suite used real PostgreSQL 19.0
+  command: DATABASE_URL=postgres://postgres@127.0.0.1:55432/postgres node tools/m01/mutation-check.mjs
   expected: Every mutation makes its named test file fail; tree clean afterwards
-  actual: Exit 0; 15/15 caught; restored tree clean
+  actual: Exit 0; 16/16 caught (including SKIP LOCKED removal on real PostgreSQL); restored tree clean
   evidence: verification/evidence/M01/mutation-checks.txt
   reviewer: null
   limitations: Mutations target the invariants the review found weak; this is not a full mutation-testing sweep.

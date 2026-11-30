@@ -113,3 +113,36 @@ Template: assignment, commit, requirements, changed paths, commands, results, ma
 **Do not assume**
 - That PGlite results prove multi-connection behaviour.
 - That the synthetic deduplication benchmark measures real-world precision.
+
+## 2026-11-30 — M01-T12 real PostgreSQL (B-01 resolved) (Chief Engineering Agent)
+
+**Assignment**
+- The founder started Docker Desktop ("I'll start Docker" / "Docker is up"). This unblocked M01-T12 and M01-T07's contention acceptance.
+
+**Commits**
+- `f4c8add`: PostgreSQL adapter, test compose file, per-test databases, contention/kill/pause tests, CI job.
+- `ab7563f`: outbox semantics under concurrent publishers.
+- The records commit follows.
+
+**Commands and results**
+| Command | Result |
+|---|---|
+| Clean clone at `f4c8add`, PGlite: `npm ci`, typecheck, lint, `npm test` | All exit 0. 87 pass; the real-PostgreSQL tests are counted as skipped |
+| `npm run test:pg` with no `DATABASE_URL` | Exit 2, refused with a message |
+| `npm run db:test:up`, then `npm run test:pg` on PostgreSQL 19.0 (digest `cac45fb4…6e06f`) | Exit 0. 90/90 pass. Workers 250/252/248/250; 0 leftover databases |
+| `npm run test:pg` on PostgreSQL 16.16 (digest `f2f98726…afb6d`) | Exit 0. 90/90 pass |
+| `npm run test:pg` at `ab7563f` on 19.0 | Exit 0. 91/91 pass |
+| `node tools/m01/mutation-check.mjs` with `DATABASE_URL` set | 16/16 caught, including SKIP LOCKED removal; tree clean |
+
+**What changed in the guarantees**
+- **Jobs:** contention safety is now proven on real PostgreSQL, not inferred from PGlite.
+- **Outbox:** a late-committing event is delivered late, never lost. Order follows commit visibility, not `seq`, so M03 projections must tolerate reordering.
+
+**Maturity**
+- L3, unchanged: no live source, no deployment.
+- M01: all 12 tasks VERIFIED WITHIN SCOPE. CI is still UNVERIFIED (no remote).
+
+**Still open for the founder**
+- C-14: jurisdiction semantics.
+- C-15: whether a disabled source stays searchable.
+- M02-T01: Open Library terms approval before any harvest.

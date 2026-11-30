@@ -58,7 +58,8 @@ The physical DDL is `db/migrations/0001_canonical_catalogue.sql`. Its key choice
 - **Merges and rights:** `rights_decision` rows on a merged work stay on that work. They do not transfer to the survivor, consistent with "rights never inherit".
   - A reviewer must re-decide rights on the survivor if needed.
 - **Edition-scoped rows on merge:** an edition moves with its id, so its identifiers and source records move implicitly.
-- **Concurrency:** proven only on PGlite (single connection); see B-01 and M01-T12.
+- **Concurrency:** verified on real PostgreSQL 19.0 and 16.16 (M01-T12, `f4c8add`). Four independent sessions contending for 1,000 jobs gave 0 double-claims and 0 lost jobs.
+- **Outbox order:** `seq` is assigned at insert, so delivery order follows commit visibility. A late-committing event is delivered late, never lost (`outbox.pg.test.ts`).
 
 ## Verification
 - `npm test`: the M01 suites (see `verification/test-matrix.yaml`).

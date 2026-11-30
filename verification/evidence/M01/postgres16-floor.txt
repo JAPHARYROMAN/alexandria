@@ -1,0 +1,6 @@
+# Feature-floor check (ADR-003: PostgreSQL 16 minimum), 2026-11-30T16:29:20Z, commit f4c8add
+image: postgres@sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d (postgres:16-alpine)
+server: PostgreSQL 16.16 on x86_64-pc-linux-musl
+command: DATABASE_URL=postgres://postgres@127.0.0.1:55433/postgres npm run test:pg   (throwaway container, tmpfs, 127.0.0.1)
+result: exit 0; tests 90, pass 90, fail 0, skipped 0; contention per-worker jobs [250,248,251,251]
+note: a first attempt failed with connection errors because Git Bash rewrote the --tmpfs path and the container never started; it was a harness error, not a PostgreSQL 16 result, and is excluded.

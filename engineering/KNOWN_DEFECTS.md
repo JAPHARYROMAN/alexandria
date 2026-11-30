@@ -1,7 +1,7 @@
 # KNOWN_DEFECTS
 
 Record severity, reproduction, affected scope and fix evidence.
-D-01 to D-03 are in the governance package. D-04 records the M01 review defects, all fixed. No open application defects are known as of `055a851`. Unverified behaviour (multi-connection concurrency, outbox ordering) is tracked as B-01, not as a defect.
+D-01 to D-03 are in the governance package. D-04 records the M01 review defects, all fixed. No open application defects are known as of `ab7563f`. Multi-connection behaviour is now tested on real PostgreSQL (B-01 resolved). Outbox delivery order follows commit visibility, not seq: a documented semantic, not a defect.
 
 | ID | Severity | Defect | Reproduction | Scope | Fix |
 |---|---|---|---|---|---|

@@ -5,6 +5,11 @@ Rights-aware universal knowledge library. Start with `AGENTS.md`. For current st
 ```sh
 npm ci
 npm run verify   # typecheck + lint + tests (PGlite; no database server needed)
+
+# Real PostgreSQL (needs Docker):
+npm run db:test:up
+DATABASE_URL=postgres://postgres@127.0.0.1:55432/postgres npm run test:pg
+npm run db:test:down
 ```
 
 The note below is the governance package's original README, kept as delivered. Its statements ("all statuses unassessed", "no codebase") describe the package before M00 and are superseded by `engineering/`.

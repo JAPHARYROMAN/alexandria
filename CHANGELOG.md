@@ -32,3 +32,11 @@ Newest last.
 - **Independent review:** all 17 findings fixed in `055a851`, with migration 0002 and regression tests. 15/15 mutation checks were caught.
 - **Ledger:** 20 requirement paragraphs at PARTIALLY IMPLEMENTED (L3).
 - **Blocked:** M01-T12 and the T07 contention acceptance, on real PostgreSQL (B-01).
+
+## 2026-11-30 — M01-T12 real PostgreSQL
+- B-01 resolved: Docker test database `docker-compose.test.yml`, with PostgreSQL 19.0 pinned by digest.
+- Added the node-postgres adapter (`openPostgres`, `openFromEnv`); the migrate CLI now supports `DATABASE_URL`.
+- The full suite runs on real PostgreSQL (`npm run test:pg`): 91/91 on 19.0, and 90/90 on 16.16 (the feature floor).
+- M01-T07 contention acceptance met: 4 workers x 1,000 jobs, 0 double-claims, 0 lost jobs. A kill test runs on PostgreSQL too.
+- Outbox reordering under concurrent publishers is tested: delivery is late, never lost.
+- CI `verify-postgres` job committed but UNVERIFIED, because there is no remote.

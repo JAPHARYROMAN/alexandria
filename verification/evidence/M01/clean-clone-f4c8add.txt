@@ -1,0 +1,26 @@
+# Clean-clone verification, 2026-11-30T16:22:47Z, commit f4c8add, node v26.13.1, npm 11.20.0, docker 29.9.3
+$ npm ci -> exit 0
+$ npm run typecheck -> exit 0
+$ npm run lint -> exit 0
+$ npm test -> exit 0
+ℹ tests 90
+ℹ pass 87
+ℹ fail 0
+ℹ skipped 3
+$ npm run test:pg (DATABASE_URL unset) -> exit 2   [expected non-zero: refuses without a database]
+$ npm run db:test:up -> exit 0
+image: 
+[{"ID":"sha256:cac45fb483caee3668946088a1c0532db89d5285c28dbfeac889b4068296e06f","ContainerName":"alex-clean-f4c8add-postgres-1","Repository":"postgres","Tag":"","Platform":"linux/amd64","Size":445299950,"Created":"2026-11-20T00:40:36.75406298Z","LastTagTime":"2026-11-30T16:16:25.1845225Z"}]
+server: PostgreSQL 19.0 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+$ DATABASE_URL=postgres://postgres@127.0.0.1:55432/postgres npm run test:pg -> exit 0
+contention: per-worker jobs [250,252,248,250]
+  ✔ 4 concurrent workers × 1,000 jobs: 0 double-claims, 0 lost jobs (6145.0991ms)
+  ✔ kill test on PostgreSQL: worker killed mid-job, job re-leased after expiry, effect committed once (1675.5236ms)
+  ✔ pausing a queue stops claims from other sessions immediately; resume continues (263.4512ms)
+  ✔ pausing a queue stops new claims; resume continues; anonymous cannot pause (289.4385ms)
+ℹ tests 90
+ℹ pass 90
+ℹ fail 0
+ℹ skipped 0
+leftover test databases: 0
+$ npm run db:test:down -> exit 0

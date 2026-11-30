@@ -1,9 +1,9 @@
 # CURRENT_STATE
 
-As of 2026-11-30, end of M01 (code at `055a851`). Earlier state: `engineering/M00_AUDIT_REPORT.md`.
+As of 2026-11-30, end of M01 (code at `ab7563f`). Earlier state: `engineering/M00_AUDIT_REPORT.md`.
 
 ## Implementation
-`packages/core` is a TypeScript modular-monolith core, tested on PGlite (PostgreSQL 19.0 in WASM). It holds:
+`packages/core` is a TypeScript modular-monolith core. It runs on PGlite (PostgreSQL 19.0 in WASM) and on real PostgreSQL through node-postgres, and is tested on both. It holds:
 
 - **Canonical catalogue schema** (migrations 0001 and 0002): work, edition, artifact, agent, typed identifiers, source, source_record, rights_decision, work_assessment, merge_candidate/work_merge, append-only audit, durable jobs, transactional outbox. See ADR-005.
 - **Historical dates:** intervals with stated precision, BCE and deep time; never gains precision.
@@ -21,10 +21,11 @@ As of 2026-11-30, end of M01 (code at `055a851`). Earlier state: `engineering/M0
 - The other 314 are NOT STARTED (L0).
 
 ## Verification
-- **Clean clone at `055a851`:** `npm ci`, typecheck, lint and test all exit 0. 88 tests: 87 pass, 0 fail, 1 skipped (`@pg-real`, B-01).
+- **Clean clone at `f4c8add`:** `npm ci`, typecheck, lint and test exit 0 on PGlite (87 pass; the real-PostgreSQL tests are counted as skipped).
+- **Real PostgreSQL:** `npm run test:pg` passes the full suite on PostgreSQL 19.0, pinned by digest in `docker-compose.test.yml` (91/91 at `ab7563f`). It also passes on 16.16, the ADR-003 floor. This includes 4 workers × 1,000 jobs with 0 double-claims and 0 lost jobs.
 - **Independent review:** a read-only agent session reviewed M01. All 17 findings were confirmed and fixed with regression tests (`verification/evidence/M01/review-findings.md`).
-- **Mutation checks:** 15 of 15 deliberate invariant breaks were caught by the tests.
-- **CI:** a workflow is committed but UNVERIFIED, because there is no remote.
+- **Mutation checks:** 16 of 16 deliberate invariant breaks were caught, run against real PostgreSQL.
+- **CI:** two jobs (PGlite and PostgreSQL) are committed but UNVERIFIED, because there is no remote.
 
 ## Version control
 - Local git, branch `main`. No remote.
@@ -33,12 +34,12 @@ As of 2026-11-30, end of M01 (code at `055a851`). Earlier state: `engineering/M0
 | Milestone | Status |
 |---|---|
 | M00 | Approved by founder 2026-11-30 |
-| M01 | VERIFIED WITHIN SCOPE except T07 contention acceptance (PARTIALLY IMPLEMENTED) and T12 (BLOCKED), both on B-01 |
+| M01 | All 12 tasks VERIFIED WITHIN SCOPE. B-01 was resolved when Docker was started. CI has not run (no remote) |
 | M02 | NOT STARTED. M02-T01 (Open Library policy review) needs founder approval before any harvest |
 | M03–M13 | NOT STARTED |
 
 ## Not validated
-- Real multi-connection PostgreSQL (B-01)
+- Hosted or production PostgreSQL. Only local Docker has been tested.
 - Next.js
 - Object storage
 - Any hosting provider
