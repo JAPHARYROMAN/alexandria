@@ -1,0 +1,556 @@
+groups:
+- id: AX-001
+  title: The collective intellectual memory of humanity
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-002
+  title: The Great Library as historical symbol and modern mandate
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-003
+  title: Fragmentation, impermanence and barriers
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-004
+  title: The six foundational capabilities
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-005
+  title: From a universal library to a global knowledge network
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-006
+  title: Intellectual freedom and intellectual humility
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-007
+  title: A constitution that can outlive its founder
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-008
+  title: Principles translated into product decisions
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-009
+  title: What Alexandria means by knowledge
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-010
+  title: Data, information, understanding and wisdom
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-011
+  title: Empirical, rational and theoretical knowledge
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-012
+  title: Historical, documentary and cultural knowledge
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-013
+  title: Experiential, procedural and tacit knowledge
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-014
+  title: Philosophy, religion, mythology and belief
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-015
+  title: Hypotheses, speculation and creative imagination
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-016
+  title: The epistemological spectrum and change over time
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-017
+  title: 'Universal taxonomy: nature and the universe'
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-018
+  title: 'Universal taxonomy: civilization, ideas and society'
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-019
+  title: 'Universal taxonomy: invention, survival, mysteries and futures'
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-020
+  title: 'Time: the far ancient, historical, contemporary and possible'
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-021
+  title: Alexandria Knowledge Worthiness Standard (AKWS)
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-022
+  title: Separate worthiness from credibility, rights and ranking
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-023
+  title: Admission, exclusions and contextual exceptions
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-024
+  title: Knowledge Work, Artifact, Claim, Concept and Passport
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-025
+  title: 'Universal Library: the authorized collection'
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-026
+  title: Work identity, editions and duplicate resolution
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-027
+  title: Reader and citation experience
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-028
+  title: Contribution, upload and original preservation
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-029
+  title: Collections, personal libraries and private annotations
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-030
+  title: Media-neutral storage and archival representations
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-031
+  title: Preservation, fixity and the archive of lost knowledge
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-032
+  title: Alexandria Ark and offline institutional stewardship
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-033
+  title: 'ADE: autonomous global knowledge discovery'
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-034
+  title: Registry of knowledge sources and discovery of new institutions
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-035
+  title: Open Library, Internet Archive and book discovery
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-036
+  title: Scientific, academic and dataset acquisition
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-037
+  title: Historical, museum, cultural and open-data discovery
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-038
+  title: 'Structured acquisition: APIs, OAI-PMH, OPDS and IIIF'
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-039
+  title: 'Global crawler: controlled public web discovery'
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-040
+  title: Common Crawl and public web datasets
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-041
+  title: The acquisition and synchronization state machine
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-042
+  title: Global Knowledge Catalogue and federated index (AFKI)
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-043
+  title: 'Universal Search: relevance, filters and result quality'
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-044
+  title: Discovery modes, monitoring and operations console
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-045
+  title: 'The Evidence Engine: assertions rather than entire documents'
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-046
+  title: The intellectual debate engine
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-047
+  title: Atlas of Human Knowledge
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-048
+  title: 'Knowledge Genome: the intellectual lineage of ideas'
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-049
+  title: Chronosphere and the Alexandria Time Machine
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-050
+  title: Museum of Human Error and versioned understanding
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-051
+  title: Repository of the Unknown
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-052
+  title: Observatory of the Future
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-053
+  title: Cross-disciplinary discovery and serendipity
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-054
+  title: 'Alexandria Intelligence: source-grounded assistance'
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-055
+  title: Research Agents and reproducible dossiers
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-056
+  title: Semantic Web and machine-readable knowledge
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-057
+  title: 'Alexandria Media Centre: one intellectual universe, every medium'
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-058
+  title: The Human Experience Archive and oral history
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-059
+  title: Digital Museum of Civilization
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-060
+  title: Language preservation and endangered intellectual traditions
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-061
+  title: Alexandria Laboratory and collaborative research
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-062
+  title: 'Alexandria Simulations: learning by experimenting'
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-063
+  title: 'Alexandria Portal: immersive intellectual environments'
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-064
+  title: 'Odyssey: knowledge expeditions and guided exploration'
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-065
+  title: 'Product design: a premium intellectual world'
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-066
+  title: 'Alexandria Infinity: discovery rather than compulsive scrolling'
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-067
+  title: 'Alexandria Prism: one subject, many ways to explore'
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-068
+  title: 'Alexandria Lens: adaptive intellectual depth'
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-069
+  title: 'Pulse: the world of knowledge in motion'
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-070
+  title: 'Rabbit Hole and Curiosity: question-first exploration'
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-071
+  title: Achievements, recognition and healthy engagement
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-072
+  title: The personal intellectual universe
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-073
+  title: Product metrics and the intellectual growth cycle
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-074
+  title: 'Alexandria Babel: cross-language discovery'
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-075
+  title: 'Alexandria Lite: access on affordable devices'
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-076
+  title: 'Alexandria Pocket: offline knowledge packages'
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-077
+  title: Alexandria Voice and accessible media
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-078
+  title: 'Alexandria Everywhere: distribution beyond the website'
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-079
+  title: 'Alexandria Connect: a browser knowledge companion'
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-080
+  title: Knowledge Cards and public knowledge pages
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-081
+  title: International launch and equitable distribution
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-082
+  title: 'Alexandria Agora: source-linked intellectual exchange'
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-083
+  title: Alexandria Guilds and research communities
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-084
+  title: 'Scriptorium: independent intellectual publishing'
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-085
+  title: Citizen Science and distributed human inquiry
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-086
+  title: 'Knowledge Missions: coordinated preservation'
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-087
+  title: Alexandria Institutional Network
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-088
+  title: Open SDK, APIs and intellectual interoperability
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-089
+  title: Reference architecture and modular boundaries
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-090
+  title: Data model and database integrity
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-091
+  title: Search infrastructure, indexing and retrieval quality
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-092
+  title: Remote hosting and the Distributed Compute Engine (ADCE)
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-093
+  title: CPU-first and GPU-optional workload design
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-094
+  title: Zero-budget mode and quantitative capacity planning
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-095
+  title: 'Volunteer computing: Alexandria Compute Network (ACN)'
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-096
+  title: Federation and the Alexandria Protocol
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-097
+  title: Federated intelligence and portable models
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-098
+  title: Multimodal search, processing and media pipelines
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-099
+  title: Reliability, observability and deployment operations
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-100
+  title: Rights, licensing and responsible access
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-101
+  title: Privacy, identity and consent
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-102
+  title: 'Trust Infrastructure: provenance is not truth'
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-103
+  title: Security architecture and abuse prevention
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-104
+  title: Moderation, corrections and community accountability
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-105
+  title: Economic sustainability and free public knowledge
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-106
+  title: 'Generation I: a working universal knowledge library'
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-107
+  title: 'Generation II: the connected knowledge network'
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-108
+  title: 'Generation III: global participation and institutional reach'
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-109
+  title: 'Generation IV: civilizational infrastructure'
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-110
+  title: Acceptance, measurement and the unresolved decision register
+  source: Document III
+  implementation_paths: []
+  test_ids: []
+- id: AX-111
+  title: 'The long horizon: intellectual inheritance beyond the founder'
+  source: Document III
+  implementation_paths: []
+  test_ids: []

@@ -1,0 +1,51 @@
+sources:
+- name: Open Library
+  status: UNVERIFIED
+  policy_review: null
+  connector: null
+  cursor: null
+- name: Project Gutenberg
+  status: UNVERIFIED
+  policy_review: null
+  connector: null
+  cursor: null
+- name: Internet Archive
+  status: UNVERIFIED
+  policy_review: null
+  connector: null
+  cursor: null
+- name: OpenAlex
+  status: UNVERIFIED
+  policy_review: null
+  connector: null
+  cursor: null
+- name: Crossref
+  status: UNVERIFIED
+  policy_review: null
+  connector: null
+  cursor: null
+- name: arXiv
+  status: UNVERIFIED
+  policy_review: null
+  connector: null
+  cursor: null
+- name: Zenodo
+  status: UNVERIFIED
+  policy_review: null
+  connector: null
+  cursor: null
+- name: Common Crawl
+  status: UNVERIFIED
+  policy_review: null
+  connector: null
+  cursor: null
+- name: DOAJ
+  status: UNVERIFIED
+  policy_review: null
+  connector: null
+  cursor: null
+- name: Europeana
+  status: UNVERIFIED
+  policy_review: null
+  connector: null
+  cursor: null

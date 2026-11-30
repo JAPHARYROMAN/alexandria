@@ -1,0 +1,10 @@
+tests: []
+required_fields:
+- id
+- requirement_ids
+- fixture
+- command
+- expected
+- actual
+- evidence
+- reviewer

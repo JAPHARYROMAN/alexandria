@@ -1,0 +1,9 @@
+tasks:
+- id: M00-T01
+  scope: Audit repository and establish baseline
+  status: PROPOSED
+  owner: null
+  acceptance:
+  - Record commit and existing functionality
+  - Identify missing contracts and blockers
+  - Do not modify unrelated code
