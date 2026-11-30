@@ -27,6 +27,108 @@ tests:
   actual: Open Library, OpenAlex, Internet Archive and Crossref returned 200; Project Gutenberg returned 503 (maintenance).
   evidence: verification/evidence/M00/field-probes.txt
   reviewer: null
+# M01 evidence. Application tests on PGlite (PostgreSQL 19.0 in WASM), run with `node --test <file>` from the repo root.
+# Code commit 055a851; clean-clone run in verification/evidence/M01/clean-clone-055a851.txt.
+# Reviewer: independent read-only agent session (same model family, not a human); see review-findings.md.
+- id: M01-V01
+  requirement_ids: [AX-090.03, AX-099.02]
+  fixture: Fresh PGlite per test; migrations 0001 and 0002; temp migration dirs for tamper and failure cases
+  command: node --test packages/core/test/platform/migrations.test.ts
+  expected: Migrate to head; re-run applies 0; edited file refused (checksum); failing migration rolls back; missing file reported
+  actual: Exit 0, 5/5 pass
+  evidence: verification/evidence/M01/clean-clone-055a851.txt
+  reviewer: independent agent review (ef846d7) + mutation checks
+  limitations: Real PostgreSQL not exercised (B-01).
+- id: M01-V02
+  requirement_ids: [AX-024.01, AX-024.03, AX-090.01, AX-090.02, AX-022.01]
+  fixture: Principia gate (real Open Library IDs OL104736W, OL13975175M, OL25646595M; translator and second source labelled synthetic); constraint probes
+  command: node --test packages/core/test/catalogue/schema.test.ts
+  expected: Each constraint violation fails with its named constraint; gate fixture reads back with representation-specific rights; date check rejects inconsistent groups
+  actual: Exit 0, 8/8 pass
+  evidence: verification/evidence/M01/clean-clone-055a851.txt
+  reviewer: independent agent review (ef846d7) + mutation checks
+  limitations: Database level only; no search or UI.
+- id: M01-V03
+  requirement_ids: [AX-020.02]
+  fixture: Listed date statements; 2,000 generated statements across all precisions (deterministic seed)
+  command: node --test packages/core/test/catalogue/historical-date.test.ts
+  expected: Each form parses to the stated interval and precision; format→parse round-trips; never gains precision; BCE ordering correct
+  actual: Exit 0, 25/25 pass
+  evidence: verification/evidence/M01/clean-clone-055a851.txt
+  reviewer: independent agent review (ef846d7) + mutation checks
+  limitations: Proleptic Gregorian only; no Julian or other calendar context.
+- id: M01-V04
+  requirement_ids: [AX-026.01, AX-026.02, AX-026.03]
+  fixture: SYNTHETIC Darwin-shaped works with fabricated identifiers (labelled in the test file)
+  command: node --test packages/core/test/catalogue/identity-resolution.test.ts
+  expected: Exact identifiers link; conflicts and similarity only propose; merge/split restore a full snapshot; LIFO; candidates audited
+  actual: Exit 0, 8/8 pass
+  evidence: verification/evidence/M01/clean-clone-055a851.txt
+  reviewer: independent agent review (ef846d7) + mutation checks
+  limitations: Small synthetic benchmark (9 resolution cases); says nothing about real-world precision or recall.
+- id: M01-V05
+  requirement_ids: [AX-100.02, AX-100.03, AX-022.01]
+  fixture: Synthetic work and edition; test-only source rows
+  command: node --test packages/core/test/admission/rights.test.ts
+  expected: Only granted and unexpired permits; deny overrides; point-in-time and jurisdiction rules; revocation event atomic; one audit row per mutation
+  actual: Exit 0, 8/8 pass
+  evidence: verification/evidence/M01/clean-clone-055a851.txt
+  reviewer: independent agent review (ef846d7) + mutation checks
+  limitations: Unspecified-jurisdiction semantics pending founder confirmation (C-14).
+- id: M01-V06
+  requirement_ids: [AX-041.02, AX-044.03]
+  fixture: Fresh PGlite; kill test uses a file-backed PGlite and a real child process killed with SIGKILL
+  command: node --test packages/core/test/compute/jobs.test.ts
+  expected: Idempotent enqueue; lease exclusivity and fencing; atomic effects; backoff and dead-letter; pause/resume; kill test completes once
+  actual: Exit 0, 12/12 pass
+  evidence: verification/evidence/M01/clean-clone-055a851.txt
+  reviewer: independent agent review (ef846d7) + mutation checks
+  limitations: Single connection. The 4 workers x 1,000 jobs contention acceptance is NOT MET (B-01).
+- id: M01-V07
+  requirement_ids: [AX-089.03, AX-103.02]
+  fixture: Fresh PGlite; projection table created by the test
+  command: node --test packages/core/test/platform/audit-outbox.test.ts
+  expected: Audit append-only; event commits with its change or not at all; replay idempotent; poison event dead-lettered after maxAttempts
+  actual: Exit 0, 7/7 pass
+  evidence: verification/evidence/M01/clean-clone-055a851.txt
+  reviewer: independent agent review (ef846d7) + mutation checks
+  limitations: Ordering under concurrent publishers unverified (B-01).
+- id: M01-V08
+  requirement_ids: [AX-101.03, AX-103.02]
+  fixture: Principals with each role; generated and weak secrets
+  command: node --test packages/core/test/identity/authz.test.ts
+  expected: Role matrix allow/deny; disabled principals refused; weak or missing secret fails closed; token tamper/expiry rejected
+  actual: Exit 0, 4/4 pass
+  evidence: verification/evidence/M01/clean-clone-055a851.txt
+  reviewer: independent agent review (ef846d7)
+  limitations: Service layer only; no HTTP endpoints or authentication method yet (ADR-005).
+- id: M01-V09
+  requirement_ids: [AX-034.01, AX-044.03]
+  fixture: operations/source-registry.yaml (10 candidate sources) and test-only policy review values (example.org; not a real review)
+  command: node --test packages/core/test/discovery/source-registry.test.ts
+  expected: Import creates candidates only; unapproved/disabled get 0 jobs; narrowed policy fails queued jobs at claim; disabled source keeps records searchable; admin-only approval
+  actual: Exit 0, 6/6 pass
+  evidence: verification/evidence/M01/clean-clone-055a851.txt
+  reviewer: independent agent review (ef846d7) + mutation checks
+  limitations: No source was activated; the real Open Library review is M02-T01 (founder approval).
+- id: M01-V10
+  requirement_ids: [AX-099.02]
+  fixture: Real PostgreSQL (none available)
+  command: npm run test:pg
+  expected: SKIPPED (not PASS) without a configured database
+  actual: 1 test reported SKIPPED with reason B-01
+  evidence: verification/evidence/M01/clean-clone-055a851.txt
+  reviewer: null
+  limitations: Blocked by B-01; M01-T12 is BLOCKED.
+- id: M01-V11
+  requirement_ids: [AX-024, AX-026, AX-041, AX-089, AX-100, AX-034]
+  fixture: 15 deliberate source mutations, one at a time, restored from memory after each
+  command: node tools/m01/mutation-check.mjs
+  expected: Every mutation makes its named test file fail; tree clean afterwards
+  actual: Exit 0; 15/15 caught; restored tree clean
+  evidence: verification/evidence/M01/mutation-checks.txt
+  reviewer: null
+  limitations: Mutations target the invariants the review found weak; this is not a full mutation-testing sweep.
 required_fields:
 - id
 - requirement_ids

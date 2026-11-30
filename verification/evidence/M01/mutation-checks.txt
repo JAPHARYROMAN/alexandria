@@ -1,0 +1,19 @@
+# Mutation checks, 2026-11-30, commit 055a851.
+# Each invariant is broken in source; the named test file must then FAIL (non-zero exit).
+# Original bytes restored after each run; `git status` for packages/ and db/ verified clean at the end.
+deny-overrides-grant removed                 -> admission/rights.test.ts exit 1  CAUGHT
+complete() lease check removed               -> compute/jobs.test.ts exit 1  CAUGHT
+identifier conflict detection removed        -> catalogue/identity-resolution.test.ts exit 1  CAUGHT
+unapproved-source enqueue gate removed       -> discovery/source-registry.test.ts exit 1  CAUGHT
+audit append-only trigger removed            -> platform/audit-outbox.test.ts exit 1  CAUGHT
+H1 shared-identifier guard removed           -> catalogue/identity-resolution.test.ts exit 1  CAUGHT
+H2 merge denial guard removed                -> catalogue/identity-resolution.test.ts exit 1  CAUGHT
+H3 claim-time policy gate removed            -> discovery/source-registry.test.ts exit 1  CAUGHT
+M1 fencing token replaced by worker id       -> compute/jobs.test.ts exit 1  CAUGHT
+M3 record-state filter removed               -> admission/rights.test.ts exit 1  CAUGHT
+M4 unknown-jurisdiction deny-wins removed    -> admission/rights.test.ts exit 1  CAUGHT
+M5 LIFO split guard removed                  -> catalogue/identity-resolution.test.ts exit 1  CAUGHT
+M9 outbox dead-letter removed                -> platform/audit-outbox.test.ts exit 1  CAUGHT
+L2 revocation-time check removed             -> admission/rights.test.ts exit 1  CAUGHT
+L5 day-precision schema check removed        -> catalogue/schema.test.ts exit 1  CAUGHT
+# restored tree clean: true; mutations not caught or not applied: 0

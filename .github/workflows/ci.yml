@@ -1,0 +1,23 @@
+# M01-T01 CI workflow. Status: UNVERIFIED. The repository has no remote yet, so this
+# workflow has never run. Local equivalent (verified): `npm ci && npm run verify`.
+# The real-PostgreSQL job (M01-T12) is added once B-01 is resolved.
+name: ci
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test

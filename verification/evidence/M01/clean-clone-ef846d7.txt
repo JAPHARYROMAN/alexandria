@@ -1,0 +1,37 @@
+# Clean-clone verification, 2026-11-30T15:25:39Z, commit ef846d7, Node v26.13.1, npm 11.20.0
+$ npm ci
+
+added 9 packages in 2s
+# exit=0
+$ npm run typecheck
+> typecheck
+> tsc -p tsconfig.json --noEmit
+
+# exit=0
+$ npm run lint
+> biome check .
+
+Checked 33 files in 22ms. No fixes applied.
+# exit=0
+$ npm test
+✔ rights evaluation (M01-T06) (9544.68ms)
+✔ historical dates (M01-T04) (4271.3615ms)
+✔ typed identifiers (3998.0221ms)
+✔ identity resolution (M01-T05) (7560.4351ms)
+✔ canonical schema (M01-T03) (10457.9607ms)
+﹣ 4 concurrent workers × 1,000 jobs: 0 double-claims, 0 lost jobs [@pg-real] (1.1215ms) # B-01: no real PostgreSQL configured (DATABASE_URL unset)
+✔ durable jobs (M01-T07) (15449.6465ms)
+✔ source registry (M01-T11) (8564.6643ms)
+✔ authorization (M01-T10) (4402.7931ms)
+✔ audit trail (M01-T09) (5899.3461ms)
+✔ transactional outbox (M01-T08) (3774.5786ms)
+✔ migration runner (M01-T02) (8741.3893ms)
+ℹ tests 67
+ℹ suites 11
+ℹ pass 66
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 15724.671
+# exit=0

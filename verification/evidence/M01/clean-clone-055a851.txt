@@ -1,0 +1,11 @@
+# Clean-clone verification, 2026-11-30T15:50:53Z, commit 055a851, node v26.13.1, npm 11.20.0
+$ npm ci -> exit 0
+$ npm run typecheck -> exit 0
+$ npm run lint -> exit 0
+Checked 33 files in 27ms. No fixes applied.
+$ npm test -> exit 0
+ℹ tests 88
+ℹ pass 87
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1

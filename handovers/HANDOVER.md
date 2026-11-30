@@ -48,3 +48,68 @@ Template: assignment, commit, requirements, changed paths, commands, results, ma
 3. M01-T12 once B-01 is resolved.
 
 **Do not assume:** that the prior prototypes contain reusable logic. They do not (`M00_AUDIT_REPORT.md` §3).
+
+## 2026-11-30 — M01 Platform foundation and canonical catalogue (Chief Engineering Agent)
+
+**Assignment**
+- M01-T01 to T12 (Doc VIII M01), approved by the founder: "Approve, start M01".
+
+**Commits**
+- `abf8d24`: founder approval recorded; ADR-001 layout applied (`git mv`; governance checksums unchanged).
+- `ef846d7`: M01 implementation.
+- `055a851`: fixes for all 17 findings of the independent review.
+- The records commit follows it: ledger, tasks, test matrix, evidence, CI workflow and these notes.
+
+**Requirements touched**
+- 20 paragraphs moved to PARTIALLY IMPLEMENTED (L3), each with its limitation recorded in `engineering/ledger.yaml`:
+  - AX-020.02, AX-022.01, AX-024.01, AX-024.03
+  - AX-026.01–.03
+  - AX-034.01
+  - AX-041.01–.02
+  - AX-044.03
+  - AX-089.03
+  - AX-090.01–.03
+  - AX-099.02
+  - AX-100.02–.03
+  - AX-101.03
+  - AX-103.02
+
+**Changed paths**
+- Code and tests: `packages/core/src/**`, `packages/core/test/**`.
+- Migrations: `db/migrations/0001_canonical_catalogue.sql`, `0002_m01_review_fixes.sql`.
+- Repository root: `package.json`, `package-lock.json`, `tsconfig.json`, `biome.json`, `.nvmrc`.
+- `.github/workflows/ci.yml`.
+- `architecture/decisions/ADR-005-canonical-schema.md`.
+- `tools/m01/*` (ledger, tasks and mutation scripts).
+- `verification/evidence/M01/*`, `verification/test-matrix.yaml` (M01-V01 to V11).
+- Engineering records: `engineering/{ledger.yaml, tasks.yaml, CONFLICT_REGISTER.md, CURRENT_STATE.md, BLOCKERS.md, KNOWN_DEFECTS.md}`.
+
+**Commands and results**
+| Command | Result |
+|---|---|
+| Clean clone at `055a851`: `npm ci`, `npm run typecheck`, `npm run lint`, `npm test` | All exit 0. 88 tests: 87 pass, 0 fail, 1 skipped (B-01) |
+| `node tools/m01/mutation-check.mjs` | Exit 0. 15/15 mutations caught; tree restored clean |
+| Independent review (read-only agent, at `ef846d7`) | 3 high, 9 medium, 5 low findings, plus 5 over-claiming tests. All confirmed and fixed (`review-findings.md`) |
+
+**Maturity**
+- L3: functional and locally tested.
+- Not integrated with a live source, not deployed, not field-validated.
+
+**Blockers**
+- **B-01:** real PostgreSQL. It blocks M01-T07's contention acceptance and M01-T12.
+- **B-03:** Gutenberg, which affects M04.
+
+**Decisions for the founder**
+1. **B-01:** start Docker Desktop, or approve a free hosted development database.
+2. **C-14:** confirm deny-wins when no jurisdiction is given.
+3. **C-15:** confirm that a disabled source keeps its records searchable.
+4. **M02-T01:** review and approve Open Library's terms before any harvest. No source is active.
+
+**Next actions**
+1. M02-T01: Open Library policy review, which needs founder approval.
+2. M02-T02 onward: connector contract and harvest, after that approval.
+3. M01-T12 and the T07 contention test as soon as B-01 is resolved.
+
+**Do not assume**
+- That PGlite results prove multi-connection behaviour.
+- That the synthetic deduplication benchmark measures real-world precision.

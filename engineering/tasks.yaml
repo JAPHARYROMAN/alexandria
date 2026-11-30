@@ -10,8 +10,9 @@
 # Common acceptance (Doc III): real workflow, negative permissions,
 #   malformed input, persistence/restart, integration, failure recovery,
 #   observability. Commands and exit codes go in verification/test-matrix.yaml.
-# Owner "CEA" = Chief Engineering Agent. Single agent: no independent
-#   reviewer yet (Doc II Art. 49 disclosure).
+# Owner "CEA" = Chief Engineering Agent. M01 was reviewed by an
+#   independent read-only agent session (same model family, not a human;
+#   Doc II Art. 49 disclosure): verification/evidence/M01/review-findings.md.
 schema_version: 1
 tasks:
 
@@ -75,6 +76,16 @@ tasks:
   - Lockfile is committed; no dependency uses a floating `latest` range.
   - CI workflow is committed. It is marked UNVERIFIED until it has run on a remote (no remote exists yet).
   risk: low
+  status: VERIFIED WITHIN SCOPE
+  status_notes:
+  - "Fresh clone: npm ci, typecheck, lint, test all exit 0."
+  - Lockfile committed; all versions pinned exactly.
+  - CI workflow .github/workflows/ci.yml committed, UNVERIFIED (no remote).
+  - "Deviation: only packages/core was scaffolded; apps/api, workers/ and packages/db are created when they first hold code (M03), not as empty shells."
+  evidence:
+  - verification/evidence/M01/clean-clone-055a851.txt
+  - verification/evidence/M01/mutation-checks.txt
+  - verification/evidence/M01/review-findings.md
 - id: M01-T02
   milestone: M01
   requirements: [AX-090.03]
@@ -87,6 +98,14 @@ tasks:
   - An empty database migrates to head; re-running applies 0 migrations.
   - Editing an applied migration file makes the runner fail with a checksum-mismatch error (non-zero exit).
   - A migration containing a deliberate SQL error leaves the schema unchanged (verified by catalogue query) and exits non-zero.
+  status: VERIFIED WITHIN SCOPE
+  status_notes:
+  - Migrate-to-head, idempotent re-run, checksum mismatch, failed-migration rollback and missing-file detection tested on PGlite.
+  - Same files on real PostgreSQL unverified (B-01).
+  evidence:
+  - verification/evidence/M01/clean-clone-055a851.txt
+  - verification/evidence/M01/mutation-checks.txt
+  - verification/evidence/M01/review-findings.md
 - id: M01-T03
   milestone: M01
   requirements: [AX-024, AX-090, AX-009, AX-012, AX-017, AX-018, AX-019, AX-021, AX-022]
@@ -109,6 +128,13 @@ tasks:
     - ISBN attached to a work rather than an edition.
   - 'AX-024 gate fixture: a Principia-shaped record set inserts and reads back with representation-specific rights intact. The set is 1 work, 2 editions (Latin, English), 1 translation-edition, and 2 source_records from different sources.'
   - Fixture provenance is labeled (synthetic structure; values from public catalogue records with URLs).
+  status: VERIFIED WITHIN SCOPE
+  status_notes:
+  - Named-constraint tests and the AX-024 Principia gate pass; schema refined by migration 0002 (review fixes).
+  evidence:
+  - verification/evidence/M01/clean-clone-055a851.txt
+  - verification/evidence/M01/mutation-checks.txt
+  - verification/evidence/M01/review-findings.md
 - id: M01-T04
   milestone: M01
   requirements: [AX-020, AX-049]
@@ -121,6 +147,14 @@ tasks:
   - 'Unit tests round-trip each of: 1687; c. 300 BCE; 1850s; the 3rd century BCE; unknown; 1972-05.'
   - No code path stores a more precise value than the one supplied (property test).
   - Ordering and range-overlap queries return correct results across the BCE/CE boundary.
+  status: VERIFIED WITHIN SCOPE
+  status_notes:
+  - Listed forms round-trip; 2,000-case property test now also generates decades, centuries, millennia, ranges and named months.
+  - Calendar context (Julian etc.) not implemented (AX-020.02 remains partial).
+  evidence:
+  - verification/evidence/M01/clean-clone-055a851.txt
+  - verification/evidence/M01/mutation-checks.txt
+  - verification/evidence/M01/review-findings.md
 - id: M01-T05
   milestone: M01
   requirements: [AX-026]
@@ -133,6 +167,14 @@ tasks:
   - 'Dedup benchmark fixture covers: identical bytes; variant editions; translation; unrelated same-title works; ambiguous same-name authors. Result must be 0 false merges and 100% of exact-identifier duplicates linked.'
   - A merge followed by a split restores the original work IDs and source_record attachments. A row-level diff equals empty.
   - Every merge or split writes an audit_event.
+  status: VERIFIED WITHIN SCOPE
+  status_notes:
+  - 0 automatic merges and 100% exact-identifier linking on a SMALL SYNTHETIC fixture (3 exact cases, 9 resolution cases); not a measure of real-world precision.
+  - Merge/split restores a snapshot that includes candidates, rights and assessments; shared identifiers/authors and LIFO splits covered.
+  evidence:
+  - verification/evidence/M01/clean-clone-055a851.txt
+  - verification/evidence/M01/mutation-checks.txt
+  - verification/evidence/M01/review-findings.md
 - id: M01-T06
   milestone: M01
   requirements: [AX-100, AX-023, AX-021, AX-022]
@@ -145,6 +187,14 @@ tasks:
   - Table-driven tests cover every action × {granted, unknown, expired, revoked}. Only "granted, unexpired" permits the action; unknown permits only actions the source policy marks as metadata-permitted.
   - Revocation writes an outbox_event `rights.revoked` in the same transaction (verified by forcing a rollback).
   - Worthiness, credibility and rights are stored in separate fields; no field is shared between them (schema test).
+  status: VERIFIED WITHIN SCOPE
+  status_notes:
+  - Every action x {unknown, granted, revoked, expired} table-driven; point-in-time and jurisdiction rules tested.
+  - "Unspecified-jurisdiction semantics (deny wins) pending founder confirmation: CONFLICT_REGISTER C-14."
+  evidence:
+  - verification/evidence/M01/clean-clone-055a851.txt
+  - verification/evidence/M01/mutation-checks.txt
+  - verification/evidence/M01/review-findings.md
 - id: M01-T07
   milestone: M01
   requirements: [AX-041, AX-044.03, AX-092]
@@ -159,6 +209,14 @@ tasks:
   - Exceeding max attempts moves the job to dead_letter with its error class preserved.
   - On real PostgreSQL (`@pg-real`, needs B-01), 4 concurrent workers × 1,000 jobs give 0 double-claims and 0 lost jobs.
   - Pausing a queue stops new claims within 1 lease interval; resume continues.
+  status: PARTIALLY IMPLEMENTED
+  status_notes:
+  - "Kill test (real SIGKILL of a child process), dead-letter, backoff, pause/resume, fencing tokens: VERIFIED WITHIN SCOPE on PGlite."
+  - "Acceptance 'four workers x 1,000 jobs on real PostgreSQL, 0 double-claims' NOT MET: blocked by B-01."
+  evidence:
+  - verification/evidence/M01/clean-clone-055a851.txt
+  - verification/evidence/M01/mutation-checks.txt
+  - verification/evidence/M01/review-findings.md
 - id: M01-T08
   milestone: M01
   requirements: [AX-089.03]
@@ -167,6 +225,14 @@ tasks:
   acceptance:
   - A canonical write and its event commit atomically (fault-injected rollback leaves neither).
   - Replaying the same events twice gives identical consumer state.
+  status: VERIFIED WITHIN SCOPE
+  status_notes:
+  - Atomic commit (fault-injected rollback), replay idempotence, poison-event dead-letter tested.
+  - Delivery order under concurrent publishers unverified (B-01).
+  evidence:
+  - verification/evidence/M01/clean-clone-055a851.txt
+  - verification/evidence/M01/mutation-checks.txt
+  - verification/evidence/M01/review-findings.md
 - id: M01-T09
   milestone: M01
   requirements: [AX-103, AX-104]
@@ -175,6 +241,15 @@ tasks:
   acceptance:
   - UPDATE or DELETE on audit_event is rejected by the database (trigger/privilege test).
   - Every mutation path in M01-T05, T06 and T10 writes exactly one audit row (asserted in their tests).
+  status: VERIFIED WITHIN SCOPE
+  status_notes:
+  - UPDATE/DELETE/TRUNCATE on audit_event rejected by trigger.
+  - One audit row per mutation asserted for T05 (propose, merge, split) and T06 (decide, revoke).
+  - T10 has no mutation endpoints yet (no HTTP API until M03/M04), so nothing to audit there.
+  evidence:
+  - verification/evidence/M01/clean-clone-055a851.txt
+  - verification/evidence/M01/mutation-checks.txt
+  - verification/evidence/M01/review-findings.md
 - id: M01-T10
   milestone: M01
   requirements: [AX-101, AX-103]
@@ -187,6 +262,15 @@ tasks:
   acceptance:
   - 'Matrix test: each role × each mutation endpoint returns the expected allow or deny. Anonymous mutations give 0 successes.'
   - Starting with no auth secret configured exits non-zero with a clear message (no fallback secret, unlike prototype A).
+  status: VERIFIED WITHIN SCOPE
+  status_notes:
+  - Role x permission matrix tested at the service layer; anonymous mutations 0 successes.
+  - Missing or weak session secret refused (length and byte variety).
+  - No HTTP endpoints exist yet; the authentication method is deferred (ADR-005).
+  evidence:
+  - verification/evidence/M01/clean-clone-055a851.txt
+  - verification/evidence/M01/mutation-checks.txt
+  - verification/evidence/M01/review-findings.md
 - id: M01-T11
   milestone: M01
   requirements: [AX-034]
@@ -200,6 +284,14 @@ tasks:
   - Enqueuing a harvest for an unapproved or disabled source is rejected; 0 jobs are created.
   - Disabling a source keeps all its source_records and their searchability.
   - Only admin can approve a source (uses the M01-T10 matrix).
+  status: VERIFIED WITHIN SCOPE
+  status_notes:
+  - Unapproved/disabled sources get 0 jobs; policy narrowing fails already-queued jobs at claim time; disabled sources keep records and metadata searchability; admin-only approval.
+  - Health, cursor and credential-reference fields not yet modelled.
+  evidence:
+  - verification/evidence/M01/clean-clone-055a851.txt
+  - verification/evidence/M01/mutation-checks.txt
+  - verification/evidence/M01/review-findings.md
 - id: M01-T12
   milestone: M01
   requirements: [AX-099.02]
@@ -213,6 +305,14 @@ tasks:
   - '`npm run test:pg` passes against real PostgreSQL. The image digest and server version are recorded.'
   - '`@pg-real` tests report SKIPPED (not PASS) when no database is configured.'
 
+  status: BLOCKED
+  status_notes:
+  - "B-01: no real PostgreSQL available (Docker not running; no hosted DB approved)."
+  - "The second acceptance holds: the @pg-real test reports SKIPPED, not PASS."
+  evidence:
+  - verification/evidence/M01/clean-clone-055a851.txt
+  - verification/evidence/M01/mutation-checks.txt
+  - verification/evidence/M01/review-findings.md
 # ──────────────────── M02 One approved real source connector ────────────────────
 - id: M02-T01
   milestone: M02

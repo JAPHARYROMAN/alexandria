@@ -257,6 +257,17 @@ describe("rights evaluation (M01-T06)", () => {
     );
     assert.equal(ev.rows[0]?.payload.decisionId, id);
     await assert.rejects(revokeRightsDecision(db, reviewer, id, "again"), RightsDecisionNotActive);
+    // M01-T09: each successful mutation wrote exactly one audit row; the rolled-back and refused ones none.
+    const audits = await db.query<{ action: string; object_id: string }>(
+      "select action, object_id from audit_event where action like 'rights.%' order by id",
+    );
+    assert.deepEqual(
+      audits.rows.map((r) => [r.action, r.object_id]),
+      [
+        ["rights.decide", editionId],
+        ["rights.revoke", editionId],
+      ],
+    );
     await db.close();
   });
 

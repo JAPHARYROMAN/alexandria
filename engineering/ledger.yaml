@@ -531,14 +531,21 @@ entries:
   owner: null
   blockers: []
 - id: AX-020.02
-  status: NOT STARTED
+  status: PARTIALLY IMPLEMENTED
   generation: G1–G2
   milestones: [M01, M08]
-  maturity: L0
+  maturity: L3
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
-  owner: null
+  - "M01 055a851: npm test pass + 15/15 mutation checks caught (verification/evidence/M01/); locally tested, not field-validated"
+  owner: CEA
   blockers: []
+  implementation_paths:
+  - packages/core/src/catalogue/historical-date.ts
+  test_ids:
+  - packages/core/test/catalogue/historical-date.test.ts
+  limitations:
+  - Original expression, interval, precision and circa stored; calendar context (Julian/other calendars) and certainty beyond circa NOT implemented.
 - id: AX-020.03
   status: NOT STARTED
   generation: G1–G2
@@ -576,14 +583,21 @@ entries:
   owner: null
   blockers: []
 - id: AX-022.01
-  status: NOT STARTED
+  status: PARTIALLY IMPLEMENTED
   generation: G1
   milestones: [M01, M04]
-  maturity: L0
+  maturity: L3
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
-  owner: null
+  - "M01 055a851: npm test pass + 15/15 mutation checks caught (verification/evidence/M01/); locally tested, not field-validated"
+  owner: CEA
   blockers: []
+  implementation_paths:
+  - db/migrations/0001_canonical_catalogue.sql
+  test_ids:
+  - packages/core/test/catalogue/schema.test.ts
+  limitations:
+  - Axes are structurally separate (work_assessment vs rights_decision); no assessment workflow or UI yet.
 - id: AX-022.02
   status: NOT STARTED
   generation: G1
@@ -630,14 +644,22 @@ entries:
   owner: null
   blockers: []
 - id: AX-024.01
-  status: NOT STARTED
+  status: PARTIALLY IMPLEMENTED
   generation: G1
   milestones: [M01]
-  maturity: L0
+  maturity: L3
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
-  owner: null
+  - "M01 055a851: npm test pass + 15/15 mutation checks caught (verification/evidence/M01/); locally tested, not field-validated"
+  owner: CEA
   blockers: []
+  implementation_paths:
+  - packages/core/src/catalogue/works.ts
+  - db/migrations/0001_canonical_catalogue.sql
+  test_ids:
+  - packages/core/test/catalogue/schema.test.ts
+  limitations:
+  - Work/Edition/Artifact/Source/Agent/Identifier implemented; Claim, Evidence, Concept, Relationship, Question, Experience deferred to M08.
 - id: AX-024.02
   status: NOT STARTED
   generation: G1
@@ -648,14 +670,21 @@ entries:
   owner: null
   blockers: []
 - id: AX-024.03
-  status: NOT STARTED
+  status: PARTIALLY IMPLEMENTED
   generation: G1
   milestones: [M01]
-  maturity: L0
+  maturity: L3
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
-  owner: null
+  - "M01 055a851: npm test pass + 15/15 mutation checks caught (verification/evidence/M01/); locally tested, not field-validated"
+  owner: CEA
   blockers: []
+  implementation_paths:
+  - packages/core/src/catalogue/works.ts
+  test_ids:
+  - packages/core/test/catalogue/schema.test.ts
+  limitations:
+  - Gate fixture passes at database level; search/edition selector is M03.
 - id: AX-025.01
   status: NOT STARTED
   generation: G1
@@ -684,32 +713,55 @@ entries:
   owner: null
   blockers: []
 - id: AX-026.01
-  status: NOT STARTED
+  status: PARTIALLY IMPLEMENTED
   generation: G1
   milestones: [M01, M02]
-  maturity: L0
+  maturity: L3
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
-  owner: null
+  - "M01 055a851: npm test pass + 15/15 mutation checks caught (verification/evidence/M01/); locally tested, not field-validated"
+  owner: CEA
   blockers: []
+  implementation_paths:
+  - packages/core/src/catalogue/identity-resolution.ts
+  test_ids:
+  - packages/core/test/catalogue/identity-resolution.test.ts
+  limitations:
+  - Conservative/reversible resolution implemented; not yet exercised on live source data (M02).
 - id: AX-026.02
-  status: NOT STARTED
+  status: PARTIALLY IMPLEMENTED
   generation: G1
   milestones: [M01, M02]
-  maturity: L0
+  maturity: L3
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
-  owner: null
+  - "M01 055a851: npm test pass + 15/15 mutation checks caught (verification/evidence/M01/); locally tested, not field-validated"
+  owner: CEA
   blockers: []
+  implementation_paths:
+  - packages/core/src/catalogue/identity-resolution.ts
+  - packages/core/src/catalogue/identifiers.ts
+  test_ids:
+  - packages/core/test/catalogue/identity-resolution.test.ts
+  - packages/core/test/catalogue/identifiers.test.ts
+  limitations:
+  - Similarity is token Jaccard over title/creators/date; thresholds unvalidated against real data.
 - id: AX-026.03
-  status: NOT STARTED
+  status: PARTIALLY IMPLEMENTED
   generation: G1
   milestones: [M01, M02]
-  maturity: L0
+  maturity: L3
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
-  owner: null
+  - "M01 055a851: npm test pass + 15/15 mutation checks caught (verification/evidence/M01/); locally tested, not field-validated"
+  owner: CEA
   blockers: []
+  implementation_paths:
+  - packages/core/src/catalogue/identity-resolution.ts
+  test_ids:
+  - packages/core/test/catalogue/identity-resolution.test.ts
+  limitations:
+  - Merge/split with manifest, LIFO splits, candidate propose/reject/reopen; merges refused while the merged work has an active rights denial. Grouped search display is M03; conflicting-assertion recording beyond retaining the merged row is not implemented.
 - id: AX-027.01
   status: NOT STARTED
   generation: G1
@@ -900,14 +952,21 @@ entries:
   owner: null
   blockers: []
 - id: AX-034.01
-  status: NOT STARTED
+  status: PARTIALLY IMPLEMENTED
   generation: G1
   milestones: [M01, M02]
-  maturity: L0
+  maturity: L3
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
-  owner: null
+  - "M01 055a851: npm test pass + 15/15 mutation checks caught (verification/evidence/M01/); locally tested, not field-validated"
+  owner: CEA
   blockers: []
+  implementation_paths:
+  - packages/core/src/discovery/source-registry.ts
+  test_ids:
+  - packages/core/test/discovery/source-registry.test.ts
+  limitations:
+  - Identity, policy refs, permitted operations, hosts, rate/concurrency/budget, approve/disable implemented; credentials reference, health state, cursor and steward fields not yet.
 - id: AX-034.02
   status: NOT STARTED
   generation: G1
@@ -1089,23 +1148,36 @@ entries:
   owner: null
   blockers: []
 - id: AX-041.01
-  status: NOT STARTED
+  status: PARTIALLY IMPLEMENTED
   generation: G1
   milestones: [M01, M02]
-  maturity: L0
+  maturity: L3
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
-  owner: null
+  - "M01 055a851: npm test pass + 15/15 mutation checks caught (verification/evidence/M01/); locally tested, not field-validated"
+  owner: CEA
   blockers: []
+  implementation_paths:
+  - db/migrations/0001_canonical_catalogue.sql
+  test_ids: []
+  limitations:
+  - States are defined and constrained; transition logic and crash-per-transition tests are M02-T05.
 - id: AX-041.02
-  status: NOT STARTED
+  status: PARTIALLY IMPLEMENTED
   generation: G1
   milestones: [M01, M02]
-  maturity: L0
+  maturity: L3
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
-  owner: null
+  - "M01 055a851: npm test pass + 15/15 mutation checks caught (verification/evidence/M01/); locally tested, not field-validated"
+  owner: CEA
   blockers: []
+  implementation_paths:
+  - packages/core/src/compute/jobs.ts
+  test_ids:
+  - packages/core/test/compute/jobs.test.ts
+  limitations:
+  - Idempotency keys, per-claim fencing tokens, safe retry, error class and retry schedule implemented; acquisition steps are M02/M04.
 - id: AX-041.03
   status: NOT STARTED
   generation: G1
@@ -1188,14 +1260,24 @@ entries:
   owner: null
   blockers: []
 - id: AX-044.03
-  status: NOT STARTED
+  status: PARTIALLY IMPLEMENTED
   generation: G1
   milestones: [M05]
-  maturity: L0
+  maturity: L3
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
-  owner: null
-  blockers: []
+  - "M01 055a851: npm test pass + 15/15 mutation checks caught (verification/evidence/M01/); locally tested, not field-validated"
+  owner: CEA
+  blockers:
+  - B-01
+  implementation_paths:
+  - packages/core/src/compute/jobs.ts
+  - packages/core/src/discovery/source-registry.ts
+  test_ids:
+  - packages/core/test/compute/jobs.test.ts
+  - packages/core/test/discovery/source-registry.test.ts
+  limitations:
+  - Pause/resume, disable-source kill switch, claim-time source policy gate, leases, retry limits, dead letter implemented; cancel and budget controls and remote operation (PC off) are M05. Concurrency unproven on real PostgreSQL (B-01).
 - id: AX-045.01
   status: NOT STARTED
   generation: G2
@@ -2403,41 +2485,73 @@ entries:
   owner: null
   blockers: []
 - id: AX-089.03
-  status: NOT STARTED
+  status: PARTIALLY IMPLEMENTED
   generation: G1–G4
   milestones: [M00, M01]
-  maturity: L0
+  maturity: L3
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
-  owner: null
+  - "M01 055a851: npm test pass + 15/15 mutation checks caught (verification/evidence/M01/); locally tested, not field-validated"
+  owner: CEA
   blockers: []
+  implementation_paths:
+  - packages/core/src/platform/audit.ts
+  - packages/core/src/platform/outbox.ts
+  - packages/core/src/identity/authz.ts
+  test_ids:
+  - packages/core/test/platform/audit-outbox.test.ts
+  - packages/core/test/identity/authz.test.ts
+  limitations:
+  - Authorization, idempotency, provenance fields, audit, outbox with consumer dead-letter implemented; structured logging, backups, rate limits not yet. Outbox ordering under concurrent publishers unverified (B-01).
 - id: AX-090.01
-  status: NOT STARTED
+  status: PARTIALLY IMPLEMENTED
   generation: G1
   milestones: [M01]
-  maturity: L0
+  maturity: L3
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
-  owner: null
+  - "M01 055a851: npm test pass + 15/15 mutation checks caught (verification/evidence/M01/); locally tested, not field-validated"
+  owner: CEA
   blockers: []
+  implementation_paths:
+  - db/migrations/0001_canonical_catalogue.sql
+  test_ids:
+  - packages/core/test/catalogue/schema.test.ts
+  limitations:
+  - Relational model with FKs; collections, annotations, comments, moderation deferred.
 - id: AX-090.02
-  status: NOT STARTED
+  status: PARTIALLY IMPLEMENTED
   generation: G1
   milestones: [M01]
-  maturity: L0
+  maturity: L3
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
-  owner: null
+  - "M01 055a851: npm test pass + 15/15 mutation checks caught (verification/evidence/M01/); locally tested, not field-validated"
+  owner: CEA
   blockers: []
+  implementation_paths:
+  - db/migrations/0001_canonical_catalogue.sql
+  test_ids:
+  - packages/core/test/catalogue/schema.test.ts
+  limitations:
+  - "Implemented: work, edition, artifact, source, source_record, agent(creator), work_agent, identifier, rights_decision, job, user(principal), audit_event. Deferred: concept, category, relationship, claim, evidence_link, processing_job, collection, annotation, moderation_event, search_document."
 - id: AX-090.03
-  status: NOT STARTED
+  status: PARTIALLY IMPLEMENTED
   generation: G1
   milestones: [M01]
-  maturity: L0
+  maturity: L3
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
-  owner: null
+  - "M01 055a851: npm test pass + 15/15 mutation checks caught (verification/evidence/M01/); locally tested, not field-validated"
+  owner: CEA
   blockers: []
+  implementation_paths:
+  - packages/core/src/platform/migrations.ts
+  - db/migrations/0001_canonical_catalogue.sql
+  test_ids:
+  - packages/core/test/platform/migrations.test.ts
+  limitations:
+  - Versioned checksummed migrations (0001, 0002), unique constraints, FKs, audit implemented; retention and purge workflows NOT implemented.
 - id: AX-091.01
   status: NOT STARTED
   generation: G1–G2
@@ -2664,14 +2778,22 @@ entries:
   owner: null
   blockers: []
 - id: AX-099.02
-  status: NOT STARTED
+  status: PARTIALLY IMPLEMENTED
   generation: G1
   milestones: [M01, M05, M06]
-  maturity: L0
+  maturity: L3
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
-  owner: null
-  blockers: []
+  - "M01 055a851: npm test pass + 15/15 mutation checks caught (verification/evidence/M01/); locally tested, not field-validated"
+  owner: CEA
+  blockers:
+  - B-01
+  implementation_paths:
+  - packages/core/src/platform/migrations.ts
+  test_ids:
+  - packages/core/test/platform/migrations.test.ts
+  limitations:
+  - Automated tests for migrations and permissions exist; CI workflow committed but UNVERIFIED (no remote); real-PostgreSQL environment blocked (B-01).
 - id: AX-099.03
   status: NOT STARTED
   generation: G1
@@ -2691,23 +2813,38 @@ entries:
   owner: null
   blockers: []
 - id: AX-100.02
-  status: NOT STARTED
+  status: PARTIALLY IMPLEMENTED
   generation: G1–G4
   milestones: [M01, M04]
-  maturity: L0
+  maturity: L3
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
-  owner: null
+  - "M01 055a851: npm test pass + 15/15 mutation checks caught (verification/evidence/M01/); locally tested, not field-validated"
+  owner: CEA
   blockers: []
+  implementation_paths:
+  - packages/core/src/admission/rights.ts
+  test_ids:
+  - packages/core/test/admission/rights.test.ts
+  limitations:
+  - Decision record and default-deny evaluation implemented (point-in-time; deny wins when jurisdiction is unknown); restrictions beyond action/jurisdiction/expiry are free text only. Interpretation of 'global' vs unspecified jurisdiction awaits founder confirmation (CONFLICT_REGISTER C-14).
 - id: AX-100.03
-  status: NOT STARTED
+  status: PARTIALLY IMPLEMENTED
   generation: G1–G4
   milestones: [M01, M04]
-  maturity: L0
+  maturity: L3
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
-  owner: null
+  - "M01 055a851: npm test pass + 15/15 mutation checks caught (verification/evidence/M01/); locally tested, not field-validated"
+  owner: CEA
   blockers: []
+  implementation_paths:
+  - packages/core/src/admission/rights.ts
+  - packages/core/src/platform/outbox.ts
+  test_ids:
+  - packages/core/test/admission/rights.test.ts
+  limitations:
+  - rights.revoked event emitted atomically; downstream purge consumers (search, caches, exports) are M03+.
 - id: AX-101.01
   status: NOT STARTED
   generation: G1–G4
@@ -2727,14 +2864,22 @@ entries:
   owner: null
   blockers: []
 - id: AX-101.03
-  status: NOT STARTED
+  status: PARTIALLY IMPLEMENTED
   generation: G1–G4
   milestones: [M01, M06]
-  maturity: L0
+  maturity: L3
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
-  owner: null
+  - "M01 055a851: npm test pass + 15/15 mutation checks caught (verification/evidence/M01/); locally tested, not field-validated"
+  owner: CEA
   blockers: []
+  implementation_paths:
+  - packages/core/src/identity/authz.ts
+  - packages/core/src/identity/session.ts
+  test_ids:
+  - packages/core/test/identity/authz.test.ts
+  limitations:
+  - Role-based authorization and signed sessions implemented; authentication method and account recovery NOT implemented (ADR-005 deferred).
 - id: AX-102.01
   status: NOT STARTED
   generation: G1–G3
@@ -2772,14 +2917,23 @@ entries:
   owner: null
   blockers: []
 - id: AX-103.02
-  status: NOT STARTED
+  status: PARTIALLY IMPLEMENTED
   generation: G1
   milestones: [CROSS]
-  maturity: L0
+  maturity: L3
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
-  owner: null
+  - "M01 055a851: npm test pass + 15/15 mutation checks caught (verification/evidence/M01/); locally tested, not field-validated"
+  owner: CEA
   blockers: []
+  implementation_paths:
+  - packages/core/src/identity/authz.ts
+  - packages/core/src/platform/audit.ts
+  test_ids:
+  - packages/core/test/identity/authz.test.ts
+  - packages/core/test/platform/audit-outbox.test.ts
+  limitations:
+  - Least privilege, authenticated mutations and audit logs implemented; network allowlists, redirect checks, isolation are M02/M04.
 - id: AX-103.03
   status: NOT STARTED
   generation: G1
