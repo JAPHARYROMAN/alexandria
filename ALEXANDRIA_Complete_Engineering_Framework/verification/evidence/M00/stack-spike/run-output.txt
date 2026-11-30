@@ -1,0 +1,12 @@
+# command: node spike.ts   (cwd: stack-spike, Node v26.13.1, 2026-11-30T14:40:36Z)
+node v26.13.1 win32
+PASS pglite.boot: PostgreSQL 19.0 (PGlite 0.6.1) on wasm32-unknown-emscripten in 977ms
+PASS constraint.unique_source_external: rejected: duplicate key value violates unique constraint "source_record_source_id_external
+PASS constraint.foreign_key: rejected: insert or update on table "source_record" violates foreign key constraint "sourc
+PASS search.fts: rows=1
+PASS search.trigram_typo: similarity=0.400
+PASS jobs.skip_locked_lease: claimed job 1
+PASS jobs.idempotency_key: duplicate enqueue inserted 0 rows
+PASS live.openlibrary.search: HTTP 200 1492ms numFound=67 first=/works/OL104736W "Philosophiae naturalis principia mathematica" by Sir Isaac Newton editions=104 first_publish=1687
+PASS live.openlibrary.editions: HTTP 200 size=104 sample=/books/OL13975175M[lat|1972] /books/OL25646595M[eng|1850] /books/OL13975174M[lat,eng|1972]
+# exit=0

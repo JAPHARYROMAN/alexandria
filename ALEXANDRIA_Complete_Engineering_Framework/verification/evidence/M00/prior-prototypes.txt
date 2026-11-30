@@ -1,0 +1,4 @@
+# Prior Alexandria prototypes outside this repository (read-only audit, 2026-11-30). Claims spot-checked by Chief Engineering Agent:
+# A: My Projects/alexandria/alexandria/backend/src/middleware/auth.ts:27 hardcoded JWT fallback secret (verified)
+# B: My Projects/alexandria 2.0/src/context/SearchContext.jsx:81-90 generates 15 mock results with Math.random scores (verified)
+# A tsc: exit 2 (21 errors); A jest: exit 1 (0 tests); B jest: exit 1 (0 tests) - as reported by audit subagent, not re-run

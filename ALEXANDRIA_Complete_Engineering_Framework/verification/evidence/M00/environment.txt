@@ -1,0 +1,19 @@
+# Workstation toolchain probe, 2026-11-30T14:42:17Z
+git      git version 2.56.1.windows.1
+node     v26.13.1
+npm      11.20.0
+python   Python was not found; run without arguments to install from the Microsoft Store, or disable this shortcut from Settings > Apps > Advanced app settings > App execution aliases.
+python3  Python was not found; run without arguments to install from the Microsoft Store, or disable this shortcut from Settings > Apps > Advanced app settings > App execution aliases.
+py       NOT FOUND
+psql     NOT FOUND
+docker   Docker version 29.9.3, build 5457199
+gh       NOT FOUND
+# docker daemon:
+failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine; check if the path is correct and if the daemon is running: open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified.
+# wsl:
+ NAME STATE VERSION
+* docker-desktop Stopped 2
+# cpu/mem:
+logical_cpus=20
+OS Name:                       Microsoft Windows 11 Home
+Total Physical Memory:         16,003 MB

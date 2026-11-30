@@ -1,4 +1,32 @@
-tests: []
+tests:
+# M00 evidence. These are environment and stack validation checks, not application tests.
+# Reviewer: none independent (single agent; Doc II Art. 49 disclosure).
+- id: M00-V01
+  requirement_ids: [AX-089, AX-090, AX-091, AX-043]
+  fixture: In-memory PGlite database with one synthetic work row (structure test only; labelled synthetic)
+  command: node spike.ts   (cwd verification/evidence/M00/stack-spike after npm ci)
+  expected: Exit 0. PASS for pglite.boot, unique and FK constraints, FTS, trigram typo match, SKIP LOCKED lease, idempotent enqueue.
+  actual: Exit 0, 7/7 database checks PASS (similarity=0.400). Runtime was PostgreSQL 19.0 under PGlite 0.6.1 on Node v26.13.1.
+  evidence: verification/evidence/M00/stack-spike/run-output.txt
+  reviewer: null
+  limitations: Single connection, so no concurrency proof; 1-row dataset, so no relevance or latency claim.
+- id: M00-V02
+  requirement_ids: [AX-035, AX-038]
+  fixture: Live Open Library API, 2026-11-30T14:40Z
+  command: node spike.ts (live.openlibrary.* checks)
+  expected: HTTP 200 with a real work and its editions parsed
+  actual: PASS. /works/OL104736W, 104 editions; sample OL13975175M [lat|1972], OL25646595M [eng|1850]
+  evidence: verification/evidence/M00/stack-spike/run-output.txt
+  reviewer: null
+  limitations: Reachability and shape only; no terms review; 2 requests.
+- id: M00-V03
+  requirement_ids: [AX-034, AX-036]
+  fixture: Live HTTP probes of 5 candidate sources
+  command: curl probes recorded in field-probes.txt
+  expected: Record observed status per source (no pass/fail threshold)
+  actual: Open Library, OpenAlex, Internet Archive and Crossref returned 200; Project Gutenberg returned 503 (maintenance).
+  evidence: verification/evidence/M00/field-probes.txt
+  reviewer: null
 required_fields:
 - id
 - requirement_ids

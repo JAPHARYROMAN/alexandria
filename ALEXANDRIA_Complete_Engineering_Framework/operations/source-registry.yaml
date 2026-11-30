@@ -1,27 +1,55 @@
+# Status remains UNVERIFIED for all sources: no terms-of-use review or founder approval yet (M02-T01).
 sources:
 - name: Open Library
   status: UNVERIFIED
   policy_review: null
+  proposed_role: M02 first metadata connector (ADR-004, pending founder approval)
+  reachability_probe:
+    at: 2026-11-30T14:40Z
+    result: "200 (search.json, works/{id}/editions.json; real records parsed)"
+    evidence: verification/evidence/M00/field-probes.txt
+    note: reachability only; not a terms review or approval
   connector: null
   cursor: null
 - name: Project Gutenberg
   status: UNVERIFIED
   policy_review: null
+  proposed_role: M04 first rights-reviewed artifact source (ADR-004, pending)
+  reachability_probe:
+    at: 2026-11-30T14:40Z
+    result: "503 Temporarily Down for Maintenance"
+    evidence: verification/evidence/M00/field-probes.txt
+    note: reachability only; not a terms review or approval
   connector: null
   cursor: null
 - name: Internet Archive
   status: UNVERIFIED
   policy_review: null
+  reachability_probe:
+    at: 2026-11-30T14:40Z
+    result: "200 (advancedsearch.php)"
+    evidence: verification/evidence/M00/field-probes.txt
+    note: reachability only; not a terms review or approval
   connector: null
   cursor: null
 - name: OpenAlex
   status: UNVERIFIED
   policy_review: null
+  reachability_probe:
+    at: 2026-11-30T14:40Z
+    result: "200 (/works?search=)"
+    evidence: verification/evidence/M00/field-probes.txt
+    note: reachability only; not a terms review or approval
   connector: null
   cursor: null
 - name: Crossref
   status: UNVERIFIED
   policy_review: null
+  reachability_probe:
+    at: 2026-11-30T14:40Z
+    result: "200 (/works?query=)"
+    evidence: verification/evidence/M00/field-probes.txt
+    note: reachability only; not a terms review or approval
   connector: null
   cursor: null
 - name: arXiv

@@ -1,2005 +1,3007 @@
 entries:
 - id: AX-001.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G4
+  milestones: [CROSS]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-001.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G4
+  milestones: [CROSS]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-001.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G4
+  milestones: [CROSS]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-001.04
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G4
+  milestones: [CROSS]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-002.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [CROSS]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-002.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [CROSS]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-002.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [CROSS]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-003.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [CROSS]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-003.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [CROSS]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-003.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [CROSS]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-004.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G4
+  milestones: [CROSS]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-004.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G4
+  milestones: [CROSS]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-004.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G4
+  milestones: [CROSS]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-005.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G4
+  milestones: [CROSS]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-005.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G4
+  milestones: [CROSS]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-005.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G4
+  milestones: [CROSS]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-006.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G4
+  milestones: [CROSS]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-006.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G4
+  milestones: [CROSS]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-006.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G4
+  milestones: [CROSS]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-007.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G4
+  milestones: [CROSS]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-007.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G4
+  milestones: [CROSS]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-007.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G4
+  milestones: [CROSS]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-008.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [CROSS]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-008.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [CROSS]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-008.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [CROSS]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-009.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M01]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-009.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M01]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-009.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M01]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-010.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M01]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-010.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M01]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-010.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M01]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-011.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M01]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-011.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M01]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-011.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M01]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-012.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M01]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-012.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M01]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-012.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M01]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-013.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G3
+  milestones: [M01, M10]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-013.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G3
+  milestones: [M01, M10]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-013.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G3
+  milestones: [M01, M10]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-014.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M01]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-014.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M01]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-014.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M01]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-015.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G3
+  milestones: [M01, M08]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-015.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G3
+  milestones: [M01, M08]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-015.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G3
+  milestones: [M01, M08]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-016.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G2
+  milestones: [M01, M08]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-016.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G2
+  milestones: [M01, M08]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-016.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G2
+  milestones: [M01, M08]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-017.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M01, M03]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-017.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M01, M03]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-017.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M01, M03]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-018.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M01, M03]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-018.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M01, M03]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-018.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M01, M03]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-019.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M01, M03]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-019.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M01, M03]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-019.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M01, M03]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-020.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G2
+  milestones: [M01, M08]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-020.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G2
+  milestones: [M01, M08]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-020.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G2
+  milestones: [M01, M08]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-021.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M01, M04]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-021.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M01, M04]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-021.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M01, M04]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-022.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M01, M04]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-022.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M01, M04]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-022.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M01, M04]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-023.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M01, M04]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-023.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M01, M04]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-023.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M01, M04]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-024.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M01]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-024.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M01]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-024.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M01]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-025.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M04]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-025.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M04]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-025.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M04]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-026.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M01, M02]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-026.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M01, M02]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-026.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M01, M02]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-027.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M04]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-027.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M04]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-027.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M04]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-028.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M04]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-028.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M04]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-028.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M04]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-029.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M06]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-029.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M06]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-029.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M06]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-030.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G2
+  milestones: [M04]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-030.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G2
+  milestones: [M04]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-030.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G2
+  milestones: [M04]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-031.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G4
+  milestones: [M04, M12]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-031.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G4
+  milestones: [M04, M12]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-031.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G4
+  milestones: [M04, M12]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-032.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G3–G4
+  milestones: [M12]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-032.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G3–G4
+  milestones: [M12]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-032.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G3–G4
+  milestones: [M12]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-033.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M02, M05]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-033.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M02, M05]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-033.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M02, M05]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-034.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M01, M02]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-034.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M01, M02]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-034.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M01, M02]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-035.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M02, M07]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-035.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M02, M07]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-035.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M02, M07]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-036.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M07]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-036.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M07]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-036.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M07]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-037.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G2
+  milestones: [M07]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-037.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G2
+  milestones: [M07]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-037.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G2
+  milestones: [M07]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-038.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M02]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-038.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M02]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-038.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M02]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-039.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M07]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-039.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M07]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-039.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M07]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-040.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G2
+  milestones: [M07]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-040.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G2
+  milestones: [M07]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-040.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G2
+  milestones: [M07]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-041.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M01, M02]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-041.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M01, M02]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-041.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M01, M02]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-042.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G4
+  milestones: [M03, M07, M12]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-042.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G4
+  milestones: [M03, M07, M12]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-042.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G4
+  milestones: [M03, M07, M12]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-043.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M03]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-043.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M03]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-043.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M03]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-044.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M05]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-044.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M05]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-044.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M05]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-045.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G2
+  milestones: [M08]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-045.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G2
+  milestones: [M08]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-045.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G2
+  milestones: [M08]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-046.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G2
+  milestones: [M08]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-046.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G2
+  milestones: [M08]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-046.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G2
+  milestones: [M08]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-047.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G2
+  milestones: [M08]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-047.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G2
+  milestones: [M08]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-047.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G2
+  milestones: [M08]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-048.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G2
+  milestones: [M08]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-048.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G2
+  milestones: [M08]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-048.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G2
+  milestones: [M08]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-049.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G2
+  milestones: [M08]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-049.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G2
+  milestones: [M08]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-049.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G2
+  milestones: [M08]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-050.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G2
+  milestones: [M08]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-050.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G2
+  milestones: [M08]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-050.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G2
+  milestones: [M08]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-051.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G2–G3
+  milestones: [M08]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-051.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G2–G3
+  milestones: [M08]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-051.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G2–G3
+  milestones: [M08]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-052.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G2–G3
+  milestones: [M09]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-052.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G2–G3
+  milestones: [M09]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-052.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G2–G3
+  milestones: [M09]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-053.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G2
+  milestones: [M09]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-053.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G2
+  milestones: [M09]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-053.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G2
+  milestones: [M09]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-054.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G2
+  milestones: [M08]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-054.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G2
+  milestones: [M08]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-054.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G2
+  milestones: [M08]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-055.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G2
+  milestones: [M08]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-055.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G2
+  milestones: [M08]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-055.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G2
+  milestones: [M08]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-056.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G2
+  milestones: [M08, M11]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-056.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G2
+  milestones: [M08, M11]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-056.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G2
+  milestones: [M08, M11]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-057.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M06]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-057.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M06]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-057.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M06]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-058.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G3
+  milestones: [M10]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-058.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G3
+  milestones: [M10]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-058.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G3
+  milestones: [M10]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-059.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G3–G4
+  milestones: [M13]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-059.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G3–G4
+  milestones: [M13]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-059.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G3–G4
+  milestones: [M13]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-060.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G3
+  milestones: [M10]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-060.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G3
+  milestones: [M10]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-060.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G3
+  milestones: [M10]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-061.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G3
+  milestones: [M10]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-061.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G3
+  milestones: [M10]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-061.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G3
+  milestones: [M10]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-062.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G3–G4
+  milestones: [M13]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-062.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G3–G4
+  milestones: [M13]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-062.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G3–G4
+  milestones: [M13]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-063.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G4
+  milestones: [M13]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-063.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G4
+  milestones: [M13]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-063.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G4
+  milestones: [M13]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-064.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G3
+  milestones: [M09]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-064.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G3
+  milestones: [M09]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-064.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G3
+  milestones: [M09]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-065.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M03, M06]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-065.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M03, M06]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-065.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M03, M06]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-066.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M06]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-066.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M06]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-066.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M06]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-067.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G2
+  milestones: [M06]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-067.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G2
+  milestones: [M06]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-067.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G2
+  milestones: [M06]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-068.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G2
+  milestones: [M09]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-068.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G2
+  milestones: [M09]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-068.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G2
+  milestones: [M09]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-069.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G2
+  milestones: [M09]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-069.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G2
+  milestones: [M09]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-069.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G2
+  milestones: [M09]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-070.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G2
+  milestones: [M09]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-070.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G2
+  milestones: [M09]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-070.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G2
+  milestones: [M09]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-071.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G2–G3
+  milestones: [M10]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-071.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G2–G3
+  milestones: [M10]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-071.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G2–G3
+  milestones: [M10]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-072.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G3
+  milestones: [M06]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-072.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G3
+  milestones: [M06]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-072.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G3
+  milestones: [M06]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-073.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G4
+  milestones: [M06]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-073.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G4
+  milestones: [M06]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-073.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G4
+  milestones: [M06]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-074.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G2
+  milestones: [M09]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-074.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G2
+  milestones: [M09]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-074.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G2
+  milestones: [M09]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-075.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M06]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-075.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M06]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-075.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M06]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-076.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G2–G3
+  milestones: [M09]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-076.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G2–G3
+  milestones: [M09]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-076.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G2–G3
+  milestones: [M09]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-077.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G2
+  milestones: [M06]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-077.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G2
+  milestones: [M06]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-077.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G2
+  milestones: [M06]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-078.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G4
+  milestones: [M11]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-078.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G4
+  milestones: [M11]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-078.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G4
+  milestones: [M11]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-079.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G2–G3
+  milestones: [M11]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-079.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G2–G3
+  milestones: [M11]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-079.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G2–G3
+  milestones: [M11]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-080.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M06]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-080.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M06]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-080.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M06]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-081.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G4
+  milestones: [M06, M11]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-081.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G4
+  milestones: [M06, M11]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-081.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G4
+  milestones: [M06, M11]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-082.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G2–G3
+  milestones: [M10]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-082.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G2–G3
+  milestones: [M10]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-082.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G2–G3
+  milestones: [M10]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-083.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G3
+  milestones: [M10]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-083.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G3
+  milestones: [M10]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-083.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G3
+  milestones: [M10]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-084.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G3
+  milestones: [M10]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-084.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G3
+  milestones: [M10]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-084.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G3
+  milestones: [M10]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-085.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G3
+  milestones: [M11]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-085.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G3
+  milestones: [M11]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-085.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G3
+  milestones: [M11]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-086.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G3
+  milestones: [M11]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-086.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G3
+  milestones: [M11]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-086.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G3
+  milestones: [M11]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-087.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G2–G4
+  milestones: [M10]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-087.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G2–G4
+  milestones: [M10]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-087.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G2–G4
+  milestones: [M10]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-088.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G2–G4
+  milestones: [M11]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-088.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G2–G4
+  milestones: [M11]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-088.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G2–G4
+  milestones: [M11]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-089.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G4
+  milestones: [M00, M01]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-089.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G4
+  milestones: [M00, M01]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-089.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G4
+  milestones: [M00, M01]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-090.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M01]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-090.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M01]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-090.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M01]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-091.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G2
+  milestones: [M03]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-091.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G2
+  milestones: [M03]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-091.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G2
+  milestones: [M03]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-092.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M05]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-092.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M05]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-092.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M05]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-093.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G2
+  milestones: [M05]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-093.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G2
+  milestones: [M05]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-093.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G2
+  milestones: [M05]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-094.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G4
+  milestones: [M05]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-094.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G4
+  milestones: [M05]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-094.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G4
+  milestones: [M05]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-095.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G4
+  milestones: [M12]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-095.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G4
+  milestones: [M12]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-095.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G4
+  milestones: [M12]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-096.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G3–G4
+  milestones: [M12]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-096.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G3–G4
+  milestones: [M12]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-096.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G3–G4
+  milestones: [M12]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-097.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G2–G4
+  milestones: [M08, M12]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-097.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G2–G4
+  milestones: [M08, M12]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-097.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G2–G4
+  milestones: [M08, M12]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-098.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G2
+  milestones: [M08]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-098.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G2
+  milestones: [M08]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-098.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G2
+  milestones: [M08]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-099.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M01, M05, M06]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-099.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M01, M05, M06]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-099.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M01, M05, M06]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-100.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G4
+  milestones: [M01, M04]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-100.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G4
+  milestones: [M01, M04]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-100.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G4
+  milestones: [M01, M04]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-101.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G4
+  milestones: [M01, M06]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-101.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G4
+  milestones: [M01, M06]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-101.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G4
+  milestones: [M01, M06]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-102.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G3
+  milestones: [M04, M08]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-102.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G3
+  milestones: [M04, M08]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-102.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G3
+  milestones: [M04, M08]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-103.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [CROSS]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-103.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [CROSS]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-103.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [CROSS]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-104.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G4
+  milestones: [M04, M10]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-104.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G4
+  milestones: [M04, M10]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-104.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G4
+  milestones: [M04, M10]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-105.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G4
+  milestones: [CROSS]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-105.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G4
+  milestones: [CROSS]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-105.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G4
+  milestones: [CROSS]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-106.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M06]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-106.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M06]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-106.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1
+  milestones: [M06]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-107.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G2
+  milestones: [M09]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-107.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G2
+  milestones: [M09]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-107.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G2
+  milestones: [M09]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-108.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G3
+  milestones: [M11]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-108.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G3
+  milestones: [M11]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-108.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G3
+  milestones: [M11]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-109.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G4
+  milestones: [M13]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-109.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G4
+  milestones: [M13]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-109.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G4
+  milestones: [M13]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-110.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G4
+  milestones: [CROSS]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-110.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G4
+  milestones: [CROSS]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-110.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G1–G4
+  milestones: [CROSS]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-111.01
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G4
+  milestones: [CROSS]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-111.02
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G4
+  milestones: [CROSS]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []
 - id: AX-111.03
-  status: UNASSESSED
-  maturity: null
-  evidence: []
+  status: NOT STARTED
+  generation: G4
+  milestones: [CROSS]
+  maturity: L0
+  evidence:
+  - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   owner: null
   blockers: []

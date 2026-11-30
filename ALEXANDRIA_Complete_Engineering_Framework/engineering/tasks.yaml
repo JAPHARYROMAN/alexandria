@@ -1,9 +1,400 @@
+# Task registry (Doc VII assignment contract).
+# M00 decomposition, 2026-11-30, baseline 90847ad.
+#   M01-M03 are decomposed into atomic tasks with measurable acceptance.
+#   M04-M06 (rest of G1) are epics, to be decomposed atomically at the
+#   start of each milestone.
+#   G2-G4 (M07-M13) stay preserved as requirement groups in
+#   requirements/milestone-map.yaml; they are not decomposed yet,
+#   per Doc III AX-110.03 "do not begin every future subsystem simultaneously".
+# Status vocabulary: Doc II Art. 66.
+# Common acceptance (Doc III): real workflow, negative permissions,
+#   malformed input, persistence/restart, integration, failure recovery,
+#   observability. Commands and exit codes go in verification/test-matrix.yaml.
+# Owner "CEA" = Chief Engineering Agent. Single agent: no independent
+#   reviewer yet (Doc II Art. 49 disclosure).
+schema_version: 1
 tasks:
+
+# ───────────────────────── M00 Repository audit ─────────────────────────
 - id: M00-T01
-  scope: Audit repository and establish baseline
-  status: PROPOSED
-  owner: null
+  milestone: M00
+  requirements: [AX-089, AX-110]
+  scope: Audit repository and establish baseline commit
+  status: VERIFIED WITHIN SCOPE
+  owner: CEA
+  evidence: [git 90847ad, verification/evidence/M00/baseline-sha256.txt, engineering/M00_AUDIT_REPORT.md]
+- id: M00-T02
+  milestone: M00
+  requirements: [AX-089]
+  scope: Audit prior Alexandria prototypes outside this repository (read-only)
+  status: VERIFIED WITHIN SCOPE
+  owner: CEA (+ read-only audit subagent; two claims spot-verified)
+  evidence: [verification/evidence/M00/prior-prototypes.txt, engineering/M00_AUDIT_REPORT.md#3]
+- id: M00-T03
+  milestone: M00
+  requirements: [AX-089, AX-110]
+  scope: Identify architectural and documentary conflicts
+  status: VERIFIED WITHIN SCOPE
+  owner: CEA
+  evidence: [engineering/CONFLICT_REGISTER.md]
+- id: M00-T04
+  milestone: M00
+  requirements: [AX-089, AX-090, AX-091, AX-043]
+  scope: Validate proposed stack in a clean environment (spike) and probe candidate sources live
+  status: VERIFIED WITHIN SCOPE
+  owner: CEA
+  evidence: [verification/evidence/M00/stack-spike/run-output.txt, verification/evidence/M00/field-probes.txt, verification/evidence/M00/environment.txt]
+  limitations: [Next.js, object storage and real PostgreSQL were not validated]
+- id: M00-T05
+  milestone: M00
+  requirements: [AX-110]
+  scope: Allocate all 111 requirement groups / 334 paragraphs to milestones; annotate ledger; decompose M01-M03 atomically
+  status: VERIFIED WITHIN SCOPE
+  owner: CEA
+  evidence: [requirements/milestone-map.yaml, tools/m00/build-milestone-map.mjs, engineering/ledger.yaml, engineering/tasks.yaml]
+- id: M00-T06
+  milestone: M00
+  scope: Founder approval of ADR-001..004, conflict rulings C-01..C-06, and milestone allocation
+  status: BLOCKED
+  blockers: [B-02]
+  owner: Founder
+
+# ───────────── M01 Canonical catalogue, identity, rights, jobs ─────────────
+- id: M01-T01
+  milestone: M01
+  requirements: [AX-089, AX-099]
+  depends_on: [M00-T06]
+  scope: >-
+    Apply the ADR-001 layout. Scaffold npm workspaces: packages/core,
+    packages/db, apps/api, workers. Add strict tsconfig, node:test runner,
+    lint, .gitattributes, .nvmrc, pinned lockfile, and a GitHub Actions
+    workflow file.
+  allowed_paths: [/, packages/, apps/, workers/, .github/workflows/]
   acceptance:
-  - Record commit and existing functionality
-  - Identify missing contracts and blockers
-  - Do not modify unrelated code
+  - On a fresh clone, `npm ci && npm run typecheck && npm test && npm run lint` each exit 0; record commands and exit codes.
+  - Lockfile is committed; no dependency uses a floating `latest` range.
+  - CI workflow is committed. It is marked UNVERIFIED until it has run on a remote (no remote exists yet).
+  risk: low
+- id: M01-T02
+  milestone: M01
+  requirements: [AX-090.03]
+  depends_on: [M01-T01]
+  scope: >-
+    Migration runner: versioned forward SQL files, a schema_migrations table
+    with a sha256 per file, each migration in a transaction, and the same
+    files used on PGlite and on PostgreSQL.
+  acceptance:
+  - An empty database migrates to head; re-running applies 0 migrations.
+  - Editing an applied migration file makes the runner fail with a checksum-mismatch error (non-zero exit).
+  - A migration containing a deliberate SQL error leaves the schema unchanged (verified by catalogue query) and exits non-zero.
+- id: M01-T03
+  milestone: M01
+  requirements: [AX-024, AX-090, AX-009, AX-012, AX-017, AX-018, AX-019, AX-021, AX-022]
+  depends_on: [M01-T02]
+  scope: >-
+    Migration 0001, canonical schema per Doc V + Doc III AX-090.02 (union, C-08):
+    work, edition, artifact (checksum, size, media type, storage locator),
+    agent + work_agent (roles), identifier (typed alias, scoped to
+    work/edition/agent), source, source_record (observation: source_id,
+    external_id, url, observed_at, raw_hash, connector_version), domain
+    (16 Doc I domains) + work_domain, epistemic_status lookup,
+    rights_decision, audit_event, job, outbox_event. Record ADR-005 for the
+    physical DDL.
+  acceptance:
+  - Constraint tests (each must fail with the named constraint):
+    - duplicate (source_id, external_id);
+    - orphan edition;
+    - artifact checksum not a 64-hex value;
+    - invalid identifier type;
+    - ISBN attached to a work rather than an edition.
+  - 'AX-024 gate fixture: a Principia-shaped record set inserts and reads back with representation-specific rights intact. The set is 1 work, 2 editions (Latin, English), 1 translation-edition, and 2 source_records from different sources.'
+  - Fixture provenance is labeled (synthetic structure; values from public catalogue records with URLs).
+- id: M01-T04
+  milestone: M01
+  requirements: [AX-020, AX-049]
+  depends_on: [M01-T03]
+  scope: >-
+    Historical date type: earliest/latest bounds, precision enum
+    (day/month/year/decade/century/millennium/unknown), BCE support,
+    "circa" flag. Used for edition publication and work creation.
+  acceptance:
+  - 'Unit tests round-trip each of: 1687; c. 300 BCE; 1850s; the 3rd century BCE; unknown; 1972-05.'
+  - No code path stores a more precise value than the one supplied (property test).
+  - Ordering and range-overlap queries return correct results across the BCE/CE boundary.
+- id: M01-T05
+  milestone: M01
+  requirements: [AX-026]
+  depends_on: [M01-T03]
+  scope: >-
+    Identity resolution: exact-identifier match → automatic link;
+    title/author/date similarity → merge *candidate* only (review queue);
+    merge with alias + previous-ID history; reversible split.
+  acceptance:
+  - 'Dedup benchmark fixture covers: identical bytes; variant editions; translation; unrelated same-title works; ambiguous same-name authors. Result must be 0 false merges and 100% of exact-identifier duplicates linked.'
+  - A merge followed by a split restores the original work IDs and source_record attachments. A row-level diff equals empty.
+  - Every merge or split writes an audit_event.
+- id: M01-T06
+  milestone: M01
+  requirements: [AX-100, AX-023, AX-021, AX-022]
+  depends_on: [M01-T03]
+  scope: >-
+    Rights decision model + policy evaluator for actions discover, index_metadata,
+    acquire, preserve, redistribute, transform (Doc XI). Inputs: scope, basis,
+    jurisdiction, reviewer, expiry. Default deny for unknown.
+  acceptance:
+  - Table-driven tests cover every action × {granted, unknown, expired, revoked}. Only "granted, unexpired" permits the action; unknown permits only actions the source policy marks as metadata-permitted.
+  - Revocation writes an outbox_event `rights.revoked` in the same transaction (verified by forcing a rollback).
+  - Worthiness, credibility and rights are stored in separate fields; no field is shared between them (schema test).
+- id: M01-T07
+  milestone: M01
+  requirements: [AX-041, AX-044.03, AX-092]
+  depends_on: [M01-T03]
+  scope: >-
+    Durable job queue in PostgreSQL: states queued/leased/running/succeeded/
+    failed/paused/dead_letter; lease + heartbeat + expiry; max attempts with
+    jittered backoff; idempotency key; idempotent result commit; pause per
+    source/queue.
+  acceptance:
+  - 'Kill test: kill the worker process mid-job. After lease expiry, the job is re-leased, completes once, and has exactly 1 result row.'
+  - Exceeding max attempts moves the job to dead_letter with its error class preserved.
+  - On real PostgreSQL (`@pg-real`, needs B-01), 4 concurrent workers × 1,000 jobs give 0 double-claims and 0 lost jobs.
+  - Pausing a queue stops new claims within 1 lease interval; resume continues.
+- id: M01-T08
+  milestone: M01
+  requirements: [AX-089.03]
+  depends_on: [M01-T07]
+  scope: Transactional outbox + consumer with event-ID deduplication.
+  acceptance:
+  - A canonical write and its event commit atomically (fault-injected rollback leaves neither).
+  - Replaying the same events twice gives identical consumer state.
+- id: M01-T09
+  milestone: M01
+  requirements: [AX-103, AX-104]
+  depends_on: [M01-T03]
+  scope: Append-only audit_event (actor, action, object, before/after hash, correlation_id).
+  acceptance:
+  - UPDATE or DELETE on audit_event is rejected by the database (trigger/privilege test).
+  - Every mutation path in M01-T05, T06 and T10 writes exactly one audit row (asserted in their tests).
+- id: M01-T10
+  milestone: M01
+  requirements: [AX-101, AX-103]
+  depends_on: [M01-T03]
+  scope: >-
+    Principal and role model (anonymous, contributor, reviewer, admin) with
+    server-side authorization guards on every mutation. Authentication
+    provider chosen by ADR (no hardcoded secrets; config fails closed if
+    secret absent).
+  acceptance:
+  - 'Matrix test: each role × each mutation endpoint returns the expected allow or deny. Anonymous mutations give 0 successes.'
+  - Starting with no auth secret configured exits non-zero with a clear message (no fallback secret, unlike prototype A).
+- id: M01-T11
+  milestone: M01
+  requirements: [AX-034]
+  depends_on: [M01-T06, M01-T07, M01-T10]
+  scope: >-
+    Source registry (DB-backed; imports operations/source-registry.yaml):
+    endpoint, protocol, permitted operations, rate/concurrency limits,
+    budget, policy review date, reviewer, health, cursor; approve and
+    disable actions.
+  acceptance:
+  - Enqueuing a harvest for an unapproved or disabled source is rejected; 0 jobs are created.
+  - Disabling a source keeps all its source_records and their searchability.
+  - Only admin can approve a source (uses the M01-T10 matrix).
+- id: M01-T12
+  milestone: M01
+  requirements: [AX-099.02]
+  depends_on: [M01-T01]
+  blockers: [B-01]
+  scope: >-
+    Real PostgreSQL integration environment (pinned docker compose image or
+    hosted dev DB) and CI job running the full suite on PGlite and on
+    PostgreSQL.
+  acceptance:
+  - '`npm run test:pg` passes against real PostgreSQL. The image digest and server version are recorded.'
+  - '`@pg-real` tests report SKIPPED (not PASS) when no database is configured.'
+
+# ──────────────────── M02 One approved real source connector ────────────────────
+- id: M02-T01
+  milestone: M02
+  requirements: [AX-034, AX-035, AX-100]
+  depends_on: [M00-T06]
+  scope: >-
+    Policy review of Open Library (ADR-004): terms, API docs, rate guidance,
+    UA/contact policy, metadata licence, cover-image rights, bulk dump
+    terms. Record dated evidence in operations/source-registry.yaml.
+  acceptance:
+  - The source registry entry has policy URLs, the retrieval date, permitted operations and limits, and status APPROVED signed by the founder.
+  - Until it is approved, the connector code path refuses to run (tested via M01-T11).
+- id: M02-T02
+  milestone: M02
+  requirements: [AX-038.02]
+  depends_on: [M01-T11]
+  scope: >-
+    Connector contract (capabilities, list/search, fetch detail, map to
+    canonical, checkpoint, health) + reusable contract test suite.
+  acceptance:
+  - 'The contract suite runs against any connector and covers: schema drift (unknown fields kept), missing fields, deleted record, pagination boundary, malformed payload.'
+- id: M02-T03
+  milestone: M02
+  requirements: [AX-039.02, AX-103]
+  depends_on: [M01-T01]
+  scope: >-
+    Outbound HTTP client: identifiable UA, host allowlist from source
+    registry, DNS/IP checks blocking private/link-local/metadata ranges on
+    every redirect hop, redirect limit, timeout, response size cap,
+    429/Retry-After + jittered backoff, bounded retries, per-source rate
+    limiter.
+  acceptance:
+  - Tests against a local fault-injection server:
+    - 429 with Retry-After is honoured (±10%);
+    - 500 is retried at most N times;
+    - a timeout is aborted;
+    - a body over the cap is aborted;
+    - redirects to 127.0.0.1, 10.0.0.0/8, 169.254.169.254 and [::1] are blocked with 0 requests reaching them.
+  - Measured request rate stays at or below the configured limit over a 60-request run.
+- id: M02-T04
+  milestone: M02
+  requirements: [AX-035.02, AX-026.02]
+  depends_on: [M02-T02, M01-T05]
+  scope: >-
+    Open Library mapper: work, edition, author → canonical; typed identifiers
+    (OLID work/edition/author, ISBN-10/13 at edition, OCLC, LCCN, ocaid);
+    languages; publish dates via M01-T04; source links.
+  acceptance:
+  - 'Recorded real fixtures are stored with URL, retrieval timestamp and sha256, and labelled RECORDED. They include: a multi-edition work (OL104736W); a translation; a record with no author; a record with malformed dates.'
+  - Every fixture maps without loss of source fields (raw kept where the policy permits).
+  - ISBNs land on editions only.
+- id: M02-T05
+  milestone: M02
+  requirements: [AX-041, AX-038.02, AX-033]
+  depends_on: [M02-T03, M02-T04, M01-T07, M01-T08]
+  scope: >-
+    Bounded harvest job: cohort definition (e.g. named subjects, max N works),
+    durable cursor persisted after each transactional page write, state
+    machine transitions (candidate → metadata accepted → identity
+    resolved/unresolved → indexed-ready), rights decision recorded per
+    observation.
+  acceptance:
+  - 'Crash test: kill after each state transition and replay. Result: 0 duplicate source_records, the cursor resumes from its last committed page, and the audit trail is complete.'
+  - Re-running a completed cohort creates 0 new rows.
+- id: M02-T06
+  milestone: M02
+  requirements: [AX-033, AX-094, AX-110]
+  depends_on: [M02-T05, M02-T01]
+  scope: Live field test of a bounded cohort (≤ 1,000 works) against Open Library.
+  acceptance:
+  - 'Report states: attempted, succeeded and failed requests; unique works; editions; identity links; merge candidates; duplicates prevented; elapsed time; bytes; per-request latency p50/p95. All are raw measured counts with denominators; no target is set retroactively.'
+  - 'Restart mid-run: final counts equal those of an uninterrupted run (±0 duplicate rows).'
+  - The per-source quota pauses the job at the configured ceiling (set a low ceiling to test).
+
+# ───────────────────────── M03 Search and work pages ─────────────────────────
+- id: M03-T01
+  milestone: M03
+  requirements: [AX-091.02, AX-043.02]
+  depends_on: [M02-T05]
+  scope: Derived search_document builder, fed by outbox consumer; full rebuild command.
+  acceptance:
+  - Drop and rebuild gives a document set identical to the incremental set (hash compare).
+  - A rights revocation purges prohibited fields from search_document within one consumer cycle (test).
+- id: M03-T02
+  milestone: M03
+  requirements: [AX-043, AX-091]
+  depends_on: [M03-T01]
+  scope: >-
+    Versioned search API: FTS + trigram + exact identifier (ISBN/OLID/DOI)
+    matching; filters (language, date range, type, access status, source);
+    opaque cursor pagination; result contract (work_id, title, source,
+    access status, retrieved_at, result_kind local|external|cached);
+    correlation IDs; error codes.
+  acceptance:
+  - 'Contract tests cover: exact ISBN returns the owning edition''s work at rank 1; a typo query returns the work in the top 10; paginating through the full set gives no duplicates and no omissions; filters are applied (each filter has a negative test).'
+  - A zero-result response carries an explanation field and not an error.
+- id: M03-T03
+  milestone: M03
+  requirements: [AX-043.03, AX-110.02]
+  depends_on: [M02-T06]
+  scope: >-
+    Gold query set (≥ 50 labelled queries incl. identifiers, obscure works,
+    non-English titles, ambiguous names; provenance recorded) + evaluation
+    harness: recall@10, nDCG@10, latency p50/p95.
+  acceptance:
+  - The query set and judgements are committed before the first evaluation run (commit order verifiable in git).
+  - Thresholds are set in writing before the benchmark (Doc IX) and the results are recorded unedited.
+- id: M03-T04
+  milestone: M03
+  requirements: [AX-042, AX-043]
+  depends_on: [M03-T02, M02-T03]
+  scope: >-
+    Bounded federated query to the approved source when local results are
+    insufficient: timeout budget, result_kind=external, no implication of
+    local holding, partial-coverage flag, permitted-metadata-only cache with
+    expiry.
+  acceptance:
+  - With the source reachable, external results are labelled external and carry the source link.
+  - With the source blocked (fault injection), local results return with partial_coverage=true within the timeout budget.
+  - The cache honours expiry (test with an injected clock).
+- id: M03-T05
+  milestone: M03
+  requirements: [AX-065, AX-024.02, AX-043.01]
+  depends_on: [M03-T02]
+  scope: >-
+    Web app scaffold (validate and pin Next.js per ADR-002), draft design
+    tokens (Doc VI; marked DRAFT pending founder brand approval), search
+    page and work page (editions, source records, provenance, access labels,
+    Knowledge Passport subset with explicit "unknown" fields).
+  acceptance:
+  - Search and work pages render real database records. No hardcoded results (grep gate in CI for mock/sample data in app code).
+  - Empty, partial-source, error and no-results states each have a test.
+  - Screenshots are taken at 375, 768 and 1440 px and stored as evidence, labelled as visual evidence only.
+- id: M03-T06
+  milestone: M03
+  requirements: [AX-075, AX-065]
+  depends_on: [M03-T05]
+  scope: Accessibility checks for search and work pages.
+  acceptance:
+  - Automated axe scan shows 0 serious or critical violations.
+  - Full keyboard-only journey (search → filter → open work → follow source link) is recorded.
+  - Contrast of design tokens meets WCAG 2.2 AA (computed).
+- id: M03-T07
+  milestone: M03
+  requirements: [AX-043, AX-106]
+  depends_on: [M03-T04, M03-T05]
+  scope: End-to-end journey test against the M02 live-harvested catalogue.
+  acceptance:
+  - A known harvested work is found, its source label matches the source_record, and the outbound link returns HTTP 200 at test time.
+  - Source outage → partial-source warning is visible in the UI.
+  - 'Release-blocker check (AX-106.03): the search UI never displays index counts without a working result list.'
+
+# ───────────────────── G1 epics (decompose at milestone start) ─────────────────────
+- id: M04-EPIC
+  milestone: M04
+  requirements: [AX-025, AX-027, AX-028, AX-030, AX-031, AX-100, AX-102, AX-104]
+  depends_on: [M01, M03]
+  scope: >-
+    Object storage adapter (S3-compatible, validated); first rights-reviewed
+    artifact source (Gutenberg per ADR-004); fixity (sha256 on ingest and on
+    read); reader for supported formats with citation anchors; contribution
+    upload → quarantine → isolated parser (Python container ADR) → review →
+    publish; rights denial paths; report/correction queue.
+  status: NOT STARTED
+- id: M05-EPIC
+  milestone: M05
+  requirements: [AX-033, AX-044, AX-092, AX-093, AX-094, AX-099]
+  depends_on: [M02]
+  scope: >-
+    Provider eligibility review (Doc X; re-verify quotas, C-10); staging and
+    production environments; remote worker deployment; quota reservation and
+    pause before exhaustion; operations console with real telemetry; kill
+    switch; backup and restore drill. Founder approval required for any
+    account or plan.
+  status: NOT STARTED
+- id: M06-EPIC
+  milestone: M06
+  requirements: [AX-029, AX-057, AX-066, AX-067, AX-072, AX-073, AX-075, AX-077, AX-080, AX-081, AX-101, AX-106]
+  depends_on: [M03, M04, M05]
+  scope: >-
+    Personal library (private by default, export/delete); public work pages
+    + Knowledge Cards; Infinity (honest curated discovery, C-05); media
+    access where authorized; Lite low-data mode; full accessibility pass;
+    G1 release review with independent audit.
+  status: NOT STARTED
