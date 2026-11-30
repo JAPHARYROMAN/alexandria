@@ -1,6 +1,6 @@
 # M01-T01 CI workflow. Status: UNVERIFIED. The repository has no remote yet, so this
 # workflow has never run. Local equivalent (verified): `npm ci && npm run verify`.
-# The real-PostgreSQL job (M01-T12) is added once B-01 is resolved.
+# Two jobs: the suite on PGlite, and the suite on real PostgreSQL 19.0 (M01-T12).
 name: ci
 on:
   push:
@@ -21,3 +21,31 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test
+
+  # M01-T12: the full suite again on real PostgreSQL, including the *.pg.test.ts
+  # contention and kill tests. Same image digest as docker-compose.test.yml.
+  verify-postgres:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres@sha256:cac45fb483caee3668946088a1c0532db89d5285c28dbfeac889b4068296e06f
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 30
+    env:
+      DATABASE_URL: postgres://postgres@127.0.0.1:5432/postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run test:pg

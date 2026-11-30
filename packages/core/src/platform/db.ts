@@ -1,7 +1,8 @@
 // Database access boundary. Domain modules depend only on `Sql`, never on a
 // driver. ADR-003: PGlite (in-process PostgreSQL) for unit/contract tests and
-// local development; real PostgreSQL adapter arrives with M01-T12 (B-01).
+// local development; real PostgreSQL through node-postgres (M01-T12).
 import { PGlite } from "@electric-sql/pglite";
+import pg from "pg";
 
 export type Row = Record<string, unknown>;
 
@@ -68,6 +69,112 @@ export async function openPglite(options: OpenOptions = {}): Promise<Database> {
     close: () => pg.close(),
   };
   return db;
+}
+
+const INT8_OID = 20;
+
+/**
+ * int8 → number, matching PGlite, so domain code sees the same types on both drivers.
+ * Refuses values outside the safe-integer range rather than silently rounding them
+ * (historical date keys reach ~1e14 for deep time, well inside 2^53).
+ */
+function parseInt8(text: string): number {
+  const n = Number(text);
+  if (!Number.isSafeInteger(n)) throw new RangeError(`int8 value ${text} exceeds the safe integer range`);
+  return n;
+}
+
+const PG_TYPES = {
+  getTypeParser(oid: number, format?: "text" | "binary") {
+    if (oid === INT8_OID && format !== "binary") return parseInt8;
+    // biome-ignore lint/suspicious/noExplicitAny: pg's overloaded getTypeParser signature
+    return (pg.types.getTypeParser as any)(oid, format);
+  },
+};
+
+interface PgQueryable {
+  query(text: string, params?: unknown[]): Promise<pg.QueryResult>;
+}
+
+function pgResult<T>(r: pg.QueryResult | pg.QueryResult[]): QueryResult<T> {
+  // A multi-statement simple query returns one result per statement; report the last.
+  const last = Array.isArray(r) ? r[r.length - 1] : r;
+  return { rows: (last?.rows ?? []) as T[], affectedRows: last?.rowCount ?? 0 };
+}
+
+function wrapPgClient(client: PgQueryable): Sql {
+  const sql: Sql = {
+    inTransaction: true,
+    async query<T>(text: string, params: readonly unknown[] = []) {
+      return pgResult<T>(await client.query(text, [...params]));
+    },
+    async exec(text: string) {
+      await client.query(text);
+    },
+    transaction<T>(fn: (inner: Sql) => Promise<T>) {
+      return fn(sql);
+    },
+  };
+  return sql;
+}
+
+export interface PostgresOptions {
+  connectionString: string;
+  /** Pool size; each concurrent transaction holds one connection. */
+  max?: number;
+  applicationName?: string;
+}
+
+/** Real PostgreSQL through a node-postgres pool. Transactions use one pooled connection each. */
+export async function openPostgres(options: PostgresOptions): Promise<Database> {
+  const pool = new pg.Pool({
+    connectionString: options.connectionString,
+    max: options.max ?? 10,
+    application_name: options.applicationName ?? "alexandria",
+    types: PG_TYPES,
+  });
+  // Errors on idle clients (e.g. server restart) must not crash the process; the next query fails instead.
+  pool.on("error", () => {});
+  // Fail fast on a bad URL or unreachable server.
+  const probe = await pool.connect();
+  probe.release();
+  const db: Database = {
+    driver: "postgres",
+    inTransaction: false,
+    async query<T>(text: string, params: readonly unknown[] = []) {
+      return pgResult<T>(await pool.query(text, [...params]));
+    },
+    async exec(text: string) {
+      await pool.query(text);
+    },
+    async transaction<T>(fn: (tx: Sql) => Promise<T>) {
+      const client = await pool.connect();
+      let broken = false;
+      try {
+        await client.query("begin");
+        const result = await fn(wrapPgClient(client));
+        await client.query("commit");
+        return result;
+      } catch (e) {
+        try {
+          await client.query("rollback");
+        } catch {
+          broken = true; // connection unusable: destroy it instead of returning it to the pool
+        }
+        throw e;
+      } finally {
+        client.release(broken);
+      }
+    },
+    close: () => pool.end(),
+  };
+  return db;
+}
+
+/** Opens PostgreSQL when DATABASE_URL is set, otherwise PGlite (in memory or at ALEXANDRIA_PGLITE_DIR). */
+export async function openFromEnv(env: Record<string, string | undefined> = process.env): Promise<Database> {
+  if (env.DATABASE_URL) return openPostgres({ connectionString: env.DATABASE_URL });
+  return openPglite(env.ALEXANDRIA_PGLITE_DIR ? { dataDir: env.ALEXANDRIA_PGLITE_DIR } : {});
 }
 
 /** Returns exactly one row or throws; avoids silent `undefined` on empty results. */

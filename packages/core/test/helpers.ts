@@ -1,15 +1,54 @@
 import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { type Database, openPglite } from "../src/platform/db.ts";
+import pg from "pg";
+import { type Database, openPglite, openPostgres } from "../src/platform/db.ts";
 import { migrate } from "../src/platform/migrations.ts";
 
-/** Fresh in-memory PostgreSQL (PGlite) with all migrations applied. */
-export async function freshDb(): Promise<Database> {
-  const db = await openPglite();
+/** Set DATABASE_URL to run the suite against real PostgreSQL (M01-T12); otherwise PGlite. */
+export const PG_URL = process.env.DATABASE_URL;
+export const TEST_DRIVER: Database["driver"] = PG_URL ? "postgres" : "pglite";
+
+async function adminQuery(text: string): Promise<void> {
+  const client = new pg.Client({ connectionString: PG_URL });
+  await client.connect();
+  try {
+    await client.query(text);
+  } finally {
+    await client.end();
+  }
+}
+
+/** URL of `name` on the DATABASE_URL server. */
+export function pgDatabaseUrl(name: string): string {
+  const url = new URL(PG_URL as string);
+  url.pathname = `/${name}`;
+  return url.toString();
+}
+
+/**
+ * A fresh, fully migrated database. PGlite: in memory. PostgreSQL: a new database
+ * created for this test and dropped by close(), so tests never share state.
+ */
+export async function freshDb(options: { max?: number } = {}): Promise<Database> {
+  if (!PG_URL) {
+    const db = await openPglite();
+    await migrate(db);
+    return db;
+  }
+  const name = `alx_test_${randomUUID().replaceAll("-", "")}`;
+  await adminQuery(`create database ${name}`);
+  const db = await openPostgres({ connectionString: pgDatabaseUrl(name), max: options.max ?? 4 });
   await migrate(db);
-  return db;
+  return {
+    ...db,
+    close: async () => {
+      await db.close();
+      await adminQuery(`drop database ${name} with (force)`);
+    },
+  };
 }
 
 export async function tempDir(prefix: string): Promise<{ path: string; cleanup: () => Promise<void> }> {

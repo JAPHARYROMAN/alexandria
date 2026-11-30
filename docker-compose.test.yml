@@ -1,0 +1,23 @@
+# M01-T12 real-PostgreSQL TEST environment (not for development data or production).
+# - Image pinned by digest: postgres:19-alpine = PostgreSQL 19.0 (the major version PGlite embeds).
+# - Published on 127.0.0.1 only; trust auth, so no credential exists to leak. Never expose this port.
+# - Data on tmpfs: every `up` starts empty; tests create and drop their own databases.
+# Usage:
+#   docker compose -f docker-compose.test.yml up -d --wait
+#   $env:DATABASE_URL = "postgres://postgres@127.0.0.1:55432/postgres"; npm run test:pg
+#   docker compose -f docker-compose.test.yml down
+services:
+  postgres:
+    image: postgres@sha256:cac45fb483caee3668946088a1c0532db89d5285c28dbfeac889b4068296e06f
+    environment:
+      POSTGRES_HOST_AUTH_METHOD: trust
+    command: ["postgres", "-c", "max_connections=200"]
+    ports:
+      - "127.0.0.1:55432:5432"
+    tmpfs:
+      - /var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres"]
+      interval: 1s
+      timeout: 3s
+      retries: 30

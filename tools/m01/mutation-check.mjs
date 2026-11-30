@@ -117,6 +117,14 @@ const MUTATIONS = [
     "",
     `${T}/catalogue/schema.test.ts`,
   ],
+  // Real PostgreSQL only (M01-T12): requires DATABASE_URL, otherwise reported NOT RUN.
+  [
+    "T07 SKIP LOCKED removed (real PostgreSQL)",
+    `${S}/compute/jobs.ts`,
+    "for update skip locked",
+    "",
+    `${T}/compute/jobs.pg.test.ts`,
+  ],
 ];
 
 const status = () =>
@@ -128,8 +136,17 @@ console.log("# Each invariant is broken in source; the named test file must then
 console.log(
   "# Original bytes restored after each run; `git status` for packages/ and db/ verified clean at the end.",
 );
+console.log(
+  `# Database for *.pg.test.ts: ${process.env.DATABASE_URL ? "real PostgreSQL (DATABASE_URL)" : "none"}`,
+);
 let survived = 0;
+let notRun = 0;
 for (const [name, file, find, replace, test] of MUTATIONS) {
+  if (test.endsWith(".pg.test.ts") && !process.env.DATABASE_URL) {
+    console.log(`${name.padEnd(44)} -> NOT RUN (needs DATABASE_URL)`);
+    notRun++;
+    continue;
+  }
   const original = readFileSync(file, "utf8");
   const count = original.split(find).length - 1;
   if (count !== 1) {
@@ -151,5 +168,7 @@ for (const [name, file, find, replace, test] of MUTATIONS) {
   );
 }
 const clean = status().trim() === "";
-console.log(`# restored tree clean: ${clean}; mutations not caught or not applied: ${survived}`);
+console.log(
+  `# restored tree clean: ${clean}; mutations not caught or not applied: ${survived}; not run: ${notRun}`,
+);
 process.exit(clean && survived === 0 ? 0 : 1);

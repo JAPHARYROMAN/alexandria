@@ -15,13 +15,16 @@
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
     "test": "node --test --test-reporter=spec \"packages/*/test/**/*.test.ts\"",
-    "test:pg": "node --test --test-reporter=spec \"packages/*/test/**/*.pg.test.ts\"",
+    "test:pg": "node tools/require-env.mjs DATABASE_URL && node --test --test-reporter=spec \"packages/*/test/**/*.test.ts\"",
     "migrate": "node packages/core/src/platform/migrate-cli.ts",
-    "verify": "npm run typecheck && npm run lint && npm test"
+    "verify": "npm run typecheck && npm run lint && npm test",
+    "db:test:up": "docker compose -f docker-compose.test.yml up -d --wait",
+    "db:test:down": "docker compose -f docker-compose.test.yml down"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",
     "@types/node": "26.6.11",
+    "@types/pg": "8.23.1",
     "typescript": "7.0.2"
   }
 }

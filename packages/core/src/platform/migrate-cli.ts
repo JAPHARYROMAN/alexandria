@@ -1,25 +1,23 @@
-// Usage: ALEXANDRIA_PGLITE_DIR=.data/dev npm run migrate
-// Real PostgreSQL (DATABASE_URL) support arrives with M01-T12; until then the
-// CLI refuses rather than pretending to migrate it.
-import { openPglite } from "./db.ts";
+// Usage:
+//   DATABASE_URL=postgres://... npm run migrate      (real PostgreSQL)
+//   ALEXANDRIA_PGLITE_DIR=.data/dev npm run migrate  (local PGlite)
+import { openFromEnv } from "./db.ts";
 import { migrate } from "./migrations.ts";
 
-if (process.env.DATABASE_URL) {
-  console.error(
-    "DATABASE_URL is set, but the PostgreSQL adapter is not implemented yet (M01-T12, blocker B-01).",
-  );
+if (!process.env.DATABASE_URL && !process.env.ALEXANDRIA_PGLITE_DIR) {
+  console.error("Set DATABASE_URL (PostgreSQL) or ALEXANDRIA_PGLITE_DIR (local PGlite directory).");
   process.exit(2);
 }
-const dataDir = process.env.ALEXANDRIA_PGLITE_DIR;
-if (!dataDir) {
-  console.error("Set ALEXANDRIA_PGLITE_DIR to a directory for the local PGlite database.");
-  process.exit(2);
-}
-const db = await openPglite({ dataDir });
+const db = await openFromEnv();
 try {
   const r = await migrate(db);
   console.log(
-    JSON.stringify({ event: "migrate.done", applied: r.applied, alreadyApplied: r.alreadyApplied }),
+    JSON.stringify({
+      event: "migrate.done",
+      driver: db.driver,
+      applied: r.applied,
+      alreadyApplied: r.alreadyApplied,
+    }),
   );
 } finally {
   await db.close();
