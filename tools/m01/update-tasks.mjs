@@ -4,7 +4,13 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { parse, stringify } from "yaml";
 
 const E = "verification/evidence/M01";
-const COMMON = [`${E}/clean-clone-055a851.txt`, `${E}/mutation-checks.txt`, `${E}/review-findings.md`];
+const COMMON = [
+  `${E}/clean-clone-055a851.txt`,
+  `${E}/clean-clone-f4c8add.txt`,
+  `${E}/postgres16-floor.txt`,
+  `${E}/mutation-checks.txt`,
+  `${E}/review-findings.md`,
+];
 
 /** id → [status, notes]. Notes state limitations and deviations; evidence files are COMMON. */
 const OUTCOMES = {
@@ -21,7 +27,7 @@ const OUTCOMES = {
     "VERIFIED WITHIN SCOPE",
     [
       "Migrate-to-head, idempotent re-run, checksum mismatch, failed-migration rollback and missing-file detection tested on PGlite.",
-      "Same files on real PostgreSQL unverified (B-01).",
+      "Same files verified on PostgreSQL 19.0 and 16.16 (every test database is migrated by the runner).",
     ],
   ],
   "M01-T03": [
@@ -52,17 +58,18 @@ const OUTCOMES = {
     ],
   ],
   "M01-T07": [
-    "PARTIALLY IMPLEMENTED",
+    "VERIFIED WITHIN SCOPE",
     [
-      "Kill test (real SIGKILL of a child process), dead-letter, backoff, pause/resume, fencing tokens: VERIFIED WITHIN SCOPE on PGlite.",
-      "Acceptance 'four workers x 1,000 jobs on real PostgreSQL, 0 double-claims' NOT MET: blocked by B-01.",
+      "4 workers on independent connections x 1,000 jobs on PostgreSQL 19.0: 0 double-claims, 0 lost jobs, one effect per job, all 4 workers active; also passes on 16.16.",
+      "Removing FOR UPDATE SKIP LOCKED makes the contention test fail (mutation check).",
+      "Kill test passes on both PGlite (file reopen) and PostgreSQL (SIGKILLed child holding a server connection).",
     ],
   ],
   "M01-T08": [
     "VERIFIED WITHIN SCOPE",
     [
       "Atomic commit (fault-injected rollback), replay idempotence, poison-event dead-letter tested.",
-      "Delivery order under concurrent publishers unverified (B-01).",
+      "Concurrent publishers (PostgreSQL): a late-committing lower-seq event is delivered late, never lost. Order follows commit visibility, not seq.",
     ],
   ],
   "M01-T09": [
@@ -89,10 +96,11 @@ const OUTCOMES = {
     ],
   ],
   "M01-T12": [
-    "BLOCKED",
+    "VERIFIED WITHIN SCOPE",
     [
-      "B-01: no real PostgreSQL available (Docker not running; no hosted DB approved).",
-      "The second acceptance holds: the @pg-real test reports SKIPPED, not PASS.",
+      "docker-compose.test.yml pins postgres@sha256:cac45fb4…6e06f (PostgreSQL 19.0); npm run test:pg runs the full suite there: 91/91 pass.",
+      "Without DATABASE_URL the real-PostgreSQL tests report SKIPPED (counted), and test:pg refuses to run.",
+      "CI job verify-postgres committed with the same digest; UNVERIFIED until a remote exists.",
     ],
   ],
 };

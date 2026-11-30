@@ -66,12 +66,12 @@ const M01 = {
   "AX-044.03": [
     [`${S}/compute/jobs.ts`, `${S}/discovery/source-registry.ts`],
     [`${T}/compute/jobs.test.ts`, `${T}/discovery/source-registry.test.ts`],
-    "Pause/resume, disable-source kill switch, claim-time source policy gate, leases, retry limits, dead letter implemented; cancel and budget controls and remote operation (PC off) are M05. Concurrency unproven on real PostgreSQL (B-01).",
+    "Pause/resume, disable-source kill switch, claim-time source policy gate, leases, retry limits, dead letter implemented; cancel and budget controls and remote operation (PC off) are M05. Contention verified on real PostgreSQL 19.0 and 16.16 (4 workers x 1,000 jobs).",
   ],
   "AX-089.03": [
     [`${S}/platform/audit.ts`, `${S}/platform/outbox.ts`, `${S}/identity/authz.ts`],
     [`${T}/platform/audit-outbox.test.ts`, `${T}/identity/authz.test.ts`],
-    "Authorization, idempotency, provenance fields, audit, outbox with consumer dead-letter implemented; structured logging, backups, rate limits not yet. Outbox ordering under concurrent publishers unverified (B-01).",
+    "Authorization, idempotency, provenance fields, audit, outbox with consumer dead-letter implemented; structured logging, backups, rate limits not yet. Outbox delivery is complete and deduplicated, but order follows commit visibility, not seq (tested on PostgreSQL): consumers must tolerate reordering.",
   ],
   "AX-090.01": [
     ["db/migrations/0001_canonical_catalogue.sql"],
@@ -111,13 +111,13 @@ const M01 = {
   "AX-099.02": [
     [`${S}/platform/migrations.ts`],
     [`${T}/platform/migrations.test.ts`],
-    "Automated tests for migrations and permissions exist; CI workflow committed but UNVERIFIED (no remote); real-PostgreSQL environment blocked (B-01).",
+    "Automated tests for migrations and permissions exist; Real-PostgreSQL test environment (pinned digest) and full-suite runs on PostgreSQL 19.0 and 16.16 exist; CI workflow committed but UNVERIFIED (no remote).",
   ],
 };
 
 // parseDocument + toString preserves the existing formatting of untouched entries.
 /** Paragraphs whose remaining acceptance needs real PostgreSQL (multi-connection concurrency, CI DB). */
-const BLOCKED_BY_B01 = new Set(["AX-044.03", "AX-099.02"]);
+const BLOCKED_BY_B01 = new Set(); // B-01 resolved 2026-11-30 (Docker test database)
 
 const doc = parseDocument(readFileSync(LEDGER, "utf8"));
 const entries = doc.get("entries");
@@ -127,7 +127,7 @@ for (const item of entries.items) {
   const m = M01[id];
   if (!m) continue;
   const [paths, tests, limitation] = m;
-  const note = `M01 ${commit}: npm test pass + 15/15 mutation checks caught (verification/evidence/M01/); locally tested, not field-validated`;
+  const note = `M01 ${commit}: suite passes on PGlite and on PostgreSQL 19.0 + 16.16; 16/16 mutation checks caught (verification/evidence/M01/); locally tested, not field-validated`;
   const prior = (item.get("evidence")?.toJSON() ?? []).filter((x) => !String(x).startsWith("M01 "));
   item.set("status", "PARTIALLY IMPLEMENTED");
   item.set("maturity", "L3");
@@ -136,7 +136,7 @@ for (const item of entries.items) {
   item.set("test_ids", doc.createNode(tests));
   item.set("limitations", doc.createNode([limitation]));
   item.set("owner", "CEA");
-  if (BLOCKED_BY_B01.has(id)) item.set("blockers", doc.createNode(["B-01"]));
+  item.set("blockers", doc.createNode(BLOCKED_BY_B01.has(id) ? ["B-01"] : []));
   n++;
 }
 if (n !== Object.keys(M01).length)
