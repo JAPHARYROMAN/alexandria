@@ -15,41 +15,141 @@ const BASELINE = "90847ad";
 // disagree with the group's Document III generation tag are flagged as
 // conflicts in engineering/CONFLICT_REGISTER.md (C-02..C-06).
 const MAP = {
-  "001": ["CROSS"], "002": ["CROSS"], "003": ["CROSS"], "004": ["CROSS"], "005": ["CROSS"],
-  "006": ["CROSS"], "007": ["CROSS"], "008": ["CROSS"],
-  "009": ["M01"], "010": ["M01"], "011": ["M01"], "012": ["M01"], "013": ["M01", "M10"],
-  "014": ["M01"], "015": ["M01", "M08"], "016": ["M01", "M08"],
-  "017": ["M01", "M03"], "018": ["M01", "M03"], "019": ["M01", "M03"], "020": ["M01", "M08"],
-  "021": ["M01", "M04"], "022": ["M01", "M04"], "023": ["M01", "M04"], "024": ["M01"],
-  "025": ["M04"], "026": ["M01", "M02"], "027": ["M04"], "028": ["M04"], "029": ["M06"],
-  "030": ["M04"], "031": ["M04", "M12"], "032": ["M12"],
-  "033": ["M02", "M05"], "034": ["M01", "M02"], "035": ["M02", "M07"], "036": ["M07"],
-  "037": ["M07"], "038": ["M02"], "039": ["M07"], "040": ["M07"], "041": ["M01", "M02"],
-  "042": ["M03", "M07", "M12"], "043": ["M03"], "044": ["M05"],
-  "045": ["M08"], "046": ["M08"], "047": ["M08"], "048": ["M08"], "049": ["M08"], "050": ["M08"],
-  "051": ["M08"], "052": ["M09"], "053": ["M09"], "054": ["M08"], "055": ["M08"], "056": ["M08", "M11"],
-  "057": ["M06"], "058": ["M10"], "059": ["M13"], "060": ["M10"], "061": ["M10"], "062": ["M13"],
-  "063": ["M13"], "064": ["M09"],
-  "065": ["M03", "M06"], "066": ["M06"], "067": ["M06"], "068": ["M09"], "069": ["M09"], "070": ["M09"],
-  "071": ["M10"], "072": ["M06"], "073": ["M06"],
-  "074": ["M09"], "075": ["M06"], "076": ["M09"], "077": ["M06"], "078": ["M11"], "079": ["M11"],
-  "080": ["M06"], "081": ["M06", "M11"],
-  "082": ["M10"], "083": ["M10"], "084": ["M10"], "085": ["M11"], "086": ["M11"], "087": ["M10"], "088": ["M11"],
-  "089": ["M00", "M01"], "090": ["M01"], "091": ["M03"], "092": ["M05"], "093": ["M05"], "094": ["M05"],
-  "095": ["M12"], "096": ["M12"], "097": ["M08", "M12"], "098": ["M08"], "099": ["M01", "M05", "M06"],
-  "100": ["M01", "M04"], "101": ["M01", "M06"], "102": ["M04", "M08"], "103": ["CROSS"], "104": ["M04", "M10"],
-  "105": ["CROSS"],
-  "106": ["M06"], "107": ["M09"], "108": ["M11"], "109": ["M13"], "110": ["CROSS"], "111": ["CROSS"],
+  "001": ["CROSS"],
+  "002": ["CROSS"],
+  "003": ["CROSS"],
+  "004": ["CROSS"],
+  "005": ["CROSS"],
+  "006": ["CROSS"],
+  "007": ["CROSS"],
+  "008": ["CROSS"],
+  "009": ["M01"],
+  "010": ["M01"],
+  "011": ["M01"],
+  "012": ["M01"],
+  "013": ["M01", "M10"],
+  "014": ["M01"],
+  "015": ["M01", "M08"],
+  "016": ["M01", "M08"],
+  "017": ["M01", "M03"],
+  "018": ["M01", "M03"],
+  "019": ["M01", "M03"],
+  "020": ["M01", "M08"],
+  "021": ["M01", "M04"],
+  "022": ["M01", "M04"],
+  "023": ["M01", "M04"],
+  "024": ["M01"],
+  "025": ["M04"],
+  "026": ["M01", "M02"],
+  "027": ["M04"],
+  "028": ["M04"],
+  "029": ["M06"],
+  "030": ["M04"],
+  "031": ["M04", "M12"],
+  "032": ["M12"],
+  "033": ["M02", "M05"],
+  "034": ["M01", "M02"],
+  "035": ["M02", "M07"],
+  "036": ["M07"],
+  "037": ["M07"],
+  "038": ["M02"],
+  "039": ["M07"],
+  "040": ["M07"],
+  "041": ["M01", "M02"],
+  "042": ["M03", "M07", "M12"],
+  "043": ["M03"],
+  "044": ["M05"],
+  "045": ["M08"],
+  "046": ["M08"],
+  "047": ["M08"],
+  "048": ["M08"],
+  "049": ["M08"],
+  "050": ["M08"],
+  "051": ["M08"],
+  "052": ["M09"],
+  "053": ["M09"],
+  "054": ["M08"],
+  "055": ["M08"],
+  "056": ["M08", "M11"],
+  "057": ["M06"],
+  "058": ["M10"],
+  "059": ["M13"],
+  "060": ["M10"],
+  "061": ["M10"],
+  "062": ["M13"],
+  "063": ["M13"],
+  "064": ["M09"],
+  "065": ["M03", "M06"],
+  "066": ["M06"],
+  "067": ["M06"],
+  "068": ["M09"],
+  "069": ["M09"],
+  "070": ["M09"],
+  "071": ["M10"],
+  "072": ["M06"],
+  "073": ["M06"],
+  "074": ["M09"],
+  "075": ["M06"],
+  "076": ["M09"],
+  "077": ["M06"],
+  "078": ["M11"],
+  "079": ["M11"],
+  "080": ["M06"],
+  "081": ["M06", "M11"],
+  "082": ["M10"],
+  "083": ["M10"],
+  "084": ["M10"],
+  "085": ["M11"],
+  "086": ["M11"],
+  "087": ["M10"],
+  "088": ["M11"],
+  "089": ["M00", "M01"],
+  "090": ["M01"],
+  "091": ["M03"],
+  "092": ["M05"],
+  "093": ["M05"],
+  "094": ["M05"],
+  "095": ["M12"],
+  "096": ["M12"],
+  "097": ["M08", "M12"],
+  "098": ["M08"],
+  "099": ["M01", "M05", "M06"],
+  100: ["M01", "M04"],
+  101: ["M01", "M06"],
+  102: ["M04", "M08"],
+  103: ["CROSS"],
+  104: ["M04", "M10"],
+  105: ["CROSS"],
+  106: ["M06"],
+  107: ["M09"],
+  108: ["M11"],
+  109: ["M13"],
+  110: ["CROSS"],
+  111: ["CROSS"],
 };
-const GEN_OF_MILESTONE = { M00: "G1", M01: "G1", M02: "G1", M03: "G1", M04: "G1", M05: "G1", M06: "G1",
-  M07: "G2", M08: "G2", M09: "G2", M10: "G3", M11: "G3", M12: "G4", M13: "G4" };
+const GEN_OF_MILESTONE = {
+  M00: "G1",
+  M01: "G1",
+  M02: "G1",
+  M03: "G1",
+  M04: "G1",
+  M05: "G1",
+  M06: "G1",
+  M07: "G2",
+  M08: "G2",
+  M09: "G2",
+  M10: "G3",
+  M11: "G3",
+  M12: "G4",
+  M13: "G4",
+};
 
 const doc = readFileSync(DOC3, "utf8").replace(/\r\n/g, "\n").split("\n");
 const groups = [];
 for (let i = 0; i < doc.length; i++) {
   const h = /^### AX-(\d{3}) — (.+)$/.exec(doc[i]);
   if (!h) continue;
-  const src = doc.slice(i + 1, i + 4).find(l => l.startsWith("Source: CHAPTER")) ?? "";
+  const src = doc.slice(i + 1, i + 4).find((l) => l.startsWith("Source: CHAPTER")) ?? "";
   const m = /\/\s+([^/]+?)\s+\/\s+(G[1-4](?:–G[1-4])?)\./.exec(src);
   if (!m) throw new Error(`no generation tag for AX-${h[1]}`);
   const paras = [];
@@ -61,9 +161,13 @@ for (let i = 0; i < doc.length; i++) {
 }
 if (groups.length !== 111) throw new Error(`expected 111 groups, got ${groups.length}`);
 
-const genRange = g => { const [a, b = a] = g.replace(/G/g, "").split("–").map(Number); return [a, b]; };
-const q = s => JSON.stringify(s);
-let out = `# Generated by tools/m00/build-milestone-map.mjs from Document III (baseline ${BASELINE}).\n` +
+const genRange = (g) => {
+  const [a, b = a] = g.replace(/G/g, "").split("–").map(Number);
+  return [a, b];
+};
+const q = (s) => JSON.stringify(s);
+let out =
+  `# Generated by tools/m00/build-milestone-map.mjs from Document III (baseline ${BASELINE}).\n` +
   `# status: PROPOSED (M00) - milestone allocation requires founder approval (see engineering/M00_AUDIT_REPORT.md).\n` +
   `# doc3_generation = tag in Document III; milestones = Document VIII allocation; conflict = allocation outside tagged generation(s).\n` +
   `schema_version: 1\ngroups:\n`;
@@ -72,27 +176,38 @@ for (const g of groups) {
   const ms = MAP[g.num];
   if (!ms) throw new Error(`unmapped ${g.id}`);
   const [lo, hi] = genRange(g.gen);
-  const firstNonCross = ms.find(x => x !== "CROSS");
+  const firstNonCross = ms.find((x) => x !== "CROSS");
   const firstGen = firstNonCross ? Number(GEN_OF_MILESTONE[firstNonCross][1]) : lo;
-  const conflict = firstNonCross ? (firstGen < lo || firstGen > hi) : false;
-  if (conflict) conflicts.push(`${g.id} tagged ${g.gen} but first milestone ${firstNonCross} (${GEN_OF_MILESTONE[firstNonCross]})`);
-  out += `- id: ${g.id}\n  title: ${q(g.title)}\n  doc3_line: ${g.line}\n  doc3_kind: ${q(g.kind)}\n  doc3_generation: ${g.gen}\n` +
+  const conflict = firstNonCross ? firstGen < lo || firstGen > hi : false;
+  if (conflict)
+    conflicts.push(
+      `${g.id} tagged ${g.gen} but first milestone ${firstNonCross} (${GEN_OF_MILESTONE[firstNonCross]})`,
+    );
+  out +=
+    `- id: ${g.id}\n  title: ${q(g.title)}\n  doc3_line: ${g.line}\n  doc3_kind: ${q(g.kind)}\n  doc3_generation: ${g.gen}\n` +
     `  milestones: [${ms.join(", ")}]\n  generation_conflict: ${conflict}\n  paragraphs: [${g.paras.join(", ")}]\n`;
 }
 writeFileSync(OUT, out);
 
 // Annotate ledger: UNASSESSED -> NOT STARTED with audit evidence (repository
 // contained no implementation at baseline), plus generation and milestones.
-const byGroup = Object.fromEntries(groups.map(g => [g.id, g]));
+const byGroup = Object.fromEntries(groups.map((g) => [g.id, g]));
 const ledger = readFileSync(LEDGER, "utf8").replace(/\r\n/g, "\n");
 let n = 0;
-const updated = ledger.replace(/- id: (AX-(\d{3})\.\d{2})\n  status: UNASSESSED\n  maturity: null\n  evidence: \[\]\n/g, (_, id, num) => {
-  n++;
-  const g = byGroup[`AX-${num}`];
-  return `- id: ${id}\n  status: NOT STARTED\n  generation: ${g.gen}\n  milestones: [${MAP[num].join(", ")}]\n  maturity: L0\n` +
-    `  evidence:\n  - "M00 audit ${BASELINE}: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"\n`;
-});
+const updated = ledger.replace(
+  /- id: (AX-(\d{3})\.\d{2})\n {2}status: UNASSESSED\n {2}maturity: null\n {2}evidence: \[\]\n/g,
+  (_, id, num) => {
+    n++;
+    const g = byGroup[`AX-${num}`];
+    return (
+      `- id: ${id}\n  status: NOT STARTED\n  generation: ${g.gen}\n  milestones: [${MAP[num].join(", ")}]\n  maturity: L0\n` +
+      `  evidence:\n  - "M00 audit ${BASELINE}: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"\n`
+    );
+  },
+);
 writeFileSync(LEDGER, updated);
-console.log(`groups=${groups.length} paragraphs=${groups.reduce((a, g) => a + g.paras.length, 0)} ledger_entries_updated=${n}`);
+console.log(
+  `groups=${groups.length} paragraphs=${groups.reduce((a, g) => a + g.paras.length, 0)} ledger_entries_updated=${n}`,
+);
 console.log(`generation_conflicts=${conflicts.length}`);
-for (const c of conflicts) console.log("  " + c);
+for (const c of conflicts) console.log(`  ${c}`);

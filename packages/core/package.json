@@ -1,0 +1,14 @@
+{
+  "name": "@alexandria/core",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Canonical catalogue, rights, identity, jobs and source registry modules",
+  "exports": {
+    "./*": "./src/*"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "0.6.1",
+    "yaml": "2.9.1"
+  }
+}

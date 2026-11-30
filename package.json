@@ -1,0 +1,27 @@
+{
+  "name": "alexandria",
+  "private": true,
+  "description": "ALEXANDRIA - rights-aware universal knowledge library (modular monolith)",
+  "license": "UNLICENSED",
+  "type": "module",
+  "engines": {
+    "node": ">=26.13.1 <27"
+  },
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
+    "test": "node --test --test-reporter=spec \"packages/*/test/**/*.test.ts\"",
+    "test:pg": "node --test --test-reporter=spec \"packages/*/test/**/*.pg.test.ts\"",
+    "migrate": "node packages/core/src/platform/migrate-cli.ts",
+    "verify": "npm run typecheck && npm run lint && npm test"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.9",
+    "@types/node": "26.6.11",
+    "typescript": "7.0.2"
+  }
+}
