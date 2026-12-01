@@ -1,6 +1,7 @@
-# M01-T01 CI workflow. Status: UNVERIFIED. The repository has no remote yet, so this
-# workflow has never run. Local equivalent (verified): `npm ci && npm run verify`.
+# M01-T01 CI workflow. Local equivalent: `npm ci && npm run verify` (PGlite) and `npm run test:pg`.
 # Two jobs: the suite on PGlite, and the suite on real PostgreSQL 19.0 (M01-T12).
+# The tests run with the spec reporter plus tools/ci-annotations.mjs, which turns each failing test
+# into a check-run annotation: readable through the public API, unlike the job log (D-08).
 name: ci
 on:
   push:
@@ -20,7 +21,10 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm run lint
-      - run: npm test
+      - run: >-
+          node --test --test-reporter=spec --test-reporter-destination=stdout
+          --test-reporter=./tools/ci-annotations.mjs --test-reporter-destination=stdout
+          "packages/*/test/**/*.test.ts"
 
   # M01-T12: the full suite again on real PostgreSQL, including the *.pg.test.ts
   # contention and kill tests. Same image digest as docker-compose.test.yml.
@@ -48,4 +52,8 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npm run test:pg
+      - run: >-
+          node tools/require-env.mjs DATABASE_URL &&
+          node --test --test-reporter=spec --test-reporter-destination=stdout
+          --test-reporter=./tools/ci-annotations.mjs --test-reporter-destination=stdout
+          "packages/*/test/**/*.test.ts"
