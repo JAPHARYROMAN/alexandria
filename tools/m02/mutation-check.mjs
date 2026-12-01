@@ -352,6 +352,13 @@ const MUTATIONS = [
     HVT,
   ],
   [
+    "similarity pool unordered (arbitrary 50 scored)",
+    "packages/core/src/catalogue/identity-resolution.ts",
+    "order by (w.title_normalized = $1) desc,",
+    "order by random(), (w.title_normalized = $1) desc,",
+    "packages/core/test/catalogue/identity-resolution.test.ts",
+  ],
+  [
     "resumeCohort without authorization",
     HV,
     'authorize(actor, "job.enqueue");\n  return db.transaction(',

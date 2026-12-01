@@ -962,15 +962,18 @@ entries:
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   - "M02-T05: bounded harvest on RECORDED Open Library data (verification/evidence/M02/harvest-tests.txt, 18/18 on PostgreSQL 19.0; 38 real worker SIGKILLs); 48/48 mutation checks caught (verification/evidence/M02/mutation-checks.txt); full suite PGlite 171 pass + 4 skipped, PostgreSQL 19.0 176/176; no live harvest has run"
+  - "M02-T06: live Open Library cohort, 3,311/3,311 requests succeeded, 997 works, 12,631 editions, 0 duplicate rows after two mid-run SIGKILLs (verification/evidence/M02/live-cohort-report.txt, verification/evidence/M02/live-cohort-restart.txt); live quota pause at a ceiling of 3 (verification/evidence/M02/live-cohort-quota.txt); 53/53 mutation checks caught; full suite PGlite 176 pass + 4 skipped, PostgreSQL 19.0 181/181; one field test, not field-validated"
   owner: CEA
   blockers: []
   implementation_paths:
   - packages/core/src/discovery/harvest.ts
   - db/migrations/0003_bounded_harvest.sql
+  - tools/m02/live-cohort.ts
+  - db/migrations/0004_source_daily_quota.sql
   test_ids:
   - packages/core/test/discovery/harvest.test.ts
   limitations:
-  - "Directed discovery implemented: a cohort of named subjects and works within a request budget and the source's permitted operations, producing actual candidate records with source links. Autonomous (scheduled) maintenance of cohorts and on-demand discovery for a search are not implemented. No live cohort has run (M02-T06)."
+  - "Directed discovery implemented: cohorts of named subjects and works within a request budget, the source's daily quota and its permitted operations, producing actual candidate records with source links. Field-tested once live (M02-T06: 1,000 cohort works from four Open Library subjects). Autonomous (scheduled) maintenance of cohorts and on-demand discovery for a search are not implemented."
 - id: AX-034.01
   status: PARTIALLY IMPLEMENTED
   generation: G1
@@ -2700,14 +2703,24 @@ entries:
   owner: null
   blockers: []
 - id: AX-094.01
-  status: NOT STARTED
+  status: PARTIALLY IMPLEMENTED
   generation: G1–G4
   milestones: [M05]
-  maturity: L0
+  maturity: L3
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
-  owner: null
+  - "M02-T06: live Open Library cohort, 3,311/3,311 requests succeeded, 997 works, 12,631 editions, 0 duplicate rows after two mid-run SIGKILLs (verification/evidence/M02/live-cohort-report.txt, verification/evidence/M02/live-cohort-restart.txt); live quota pause at a ceiling of 3 (verification/evidence/M02/live-cohort-quota.txt); 53/53 mutation checks caught; full suite PGlite 176 pass + 4 skipped, PostgreSQL 19.0 181/181; one field test, not field-validated"
+  owner: CEA
   blockers: []
+  implementation_paths:
+  - packages/core/src/discovery/harvest.ts
+  - db/migrations/0003_bounded_harvest.sql
+  - tools/m02/live-cohort.ts
+  - db/migrations/0004_source_daily_quota.sql
+  test_ids:
+  - packages/core/test/discovery/harvest.test.ts
+  limitations:
+  - "Mode I elements implemented for one source: metadata-first processing (no bytes acquired), a bounded worker, and jobs that pause at the cohort request budget and at the source's daily quota. Verified free quotas of hosting providers, federated search, and Modes II and III are not implemented (M05+)."
 - id: AX-094.02
   status: NOT STARTED
   generation: G1–G4
@@ -2718,14 +2731,26 @@ entries:
   owner: null
   blockers: []
 - id: AX-094.03
-  status: NOT STARTED
+  status: PARTIALLY IMPLEMENTED
   generation: G1–G4
   milestones: [M05]
-  maturity: L0
+  maturity: L3
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
-  owner: null
+  - "M02-T06: live Open Library cohort, 3,311/3,311 requests succeeded, 997 works, 12,631 editions, 0 duplicate rows after two mid-run SIGKILLs (verification/evidence/M02/live-cohort-report.txt, verification/evidence/M02/live-cohort-restart.txt); live quota pause at a ceiling of 3 (verification/evidence/M02/live-cohort-quota.txt); 53/53 mutation checks caught; full suite PGlite 176 pass + 4 skipped, PostgreSQL 19.0 181/181; one field test, not field-validated"
+  owner: CEA
   blockers: []
+  implementation_paths:
+  - packages/core/src/discovery/harvest.ts
+  - db/migrations/0003_bounded_harvest.sql
+  - tools/m02/live-cohort.ts
+  - db/migrations/0004_source_daily_quota.sql
+  - packages/core/src/discovery/http-transport.ts
+  test_ids:
+  - packages/core/test/discovery/harvest.test.ts
+  - packages/core/test/discovery/http-transport.test.ts
+  limitations:
+  - "Per source: rate limit and concurrency (transport), daily request limit with a hard stop (quota reservation before each request), per-cohort request budget, bounded retries; requests and bytes measured per run (live-cohort report). Not implemented: monthly limits, operator alerts, CPU/memory/storage/transfer accounting, a dry-run mode, and use of bulk exports (dumps need a separate approval). The rate limiter is per process."
 - id: AX-095.01
   status: NOT STARTED
   generation: G4
@@ -3186,14 +3211,20 @@ entries:
   owner: null
   blockers: []
 - id: AX-110.02
-  status: NOT STARTED
+  status: PARTIALLY IMPLEMENTED
   generation: G1–G4
   milestones: [CROSS]
-  maturity: L0
+  maturity: L3
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
-  owner: null
+  - "M02-T06: live Open Library cohort, 3,311/3,311 requests succeeded, 997 works, 12,631 editions, 0 duplicate rows after two mid-run SIGKILLs (verification/evidence/M02/live-cohort-report.txt, verification/evidence/M02/live-cohort-restart.txt); live quota pause at a ceiling of 3 (verification/evidence/M02/live-cohort-quota.txt); 53/53 mutation checks caught; full suite PGlite 176 pass + 4 skipped, PostgreSQL 19.0 181/181; one field test, not field-validated"
+  owner: CEA
   blockers: []
+  implementation_paths:
+  - tools/m02/live-cohort.ts
+  test_ids: []
+  limitations:
+  - "Measured for one live cohort: successful discovery (requests and records with denominators), unique works, duplicates prevented and duplicate rows, merge candidates (0 automatic merges; false-merge rate not yet assessed by a reviewer), latency and bytes. Not measured: source coverage, rights-review backlog, retraction propagation, search latency, reading, multilingual retrieval, restoration, contribution quality, cost, and any review by region or language."
 - id: AX-110.03
   status: NOT STARTED
   generation: G1–G4

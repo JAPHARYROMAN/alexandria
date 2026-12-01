@@ -78,3 +78,11 @@ Newest last.
 - Connector contract: a listing may carry its records inline (Open Library editions: 3 requests for 104 editions).
 - 10 more RECORDED Open Library responses; harvest tests 18/18 on PostgreSQL, including 38 real worker SIGKILLs; re-running a completed cohort adds 0 rows; 48/48 mutation checks caught.
 - Ledger: AX-033.02 and AX-033.03 are PARTIALLY IMPLEMENTED (L3); AX-041.01, AX-041.02 and AX-038.02 are extended.
+
+## 2026-12-01 — M02-T06 live Open Library cohort
+- First live harvest: four subject cohorts (philosophy, mathematics, African literature, medieval literature), 1,000 cohort works, 20 editions each, at 60 requests/min. 3,311/3,311 requests succeeded in 59.9 min; 997 works, 12,631 editions, 1,294 authors; 0 duplicate rows.
+- Restart mid-run (SIGKILL inside a transaction and after a commit): equal to an uninterrupted run of the same responses, after fixing D-06.
+- Per-source daily quota enforced (migration 0004): reserved before each request; the job pauses at the ceiling (live test at a ceiling of 3). Cohort resume; cohort creation now requires authorization.
+- Fixed D-06: identity resolution scored an unordered, arbitrary 50-work similarity pool. Open: D-05 (a work shared by two cohorts has its editions page listed twice).
+- B-05 resolved (the founder reported submitting the Open Library use-case registration).
+- Ledger: AX-094.01, AX-094.03 and AX-110.02 are PARTIALLY IMPLEMENTED (L3); AX-033.03 is extended.

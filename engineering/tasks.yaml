@@ -466,6 +466,20 @@ tasks:
   - 'Report states: attempted, succeeded and failed requests; unique works; editions; identity links; merge candidates; duplicates prevented; elapsed time; bytes; per-request latency p50/p95. All are raw measured counts with denominators; no target is set retroactively.'
   - 'Restart mid-run: final counts equal those of an uninterrupted run (±0 duplicate rows).'
   - The per-source quota pauses the job at the configured ceiling (set a low ceiling to test).
+  status: VERIFIED WITHIN SCOPE
+  status_notes:
+  - "Live field test on openlibrary.org, 2026-12-01 09:27–10:27 UTC: four cohorts (subjects philosophy, mathematics, african_literature, medieval_literature; 250 works each, first 20 editions per work) through the M02-T05 harvest and the M02-T03 transport, under the approved envelope with the founder-supplied contact set at run time only. The founder reported submitting the use-case registration (B-05) before the run."
+  - "Requests: 3,311 attempted, 3,311 succeeded (HTTP 200), 0 failed, 0 retries, 0 blocked; 3,308 distinct URLs (3 repeats, defect D-05). 59.9 min from first to last request; 24.0 MiB of decoded bodies; latency per HTTP attempt p50 415 ms, p95 734 ms; per logical request including rate waits p50 944 ms, p95 1,055 ms (max 52,983 ms: a process stall after the response, cause not identified). Every send at least 1,000 ms after the previous one in its process; busiest minute 60."
+  - "Catalogue: 1,000 cohort works = 997 unique works (3 shared between subjects, reused without a request); 12,632 edition records, 12,631 canonical editions (1 quarantined: no title in the source), all linked to their work; 1,294 author records; 1,647 agents (353 from name-only contributors, not deduplicated); 34,108 identifiers. Identity: 27 open merge candidates (26 works unresolved), 594 editions unresolved by an ISBN another edition also carries; 0 automatic merges. Duplicates prevented: 11 observations reused across cohorts; 0 duplicate source_records."
+  - "Restart mid-run: the live run was SIGKILLed inside its 5,000th transaction and after its 20,000th commit and resumed. Compared with an uninterrupted replay of the captured responses: records, items, cursors, rights and cohorts equal, 0 duplicate rows, but 1 merge candidate differed (27 vs 26). Cause: the identity-resolution similarity pool was 'limit 50' with no order (an M01 defect, D-06), not the restart. Fixed in 388ce3a with a regression test; with the fix, a restarted and an uninterrupted offline run from the same responses are equal in every part, and both equal the live database."
+  - "Quota: the per-source daily request budget was recorded but not enforced before this task. It is now reserved before each request (migration 0004) and pauses the job at the ceiling: live with an approved ceiling of 3, the cohort paused after exactly 3 requests and a second run sent 0."
+  - "Limitations: one bounded field test, one source, one day; the per-process rate limiter does not span process restarts (896 ms and 937 ms from the last response to the next request at the two restarts); listing pages for a work shared by two cohorts are fetched twice (D-05); maturity stays L3 pending the M02-end review."
+  evidence:
+  - verification/evidence/M02/live-cohort-report.txt
+  - verification/evidence/M02/live-cohort-restart.txt
+  - verification/evidence/M02/live-cohort-quota.txt
+  - verification/evidence/M02/live-cohort-requests.tsv
+  - verification/evidence/M02/mutation-checks.txt
 
 # ───────────────────────── M03 Search and work pages ─────────────────────────
 - id: M03-T01

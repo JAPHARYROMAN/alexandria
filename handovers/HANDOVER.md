@@ -353,3 +353,45 @@ Template: assignment, commit, requirements, changed paths, commands, results, ma
 **Next**
 - M02-T06: the first live cohort. It needs the Open Library use-case registration (B-05), submitted by or for the founder.
 - After that, the M02-end independent review. C-14 and C-15 remain open for the founder.
+
+## 2026-12-01 — M02-T06 live Open Library cohort (Chief Engineering Agent)
+
+**Assignment**
+- M02-T06, started on the founder's "Submitted, start M02-T06" after the founder filled in the Open Library use-case form (CEA supplied suggested answers; the founder submitted it). B-05 is recorded as resolved on the founder's report; Open Library does not confirm registrations.
+
+**Commits**
+- `ce6de6c`: per-source daily quota (migration 0004), `resumeCohort`, authorization on cohort creation and resume, `tools/m02/live-cohort.ts`, and a de-flaked transport rate test.
+- `1c4b3fe`: the live cohort takes the first 20 editions of each work.
+- `388ce3a`: D-06 fix (deterministic, ranked similarity pool) with a regression test; offline restart option for the replay; the new mutation checks.
+- The records commit follows.
+
+**What ran**
+- **Live quota test:** a separate database with Open Library approved at a daily budget of 3. The cohort paused after exactly 3 requests ("daily request budget reached … 3 of 3"); a second run sent 0.
+- **Live cohort:** subjects philosophy, mathematics, african_literature and medieval_literature; 250 works each; the first 20 editions of each work. Three processes: SIGKILL inside transaction 5,000, SIGKILL after commit 20,000, then completion. 09:27–10:27 UTC.
+- **Checks without the network:** the captured responses (`var/live/`, ignored) were replayed on fresh databases, uninterrupted and with the same kills, and compared.
+
+**Results** (`verification/evidence/M02/live-cohort-*.txt`, `live-cohort-requests.tsv`)
+- 3,311/3,311 requests succeeded; 0 failed, 0 retries, 0 blocked; 3 repeated URLs (D-05). 24.0 MiB.
+- Rate: every send at least 1,000 ms after the previous one in its process; busiest minute 60.
+- Latency per HTTP attempt p50 415 ms, p95 734 ms.
+- 997 unique works (3 shared between subjects), 12,631 editions, 1,294 author records, 1,647 agents, 34,108 identifiers.
+- 27 merge candidates for review (0 automatic merges); 594 editions unresolved because another edition carries the same ISBN.
+- 0 duplicate source_records.
+- **Restart acceptance:**
+  - The first comparison (restarted live run vs uninterrupted replay, same code) matched in records, items, cursors, rights and cohorts. It differed by 1 merge candidate.
+  - Root cause: D-06, the similarity pool `limit 50` without an order, present since M01. It is not caused by the restart.
+  - After the fix, a restarted and an uninterrupted offline run are equal in every compared part, including all 60,729 audit-trail rows, and both equal the live database.
+- Mutation checks: 53/53 caught at `388ce3a` (5 new: daily quota reservation and ceiling, authorization on create and resume, unordered similarity pool). Full suite: PGlite 176 pass + 4 skipped; PostgreSQL 19.0 181/181.
+
+**Know this**
+- **Replay, not a second live run:** "final counts equal an uninterrupted run" is checked against a replay of the captured live responses. A second live run would cost another 3,311 requests, and Open Library data can change between runs.
+- **Rate limiter per process:** the limiter is per process. At the two restarts, 896 ms and 937 ms passed between the last response and the next request.
+- **A 53-second stall:** one logical request took 52,983 ms; its HTTP attempt took 437 ms. The process stalled after the response. Cause not identified.
+- **Re-listed editions pages (D-05, open):** a work in two subjects has its editions page listed again by the second cohort (3 requests).
+- **Where the catalogue lives:** a local Docker database (`alexandria_m02t06_live`) and the capture. The test database container is not a durable store; the capture can rebuild it with `live-cohort.ts replay`.
+- **Maturity:** stays L3. Whether one bounded field test justifies L4 ("integrated") is for the M02-end review.
+
+**Decisions for the founder**
+1. The M02-end independent review, then M02 sign-off.
+2. Whether to keep the live catalogue as the M03 working set. M03-T07 needs a live-harvested catalogue; it currently exists only locally.
+3. C-14 and C-15 remain open.

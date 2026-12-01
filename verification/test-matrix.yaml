@@ -184,11 +184,11 @@ tests:
   reviewer: mutation checks (M02-V04)
   limitations: Loopback only; the HTTPS path is not exercised locally. The rate limiter is per process.
 - id: M02-V04
-  requirement_ids: [AX-039.02, AX-103.02, AX-035.02, AX-026.02, AX-020.02, AX-041.01, AX-041.02, AX-038.02, AX-033.03]
-  fixture: 48 deliberate source mutations, one at a time, restored after each (20 transport, address policy and registry wiring from M02-T03; 15 Open Library connector, mapper and date-parser from M02-T04; 13 harvest guards, cursor, reuse, gates, rights and bounds from M02-T05)
+  requirement_ids: [AX-039.02, AX-103.02, AX-035.02, AX-026.02, AX-020.02, AX-041.01, AX-041.02, AX-038.02, AX-033.03, AX-094.03, AX-026.01]
+  fixture: 53 deliberate source mutations, one at a time, restored after each (20 transport, address policy and registry wiring from M02-T03; 15 Open Library connector, mapper and date-parser from M02-T04; 13 harvest guards, cursor, reuse, gates, rights and bounds from M02-T05; 5 from M02-T06: daily quota reservation and ceiling, cohort create/resume authorization, unordered similarity pool)
   command: node tools/m02/mutation-check.mjs
   expected: Every mutation makes its named test file fail; tree clean afterwards
-  actual: Exit 0; 48/48 caught; restored tree clean (commit 116590f; 35/35 at 67569b0, 20/20 at b9149d8)
+  actual: Exit 0; 53/53 caught; restored tree clean (commit 388ce3a; 48/48 at 116590f, 35/35 at 67569b0, 20/20 at b9149d8)
   evidence: verification/evidence/M02/mutation-checks.txt
   reviewer: null
   limitations: Targets the stated invariants; not a full mutation-testing sweep.
@@ -210,6 +210,15 @@ tests:
   evidence: verification/evidence/M02/harvest-tests.txt
   reviewer: mutation checks (M02-V04)
   limitations: Recorded responses only; no live cohort (M02-T06, B-05). Concurrency is tested by deterministic interleaving and sequential process kills, not by simultaneous workers. Rights are recorded as evaluations, not reviewer decisions.
+- id: M02-V07
+  requirement_ids: [AX-033.03, AX-094.01, AX-094.03, AX-110.02]
+  fixture: LIVE openlibrary.org, 2026-12-01 09:27–10:27 UTC, approved envelope (60/min, concurrency 1, 10,000/day), founder-supplied contact at run time; four subject cohorts of 250 works, 20 editions per work; all responses captured outside the repository (var/live/, 24.0 MiB) and listed in live-cohort-requests.tsv
+  command: node tools/m02/live-cohort.ts run (three processes; --kill-in-transaction 5000, --kill-after-commit 20000, then to completion); replay; compare; report; quota --ceiling 3 on a separate database
+  expected: Report of attempted, succeeded and failed requests, unique works, editions, identity links, merge candidates, duplicates prevented, elapsed time, bytes and latency p50/p95 as raw counts with denominators; restart mid-run gives final counts equal to an uninterrupted run (±0 duplicate rows); the per-source quota pauses the job at the configured ceiling
+  actual: 3,311/3,311 requests succeeded (0 failed, 0 retries); 997 unique works, 12,631 editions, 27 merge candidates, 0 duplicate rows; 59.9 min, 24.0 MiB, HTTP attempt latency p50 415 ms / p95 734 ms. Restart vs uninterrupted replay first differed by 1 merge candidate (D-06, nondeterministic similarity pool, not the restart); after the fix (388ce3a) restarted = uninterrupted = live in every compared part. Quota pause at 3 of 3 live; second run sent 0
+  evidence: verification/evidence/M02/live-cohort-report.txt; verification/evidence/M02/live-cohort-restart.txt; verification/evidence/M02/live-cohort-quota.txt; verification/evidence/M02/live-cohort-requests.tsv
+  reviewer: mutation checks (M02-V04)
+  limitations: One bounded field test of one source on one day. The equal-counts check against an uninterrupted run uses a replay of the captured responses, not a second live run (live data can change between runs). The rate limiter is per process (restarts 896 ms and 937 ms after the last response). D-05 open.
 required_fields:
 - id
 - requirement_ids

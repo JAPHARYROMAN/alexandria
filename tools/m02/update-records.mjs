@@ -61,6 +61,24 @@ const TASKS = {
     ],
     [`${E}/harvest-tests.txt`, `${E}/mutation-checks.txt`, `${E}/ol-request-log.txt`],
   ],
+  "M02-T06": [
+    "VERIFIED WITHIN SCOPE",
+    [
+      "Live field test on openlibrary.org, 2026-12-01 09:27–10:27 UTC: four cohorts (subjects philosophy, mathematics, african_literature, medieval_literature; 250 works each, first 20 editions per work) through the M02-T05 harvest and the M02-T03 transport, under the approved envelope with the founder-supplied contact set at run time only. The founder reported submitting the use-case registration (B-05) before the run.",
+      "Requests: 3,311 attempted, 3,311 succeeded (HTTP 200), 0 failed, 0 retries, 0 blocked; 3,308 distinct URLs (3 repeats, defect D-05). 59.9 min from first to last request; 24.0 MiB of decoded bodies; latency per HTTP attempt p50 415 ms, p95 734 ms; per logical request including rate waits p50 944 ms, p95 1,055 ms (max 52,983 ms: a process stall after the response, cause not identified). Every send at least 1,000 ms after the previous one in its process; busiest minute 60.",
+      "Catalogue: 1,000 cohort works = 997 unique works (3 shared between subjects, reused without a request); 12,632 edition records, 12,631 canonical editions (1 quarantined: no title in the source), all linked to their work; 1,294 author records; 1,647 agents (353 from name-only contributors, not deduplicated); 34,108 identifiers. Identity: 27 open merge candidates (26 works unresolved), 594 editions unresolved by an ISBN another edition also carries; 0 automatic merges. Duplicates prevented: 11 observations reused across cohorts; 0 duplicate source_records.",
+      "Restart mid-run: the live run was SIGKILLed inside its 5,000th transaction and after its 20,000th commit and resumed. Compared with an uninterrupted replay of the captured responses: records, items, cursors, rights and cohorts equal, 0 duplicate rows, but 1 merge candidate differed (27 vs 26). Cause: the identity-resolution similarity pool was 'limit 50' with no order (an M01 defect, D-06), not the restart. Fixed in 388ce3a with a regression test; with the fix, a restarted and an uninterrupted offline run from the same responses are equal in every part, and both equal the live database.",
+      "Quota: the per-source daily request budget was recorded but not enforced before this task. It is now reserved before each request (migration 0004) and pauses the job at the ceiling: live with an approved ceiling of 3, the cohort paused after exactly 3 requests and a second run sent 0.",
+      "Limitations: one bounded field test, one source, one day; the per-process rate limiter does not span process restarts (896 ms and 937 ms from the last response to the next request at the two restarts); listing pages for a work shared by two cohorts are fetched twice (D-05); maturity stays L3 pending the M02-end review.",
+    ],
+    [
+      `${E}/live-cohort-report.txt`,
+      `${E}/live-cohort-restart.txt`,
+      `${E}/live-cohort-quota.txt`,
+      `${E}/live-cohort-requests.tsv`,
+      `${E}/mutation-checks.txt`,
+    ],
+  ],
 };
 
 const T02 = `M02-T02: contract suite 12/12 checks on the synthetic reference connector, 15/15 broken variants caught; full suite PGlite 108 pass + 4 skipped, PostgreSQL 19.0 112/112 (${E}/connector-contract.txt); locally tested, no live source`;
@@ -70,6 +88,8 @@ const OLS = `${S}/connectors/open-library`;
 const T04 = `M02-T04: Open Library connector and mapper on 18 RECORDED fixtures (${E}/open-library-tests.txt, 46/46); 35/35 mutation checks caught (${E}/mutation-checks.txt); full suite PGlite 154 pass + 4 skipped, PostgreSQL 19.0 158/158; no harvest has run`;
 
 const T05 = `M02-T05: bounded harvest on RECORDED Open Library data (${E}/harvest-tests.txt, 18/18 on PostgreSQL 19.0; 38 real worker SIGKILLs); 48/48 mutation checks caught (${E}/mutation-checks.txt); full suite PGlite 171 pass + 4 skipped, PostgreSQL 19.0 176/176; no live harvest has run`;
+const T06 = `M02-T06: live Open Library cohort, 3,311/3,311 requests succeeded, 997 works, 12,631 editions, 0 duplicate rows after two mid-run SIGKILLs (${E}/live-cohort-report.txt, ${E}/live-cohort-restart.txt); live quota pause at a ceiling of 3 (${E}/live-cohort-quota.txt); 53/53 mutation checks caught; full suite PGlite 176 pass + 4 skipped, PostgreSQL 19.0 181/181; one field test, not field-validated`;
+const LIVE = ["tools/m02/live-cohort.ts", "db/migrations/0004_source_daily_quota.sql"];
 const HV = [`${S}/harvest.ts`, "db/migrations/0003_bounded_harvest.sql"];
 const HVT = [`${T}/harvest.test.ts`];
 
@@ -138,12 +158,38 @@ const LEDGER = {
       "First version as a modular worker: source registry, durable job queue (harvest.cohort jobs) and common records, with the connector behind a contract. Implemented parts: API harvesting, rights and provenance (recorded evaluation per observation), deduplication by identifiers. Not implemented: source discovery, crawler, knowledge acquisition, extraction, continuous synchronization.",
   },
   "AX-033.03": {
-    tag: "M02-T05:",
-    note: T05,
-    paths: HV,
+    // First recorded by M02-T05 (its evidence line is kept); M02-T06 adds the live field test.
+    tag: "M02-T06:",
+    note: T06,
+    merge: true,
+    paths: [...HV, ...LIVE],
     tests: HVT,
     limitation:
-      "Directed discovery implemented: a cohort of named subjects and works within a request budget and the source's permitted operations, producing actual candidate records with source links. Autonomous (scheduled) maintenance of cohorts and on-demand discovery for a search are not implemented. No live cohort has run (M02-T06).",
+      "Directed discovery implemented: cohorts of named subjects and works within a request budget, the source's daily quota and its permitted operations, producing actual candidate records with source links. Field-tested once live (M02-T06: 1,000 cohort works from four Open Library subjects). Autonomous (scheduled) maintenance of cohorts and on-demand discovery for a search are not implemented.",
+  },
+  "AX-094.01": {
+    tag: "M02-T06:",
+    note: T06,
+    paths: [...HV, ...LIVE],
+    tests: HVT,
+    limitation:
+      "Mode I elements implemented for one source: metadata-first processing (no bytes acquired), a bounded worker, and jobs that pause at the cohort request budget and at the source's daily quota. Verified free quotas of hosting providers, federated search, and Modes II and III are not implemented (M05+).",
+  },
+  "AX-094.03": {
+    tag: "M02-T06:",
+    note: T06,
+    paths: [...HV, ...LIVE, `${S}/http-transport.ts`],
+    tests: [...HVT, `${T}/http-transport.test.ts`],
+    limitation:
+      "Per source: rate limit and concurrency (transport), daily request limit with a hard stop (quota reservation before each request), per-cohort request budget, bounded retries; requests and bytes measured per run (live-cohort report). Not implemented: monthly limits, operator alerts, CPU/memory/storage/transfer accounting, a dry-run mode, and use of bulk exports (dumps need a separate approval). The rate limiter is per process.",
+  },
+  "AX-110.02": {
+    tag: "M02-T06:",
+    note: T06,
+    paths: ["tools/m02/live-cohort.ts"],
+    tests: [],
+    limitation:
+      "Measured for one live cohort: successful discovery (requests and records with denominators), unique works, duplicates prevented and duplicate rows, merge candidates (0 automatic merges; false-merge rate not yet assessed by a reviewer), latency and bytes. Not measured: source coverage, rights-review backlog, retraction propagation, search latency, reading, multilingual retrieval, restoration, contribution quality, cost, and any review by region or language.",
   },
   "AX-038.03": {
     tag: "M02-T02:",
@@ -181,15 +227,17 @@ for (const [id, [status, notes, evidence]] of Object.entries(TASKS)) {
   const next = text.slice(begin + 1).search(/^(- id: |#)/m);
   const end = next < 0 ? text.length : begin + 1 + next;
   let block = text.slice(begin, end);
+  // A blank line that separates the task from a following section comment stays after the status.
+  const gap = /\n\n$/.test(block) ? "\n" : "";
   const previous = block.indexOf("\n  status: ");
   if (previous >= 0) block = block.slice(0, previous + 1);
-  if (!block.endsWith("\n")) block += "\n";
+  block = `${block.trimEnd()}\n`;
   const fragment = stringify({ status, status_notes: notes, evidence }, { lineWidth: 0, indentSeq: false })
     .split("\n")
     .filter((l) => l.length > 0)
     .map((l) => `  ${l}\n`)
     .join("");
-  text = text.slice(0, begin) + block + fragment + text.slice(end);
+  text = text.slice(0, begin) + block + fragment + gap + text.slice(end);
 }
 const parsedTasks = parse(text).tasks;
 for (const id of Object.keys(TASKS))

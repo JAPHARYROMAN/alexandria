@@ -1,0 +1,66 @@
+# M02-T06 live cohort against openlibrary.org, 2026-12-01 09:27:46–10:27:43 UTC.
+# Harvest and transport code: commit ce6de6c (cohort definition 1c4b3fe). Report: node tools/m02/live-cohort.ts report --db postgres://postgres@127.0.0.1:55432/alexandria_m02t06_live --capture var/live/m02-t06
+# Run: ALEXANDRIA_HTTP_CONTACT=<founder-supplied contact> node tools/m02/live-cohort.ts run ... three times: --kill-in-transaction 5000, --kill-after-commit 20000, then to completion (var/live/run-out.txt, reproduced in live-cohort-restart.txt).
+# Every request: verification/evidence/M02/live-cohort-requests.tsv. Captured bodies stay outside the repository (var/live/, ignored), 24.0 MiB.
+# Measurements are raw counts with denominators; no target was set before or after.
+
+# Cohorts: m02t06-philosophy (subject philosophy, ≤250 works, ≤20 editions/work); m02t06-mathematics (subject mathematics, ≤250 works, ≤20 editions/work); m02t06-african-literature (subject african_literature, ≤250 works, ≤20 editions/work); m02t06-medieval-literature (subject medieval_literature, ≤250 works, ≤20 editions/work)
+
+## Requests
+logical requests attempted: 3311 (3308 distinct URLs; 3 repeats)
+  succeeded (2xx): 3311 of 3311
+  other HTTP status: 0 of 3311
+  failed (no response after retries): 0 of 3311
+HTTP attempts sent: 3311; responses: 3311 (200: 3311); retries: 0; blocked before sending: 0
+processes: 3 (kills: kill-in-transaction at transition 4999; kill-after-commit at transition 20000)
+elapsed from first to last request: 3597 s (59.9 min)
+bytes received (decoded bodies): 25154570 (24.0 MiB) over 3311 responses
+latency per logical request (incl. rate spacing waits, n=3311): p50 944 ms, p95 1055 ms, max 52983 ms
+latency per HTTP attempt (network only, n=3311): p50 415 ms, p95 734 ms, max 8566 ms
+
+## Rate (envelope: 60/min, concurrency 1)
+process 22616: 640 sends; minimum gap 1000 ms; gaps under 1,000 ms: 0 of 639
+process 29956: 906 sends; minimum gap 1000 ms; gaps under 1,000 ms: 0 of 905
+process 25896: 1765 sends; minimum gap 1000 ms; gaps under 1,000 ms: 0 of 1764
+restart 22616 -> 29956: 896 ms from the end of the last response to the next request (the limiter is per process)
+restart 29956 -> 25896: 937 ms from the end of the last response to the next request (the limiter is per process)
+busiest calendar minute: 60 logical requests
+
+## Catalogue
+cohort items (kind/status: n): agent/observed: 1302; edition/observed: 12692; work/observed: 1000
+source_records by kind/state: agent/external_only: 1294; edition/external_only: 12631; edition/quarantined: 1; work/external_only: 997
+unique works: 997 canonical works from 997 work source_records
+editions: 12631 canonical editions from 12632 edition source_records
+agents: 1647 canonical agents from 1294 author source_records
+
+## Identity
+source_records linked to a canonical entity: agent 1294 of 1294; edition 12631 of 12632; work 997 of 997
+work-agent links: 1528; edition-agent links: 353; identifiers: 34108
+editions linked to a work: 12631 of 12631
+resolution outcomes (kind/outcome: n): agent/created: 1294; edition/created: 12631; work/unmatched: 997
+resolution results (kind/state: n): agent/identity_resolved: 1294; edition/identity_resolved: 12037; edition/identity_unresolved: 594; work/identity_resolved: 971; work/identity_unresolved: 26
+merge candidates: open: 27
+
+## Duplicates prevented
+listing entries admitted: 13692 of 23667 listed over 1020 pages; the other 9975 were beyond a cohort bound or already admitted (the page audit does not separate the two)
+observations reused from an earlier cohort (no request, no new source_record): 11 of 14994 observed items
+resolutions matched to an existing canonical entity (no new row): 0 of 14922
+duplicate (source, external_id) source_records: 0
+
+## Rights (recorded evaluation per observation)
+acquire denied (unknown_rights): 14922; index_metadata allowed (source_policy): 14923
+
+## Cohorts
+m02t06-african-literature: completed; committed requests 810
+m02t06-mathematics: completed; committed requests 866
+m02t06-medieval-literature: completed; committed requests 789
+m02t06-philosophy: completed; committed requests 846
+daily quota units reserved (UTC day: units, of 10,000): 2026-12-01: 3311
+
+## Observations
+- One logical request (works/OL20227495W.json at 10:21:52 UTC) took 52,983 ms although its only HTTP attempt took 437 ms; the next request was sent 53 s later. The time was spent in the process after the response arrived; no network activity occurred. Cause not identified (likely a host-level stall).
+- 3 repeated URLs: the editions pages of OL33207850W, OL708894W and OL28509869W, listed by philosophy and again by mathematics (works in both subjects). Identical bytes both times. Recorded as defect D-05.
+- 1 edition quarantined: OL62946535M has no title in the source (mapper: missing_required title).
+- 353 agents come from name-only edition contributors (no Open Library author id) and are not deduplicated (known limitation).
+- 594 editions are identity_unresolved because an ISBN they carry is also carried by another Open Library edition record (sharedIsbns in their audit).
+- 27 open merge candidates (26 works identity_unresolved), all proposals for review; none merged.

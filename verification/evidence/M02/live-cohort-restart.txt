@@ -1,0 +1,90 @@
+# M02-T06 acceptance: restart mid-run, final counts equal an uninterrupted run (±0 duplicate rows).
+
+## 1. Live run (code ce6de6c/1c4b3fe), killed twice and resumed: var/live/run-out.txt
+=== 2026-12-01T09:27:45Z run --kill-in-transaction 5000
+killed kill-in-transaction at transition 4999
+=== exit 1 at 2026-12-01T09:38:54Z
+=== 2026-12-01T09:38:54Z run --kill-after-commit 20000
+m02t06-philosophy: completed (12618 transitions, 206 requests this run)
+killed kill-after-commit at transition 20000
+=== exit 1 at 2026-12-01T09:55:38Z
+=== 2026-12-01T09:55:38Z run 
+m02t06-philosophy: completed (0 transitions, 0 requests this run)
+m02t06-mathematics: completed (9767 transitions, 166 requests this run)
+m02t06-african-literature: completed (5367 transitions, 810 requests this run)
+m02t06-medieval-literature: completed (7957 transitions, 789 requests this run)
+=== exit 0 at 2026-12-01T10:27:43Z
+DONE
+
+## 2. Uninterrupted replay of the captured responses on a fresh database (same code), compared with the live database
+m02t06-philosophy: completed (17617 transitions, 846 requests)
+m02t06-mathematics: completed (17148 transitions, 866 requests)
+m02t06-african-literature: completed (5367 transitions, 810 requests)
+m02t06-medieval-literature: completed (7957 transitions, 789 requests)
+replay served 3311 requests from the capture
+exit 0
+counts   DIFFERENT 
+records  EQUAL 14923 vs 14923 rows
+items    EQUAL 14994 vs 14994 rows
+cursors  EQUAL 1004 vs 1004 rows
+rights   EQUAL 29845 vs 29845 rows
+trail    DIFFERENT 60729 vs 60729 rows
+cohorts  EQUAL 4 vs 4 rows
+counts: {"source_record":14923,"work":997,"edition":12631,"agent":1647,"agent_alias":0,"identifier":34108,"work_agent":1528,"edition_agent":353,"merge_candidate":27,"observation_rights":29845,"harvest_cohort":4,"harvest_cursor":1004,"harvest_item":14994}
+duplicate (source, external_id) source_records in the live database: 0
+RESULT: 2 parts differ
+# The only difference (by audit trail and table counts): work OL21076433W (medieval-literature).
+#   live: resolve -> identity_unresolved with 1 merge candidate (score 0.7583, 'Sexual Culture in the Literature of Medieval Britain'); replay: identity_resolved, no candidate.
+#   counts differ only in merge_candidate (27 live vs 26 replay). Records, items, cursors, rights and cohorts EQUAL; 0 duplicate source_records.
+# Cause: identity-resolution.ts scored 'group by w.id limit 50' with no ORDER BY. The title's longest word 'literature' matched more than 50 works,
+#   so an arbitrary 50 (by random uuid) were scored. A nondeterministic candidate pool, independent of the restart. Fixed in 388ce3a (ranked pool;
+#   regression test fails on the old query) and mutation 'similarity pool unordered' added.
+
+## 3. Fixed code (388ce3a), offline from the same captured responses: restarted (same kill points) vs uninterrupted, and live vs uninterrupted
+# (the compare tool's RESULT line always reads 'live (restarted) = replay (uninterrupted)'; the databases compared are named above each block)
+=== restarted replay --kill-in-transaction 5000
+killed kill-in-transaction at transition 4999
+=== exit 1
+=== restarted replay --kill-after-commit 20000
+m02t06-philosophy: completed (12618 transitions, 206 requests)
+killed kill-after-commit at transition 20000
+=== exit 1
+=== restarted replay 
+m02t06-philosophy: completed (0 transitions, 0 requests)
+m02t06-mathematics: completed (9767 transitions, 166 requests)
+m02t06-african-literature: completed (5367 transitions, 810 requests)
+m02t06-medieval-literature: completed (7957 transitions, 789 requests)
+replay served 1765 requests from the capture
+=== exit 0
+=== uninterrupted replay
+m02t06-philosophy: completed (17617 transitions, 846 requests)
+m02t06-mathematics: completed (17148 transitions, 866 requests)
+m02t06-african-literature: completed (5367 transitions, 810 requests)
+m02t06-medieval-literature: completed (7957 transitions, 789 requests)
+replay served 3311 requests from the capture
+=== exit 0
+=== compare alexandria_m02t06_fix_restarted vs alexandria_m02t06_fix_replay (both fixed code, offline)
+counts   EQUAL 
+records  EQUAL 14923 vs 14923 rows
+items    EQUAL 14994 vs 14994 rows
+cursors  EQUAL 1004 vs 1004 rows
+rights   EQUAL 29845 vs 29845 rows
+trail    EQUAL 60729 vs 60729 rows
+cohorts  EQUAL 4 vs 4 rows
+counts: {"source_record":14923,"work":997,"edition":12631,"agent":1647,"agent_alias":0,"identifier":34108,"work_agent":1528,"edition_agent":353,"merge_candidate":27,"observation_rights":29845,"harvest_cohort":4,"harvest_cursor":1004,"harvest_item":14994}
+duplicate (source, external_id) source_records in the live database: 0
+RESULT: live (restarted) = replay (uninterrupted)
+=== exit 0
+=== compare alexandria_m02t06_live (live, pre-fix code) vs alexandria_m02t06_fix_replay (fixed code, offline)
+counts   EQUAL 
+records  EQUAL 14923 vs 14923 rows
+items    EQUAL 14994 vs 14994 rows
+cursors  EQUAL 1004 vs 1004 rows
+rights   EQUAL 29845 vs 29845 rows
+trail    EQUAL 60729 vs 60729 rows
+cohorts  EQUAL 4 vs 4 rows
+counts: {"source_record":14923,"work":997,"edition":12631,"agent":1647,"agent_alias":0,"identifier":34108,"work_agent":1528,"edition_agent":353,"merge_candidate":27,"observation_rights":29845,"harvest_cohort":4,"harvest_cursor":1004,"harvest_item":14994}
+duplicate (source, external_id) source_records in the live database: 0
+RESULT: live (restarted) = replay (uninterrupted)
+=== exit 0
+DONE

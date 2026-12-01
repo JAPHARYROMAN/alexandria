@@ -515,6 +515,30 @@ async function report(): Promise<void> {
       `latency per HTTP attempt (network only, n=${attemptMs.length}): p50 ${pct(attemptMs, 50)} ms, p95 ${pct(attemptMs, 95)} ms, max ${attemptMs.at(-1)} ms`,
     );
     say();
+    say("## Rate (envelope: 60/min, concurrency 1)");
+    // Send times are per-process monotonic clocks, so gaps are measured within each process.
+    const sendsByPid = new Map<number, number[]>();
+    for (const e of attempts)
+      if (e.type === "request") sendsByPid.set(e.pid, [...(sendsByPid.get(e.pid) ?? []), e.at]);
+    for (const [pid, at] of sendsByPid) {
+      const gaps = at.slice(1).map((x, i) => x - (at[i] as number));
+      say(
+        `process ${pid}: ${at.length} sends; minimum gap ${Math.round(Math.min(...gaps))} ms; gaps under 1,000 ms: ${gaps.filter((g) => g < 1000).length} of ${gaps.length}`,
+      );
+    }
+    for (let i = 1; i < reqs.length; i++) {
+      const a = reqs[i - 1] as Captured;
+      const b = reqs[i] as Captured;
+      if (a.pid === b.pid) continue;
+      say(
+        `restart ${a.pid} -> ${b.pid}: ${Date.parse(b.startedAt) - (Date.parse(a.startedAt) + a.ms)} ms from the end of the last response to the next request (the limiter is per process)`,
+      );
+    }
+    const perMinute = new Map<string, number>();
+    for (const r of reqs)
+      perMinute.set(r.startedAt.slice(0, 16), (perMinute.get(r.startedAt.slice(0, 16)) ?? 0) + 1);
+    say(`busiest calendar minute: ${Math.max(...perMinute.values())} logical requests`);
+    say();
     say("## Catalogue");
     const items = await db.query<{ record_kind: string; status: string; n: number }>(
       "select record_kind, status, count(*)::int as n from harvest_item group by 1, 2 order by 1, 2",
@@ -562,9 +586,9 @@ async function report(): Promise<void> {
       `resolution outcomes (kind/outcome: n): ${outcomes.rows.map((r) => `${r.kind}/${r.outcome}: ${r.n}`).join("; ")}`,
     );
     const to = await db.query<{ kind: string; state: string; n: number }>(
-      `select sr.record_kind as kind, e.details->>to as state, count(*)::int as n
+      `select sr.record_kind as kind, e.details->>'to' as state, count(*)::int as n
          from audit_event e join source_record sr on sr.id::text = e.object_id
-        where e.action = harvest.resolve group by 1, 2 order by 1, 2`,
+        where e.action = 'harvest.resolve' group by 1, 2 order by 1, 2`,
     );
     say(
       `resolution results (kind/state: n): ${to.rows.map((r) => `${r.kind}/${r.state}: ${r.n}`).join("; ")}`,

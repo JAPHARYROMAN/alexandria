@@ -1,0 +1,9 @@
+# M02-T06 per-source quota, live, 2026-12-01, code at commit ce6de6c.
+# Command: ALEXANDRIA_HTTP_CONTACT=<founder-supplied contact> node tools/m02/live-cohort.ts quota --db postgres://postgres@127.0.0.1:55432/alexandria_m02t06_quota --capture var/live/m02-t06-quota --ceiling 3
+# A separate database; Open Library approved with the registry envelope except daily_request_budget = 3 (approval note records the lowering). Cohort m02t06-quota: subject astronomy, <=20 works.
+ceiling (approved daily_request_budget): 3
+run status: paused; cohort status: paused; reason: daily request budget reached for source open-library (3 of 3 on 2026-12-01 UTC)
+requests sent (captured): 3; quota units reserved today: 3; committed: 3
+second run: paused; requests sent by it: 0
+# exit code: 0
+# sends (transport observer, per process): 3 requests; gaps 2292 ms, 1014 ms; responses 200, 200, 200
