@@ -1,15 +1,21 @@
-# Status is UNVERIFIED for every source without a policy review. Open Library has a review prepared
-# (M02-T01) and is PENDING_FOUNDER_APPROVAL. No source is approved and no connector may run.
+# Status is UNVERIFIED for every source without a policy review. Open Library was APPROVED by the
+# founder on 2026-12-01 within the envelope below (M02-T01). Live requests also need the
+# conditions in live_request_preconditions. File status never activates a source in the database:
+# an admin must still call approveSource with this envelope.
 sources:
 - name: Open Library
-  status: PENDING_FOUNDER_APPROVAL
+  status: APPROVED
   policy_review:
     document: operations/policy-reviews/open-library-2026-12-01.md
     evidence: verification/evidence/M02/open-library-policy-retrieval-2026-12-01.txt
     reviewed_on: 2026-12-01
     prepared_by: CEA
-    approved_by: null
-    approved_on: null
+    approved_by: founder
+    approved_on: 2026-12-01
+    approval_record: "Founder chat reply \"Approve as written\" to the question \"Approve the proposed Open Library operating envelope?\" (recorded by CEA)"
+    live_request_preconditions:
+    - "OPEN: a project contact for the User-Agent (the API page asks for identification at several calls per minute)"
+    - "OPEN: Open Library use-case registration submitted by or for the founder"
     policy_urls:
     - {url: "https://openlibrary.org/developers/api", page_date: 2026-11-25, retrieved: 2026-12-01T05:19:04Z}
     - {url: "https://openlibrary.org/developers/licensing", page_date: 2021-06-27, retrieved: 2026-12-01T05:19:06Z}

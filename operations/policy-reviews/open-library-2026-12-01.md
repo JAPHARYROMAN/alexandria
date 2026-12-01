@@ -5,7 +5,7 @@
 | Source | Open Library (`openlibrary.org`), a project of the Internet Archive |
 | Reviewed on | 2026-12-01 |
 | Prepared by | CEA (Chief Engineering Agent) |
-| Decision | **PENDING FOUNDER DECISION.** Not approved. No connector runs until the founder signs below. |
+| Decision | **APPROVED as written by the founder, 2026-12-01** (§6). The live cohort still needs a User-Agent contact and the use-case registration. |
 | Requirements | AX-034, AX-035, AX-100; ADR-004 |
 | Evidence | `verification/evidence/M02/open-library-policy-retrieval-2026-12-01.txt` |
 
@@ -112,10 +112,16 @@ Further conditions:
 
 ## 6. Founder decision
 
-- [ ] **APPROVE** the envelope in §4 as written
+- [x] **APPROVE** the envelope in §4 as written
 - [ ] **APPROVE WITH AMENDMENTS:** ________
 - [ ] **REJECT** (reason: ________)
 
-User-Agent contact to use: ________
+User-Agent contact to use: **not yet supplied**
 
-Signed: ________ (founder) · Date: ________
+Signed: founder, 2026-12-01. Recorded by CEA from the founder's chat reply "Approve as written". The decision was asked and answered in the session, not inferred.
+
+**Conditions still open after approval.** These are part of the envelope as written, so they gate the live cohort (M02-T06), not the approval:
+- a project contact for the User-Agent;
+- submission of the Open Library use-case registration.
+
+The API page asks clients making several calls per minute to identify themselves. The envelope's 60 requests/min is in that range, so no live request runs without a contact.

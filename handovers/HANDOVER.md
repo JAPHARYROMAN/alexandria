@@ -174,3 +174,19 @@ Template: assignment, commit, requirements, changed paths, commands, results, ma
 **Do not assume**
 - That this review is legal advice.
 - That approval would extend to covers, dumps, full text or public display.
+
+## 2026-12-01 — M02-T01 approved (Chief Engineering Agent)
+
+**Founder decision**
+- The founder replied "Approve as written" to "Approve the proposed Open Library operating envelope?".
+- Recorded in review §6. The registry entry is now APPROVED (approved_by founder, 2026-12-01).
+- M02-T01 is VERIFIED WITHIN SCOPE. B-04 is resolved.
+
+**Still open**
+- B-05: live Open Library requests (M02-T06) need a User-Agent contact and the use-case registration.
+- The IA scope question for public or commercial use. The approval covers the M02 research cohort only.
+- C-14 and C-15.
+
+**Note for implementers**
+- The registry file status does not activate the source. An admin must still call approveSource with the §4 envelope (60/min, concurrency 1, 10,000/day, openlibrary.org, discover and index_metadata).
+- M02-T02 to T05 build and test against recorded fixtures.

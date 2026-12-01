@@ -47,3 +47,7 @@ Newest last.
 - Source registry: Open Library set to PENDING_FOUNDER_APPROVAL, with policy URLs, dates, limits, risks and a proposed envelope (discover and index_metadata only; 60 requests/min; openlibrary.org only).
 - Blocker B-04 recorded.
 - No harvest and no application code change.
+
+## 2026-12-01 — M02-T01 approved by the founder
+- The Open Library envelope was approved as written. The registry entry is APPROVED and M02-T01 is VERIFIED WITHIN SCOPE.
+- B-04 is resolved. B-05 (User-Agent contact and use-case registration) gates live requests.
