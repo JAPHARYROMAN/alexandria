@@ -50,12 +50,12 @@ const SOURCE = "open-library";
 const HARVESTER = systemActor("system:harvest");
 const OPERATOR = "founder (M02-T06 operator tool)";
 
-/** Four subjects, 250 works each, the first 50 editions of each work: at most 1,000 works. */
+/** Four subjects, 250 works each, the first 20 editions of each work (one 50-entry page): at most 1,000 works. */
 const COHORT = (subject: string): CohortDefinition => ({
   subjects: [subject],
   works: [],
   maxWorks: 250,
-  maxEditionsPerWork: 50,
+  maxEditionsPerWork: 20,
   maxRequests: 1500,
 });
 export const COHORTS: Array<{ id: string; def: CohortDefinition }> = [
