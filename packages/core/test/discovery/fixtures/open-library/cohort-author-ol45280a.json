@@ -1,0 +1,11 @@
+{
+  "label": "RECORDED",
+  "source": "open-library",
+  "url": "https://openlibrary.org/authors/OL45280A.json",
+  "final_url": "https://openlibrary.org/authors/OL45280A.json",
+  "retrieved_at": "2026-12-01T07:56:20.805Z",
+  "status": 200,
+  "content_type": "application/json",
+  "sha256": "249b8adb96587b6f92af34a6dfbdc19d18a9961ae2e7574114795693c97fee44",
+  "body": "{\"name\": \"Moses Maimonides\", \"type\": {\"key\": \"/type/author\"}, \"death_date\": \"1204\", \"remote_ids\": {\"viaf\": \"100185495\", \"wikidata\": \"Q127398\", \"isni\": \"0000000123750072\", \"musicbrainz\": \"b0abc919-2cc9-4988-9990-1e66082b2672\", \"lc_naf\": \"n78096039\", \"librarything\": \"maimonidesmoses\", \"opac_sbn\": \"RMLV026080\"}, \"alternate_names\": [\"Maimonides\", \"Maimonides.\", \"Rabbi Moses Maimonides\", \"Maimonides,1135-1204.\", \"Moses MAIMONIDES\", \"Moses Maimonides\", \"Rambam\", \"HaRambam\", \"Moshe ben Maimon\", \"Rabbi Moshe ben Maimon\", \"Moses ben Maimon\", \"Moses Ben Maimon.\", \"Moses Ben Maim\\u016bn.\", \"Moise Maimonide\", \"Mois\\u00e9s Maim\\u00f3nides\", \"Moses 1135-1204 Maimonides\", \"Moises Maimonides\", \"Moshe Maimonides\", \"Maim\\u00f3nides (Moshe Ben Maimon)\", \"Mosh\\u00e9 Ben Maimon\", \"Rambam Maimonides\", \"Maim\\u00f3nides Maim\\u00f3nides\", \"Rambam Maim\\u00f3nides\"], \"personal_name\": \"Moses Maimonides\", \"birth_date\": \"1135\", \"source_records\": [\"bwb:9781519047878\", \"bwb:9781013738685\", \"bwb:9781638233404\", \"amazon:8472131904\", \"bwb:9798536803677\", \"bwb:9780486119342\", \"bwb:9798844042928\", \"bwb:9798494771773\"], \"key\": \"/authors/OL45280A\", \"latest_revision\": 16, \"revision\": 16, \"created\": {\"type\": \"/type/datetime\", \"value\": \"2008-04-01T03:28:50.625462\"}, \"last_modified\": {\"type\": \"/type/datetime\", \"value\": \"2025-07-31T22:30:21.454154\"}}"
+}

@@ -7,6 +7,8 @@
 //   - records: /works/{id}.json, /books/{id}.json, /authors/{id}.json.
 // Every URL is checked against the endpoint allowlist before the transport sees it.
 // Rate limits, host allowlist and SSRF checks belong to the transport (M02-T03).
+
+import { canonicalJson } from "../../../platform/audit.ts";
 import {
   type Checkpoint,
   type Connector,
@@ -135,11 +137,29 @@ export class OpenLibraryConnector implements Connector<OpenLibraryScope> {
         throw new ConnectorError("unexpected_status", `listing ${url} entry ${i} has no valid key`);
       refs.push(olRef(kind, id));
     }
+    // An editions page carries each edition's full record (identical to /books/{id}.json in recorded
+    // data), so the harvest need not fetch them one by one. Subject pages carry only summaries.
+    const payloads: SourcePayload[] | undefined =
+      kind === "edition"
+        ? items.map((item, i) => {
+            const canonical = new TextEncoder().encode(canonicalJson(item));
+            return {
+              ref: refs[i] as RecordRef,
+              fetchedFrom: res.url,
+              observedAt: res.retrievedAt,
+              rawSha256: sha256Hex(canonical),
+              byteLength: canonical.byteLength,
+              body: item,
+              container: { url: res.url, sha256: sha256Hex(res.body) },
+            };
+          })
+        : undefined;
     const emitted = (from?.emitted ?? 0) + refs.length;
     // A short page ends the listing (an empty page past the end included).
-    if (items.length < limit) return { refs, next: null };
+    if (items.length < limit) return { refs, ...(payloads ? { payloads } : {}), next: null };
     return {
       refs,
+      ...(payloads ? { payloads } : {}),
       next: {
         connectorVersion: version,
         page: pageToken(String(offset + items.length)),

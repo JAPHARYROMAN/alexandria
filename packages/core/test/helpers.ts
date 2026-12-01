@@ -38,15 +38,25 @@ export async function freshDb(options: { max?: number } = {}): Promise<Database>
     await migrate(db);
     return db;
   }
+  return (await freshPostgres(options)).db;
+}
+
+/** A fresh, migrated PostgreSQL database and its URL (for child processes); needs DATABASE_URL. */
+export async function freshPostgres(options: { max?: number } = {}): Promise<{ db: Database; url: string }> {
+  if (!PG_URL) throw new Error("freshPostgres needs DATABASE_URL");
   const name = `alx_test_${randomUUID().replaceAll("-", "")}`;
   await adminQuery(`create database ${name}`);
-  const db = await openPostgres({ connectionString: pgDatabaseUrl(name), max: options.max ?? 4 });
+  const url = pgDatabaseUrl(name);
+  const db = await openPostgres({ connectionString: url, max: options.max ?? 4 });
   await migrate(db);
   return {
-    ...db,
-    close: async () => {
-      await db.close();
-      await adminQuery(`drop database ${name} with (force)`);
+    url,
+    db: {
+      ...db,
+      close: async () => {
+        await db.close();
+        await adminQuery(`drop database ${name} with (force)`);
+      },
     },
   };
 }

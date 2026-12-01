@@ -377,8 +377,9 @@ describe("Open Library fetch and mapping on recorded records (M02-T04)", () => {
         records.push({ kind, body, label: name });
       }
     }
-    // 216 edition entries in four listings + 6 edition, 1 work and 1 author record.
-    assert.equal(records.length, 224);
+    // T04: 216 edition entries in four listings + 6 edition, 1 work and 1 author record (224).
+    // T05 cohort: 150 edition entries in three listings + 3 work and 4 author records (157).
+    assert.equal(records.length, 381);
     const unparsed = new Set<string>();
     for (const { kind, body, label } of records) {
       const payload = payloadOf(kind, body);

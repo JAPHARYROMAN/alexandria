@@ -301,6 +301,17 @@ function checks<S>(): Record<ContractCheck, Check<S>> {
             `total ${total}: page ${pages} has ${page.refs.length} refs > pageSize ${P}`,
           );
           got.push(...page.refs);
+          if (page.payloads !== undefined) {
+            f.expect(
+              page.payloads.length === page.refs.length,
+              `total ${total}: page ${pages} carries ${page.payloads.length} payloads for ${page.refs.length} refs`,
+            );
+            for (const [i, p] of page.payloads.entries())
+              f.expect(
+                isDeepStrictEqual(p.ref, page.refs[i]),
+                `total ${total}: page ${pages} payload ${i} is not for ref ${i}`,
+              );
+          }
           if (page.next)
             f.expect(
               page.next.emitted === got.length,

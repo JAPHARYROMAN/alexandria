@@ -82,11 +82,17 @@ export interface SourcePayload {
   /** URL the bytes were actually read from. */
   fetchedFrom: string;
   observedAt: Date;
-  /** sha256 of the exact bytes received (source_record.raw_sha256). */
+  /**
+   * sha256 of the exact bytes received (source_record.raw_sha256). For a record carried inside a
+   * listing page (`container` set) it is the sha256 of the record's canonical JSON instead, and the
+   * page's own byte hash is in `container`.
+   */
   rawSha256: string;
   byteLength: number;
   /** Parsed body. Stored as raw_payload only when capabilities.rawPayload is "retain". */
   body: unknown;
+  /** The listing page this record arrived in, when it was not fetched on its own. */
+  container?: { url: string; sha256: string };
 }
 
 export type FetchResult =
@@ -210,6 +216,11 @@ export interface Checkpoint {
 
 export interface ListPage {
   refs: RecordRef[];
+  /**
+   * Full records the listing page itself carried, aligned with `refs` (same length and order), when
+   * the source returns them. A harvest may use them instead of fetching each record (fewer requests).
+   */
+  payloads?: SourcePayload[];
   /** Checkpoint after this page; null when the listing is complete. */
   next: Checkpoint | null;
 }

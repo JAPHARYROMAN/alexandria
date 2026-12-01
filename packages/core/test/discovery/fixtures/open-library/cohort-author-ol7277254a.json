@@ -1,0 +1,11 @@
+{
+  "label": "RECORDED",
+  "source": "open-library",
+  "url": "https://openlibrary.org/authors/OL7277254A.json",
+  "final_url": "https://openlibrary.org/authors/OL7277254A.json",
+  "retrieved_at": "2026-12-01T07:56:18.710Z",
+  "status": 200,
+  "content_type": "application/json",
+  "sha256": "e8ddf34b7f86371b6c0bea64fcb59156ccc527f3edf55e0a258a7eed043bd507",
+  "body": "{\"name\": \"Kennedy, Daniel Joseph, 1862-1930\", \"created\": {\"type\": \"/type/datetime\", \"value\": \"2016-01-21T02:45:59.391639\"}, \"last_modified\": {\"type\": \"/type/datetime\", \"value\": \"2016-01-21T02:45:59.391639\"}, \"latest_revision\": 1, \"key\": \"/authors/OL7277254A\", \"type\": {\"key\": \"/type/author\"}, \"revision\": 1}"
+}
