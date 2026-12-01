@@ -3,7 +3,7 @@
 //
 // Usage (repo root; needs ALEXANDRIA_HTTP_CONTACT for run and quota):
 //   node tools/m02/live-cohort.ts run     --db <url> --capture <dir> [--kill-in-transaction N] [--kill-after-commit N]
-//   node tools/m02/live-cohort.ts replay  --db <url> --capture <dir>
+//   node tools/m02/live-cohort.ts replay  --db <url> --capture <dir> [--kill-in-transaction N] [--kill-after-commit N]
 //   node tools/m02/live-cohort.ts compare --db <url> --against <url>
 //   node tools/m02/live-cohort.ts report  --db <url> --capture <dir>
 //   node tools/m02/live-cohort.ts quota   --db <url> --capture <dir> --ceiling N
@@ -13,7 +13,8 @@
 //   its Nth committed transition (after the commit, or inside the transaction); running the
 //   same command again resumes.
 // replay: no network. The same cohorts, uninterrupted, on a fresh database, served the
-//   captured responses (the last one per URL); used to check the restarted live run.
+//   captured responses (the last one per URL); used to check the restarted live run. With
+//   --kill-* it is the same restart test offline, against the same responses.
 // compare: harvest state of two databases, ids and timestamps excluded.
 // report: the M02-T06 measurements, raw counts with denominators.
 // quota: a separate database whose approved daily budget is set to --ceiling; one cohort runs
@@ -339,10 +340,28 @@ async function replay(): Promise<void> {
     });
   }
   const source = harvestSource(t);
+  // Optional SIGKILL at this process's Nth committed transition, as in run (offline restart test).
+  const killIn = count("kill-in-transaction");
+  const killAfter = count("kill-after-commit");
+  let transitions = 0;
+  const kill = (mode: string) => {
+    console.log(`killed ${mode} at transition ${transitions}`);
+    process.kill(process.pid, "SIGKILL");
+  };
   try {
     for (const c of COHORTS) {
       await createCohort(db, HARVESTER, SOURCE, c.id, c.def, source);
-      const r = await runHarvest(db, { source, cohortId: c.id });
+      const r = await runHarvest(db, {
+        source,
+        cohortId: c.id,
+        beforeCommit: () => {
+          if (killIn !== null && transitions + 1 === killIn) kill("kill-in-transaction");
+        },
+        afterCommit: () => {
+          transitions++;
+          if (killAfter !== null && transitions === killAfter) kill("kill-after-commit");
+        },
+      });
       console.log(`${c.id}: ${r.status} (${r.transitions} transitions, ${r.requests} requests)`);
     }
     console.log(`replay served ${t.calls.length} requests from the capture`);
@@ -542,6 +561,14 @@ async function report(): Promise<void> {
     say(
       `resolution outcomes (kind/outcome: n): ${outcomes.rows.map((r) => `${r.kind}/${r.outcome}: ${r.n}`).join("; ")}`,
     );
+    const to = await db.query<{ kind: string; state: string; n: number }>(
+      `select sr.record_kind as kind, e.details->>to as state, count(*)::int as n
+         from audit_event e join source_record sr on sr.id::text = e.object_id
+        where e.action = harvest.resolve group by 1, 2 order by 1, 2`,
+    );
+    say(
+      `resolution results (kind/state: n): ${to.rows.map((r) => `${r.kind}/${r.state}: ${r.n}`).join("; ")}`,
+    );
     const mc = await db.query<{ status: string; n: number }>(
       "select status, count(*)::int as n from merge_candidate group by 1 order by 1",
     );
@@ -554,7 +581,7 @@ async function report(): Promise<void> {
     );
     const p = pages.rows[0];
     say(
-      `listing entries already admitted to their cohort (not admitted again): ${(p?.listed ?? 0) - (p?.admitted ?? 0)} of ${p?.listed ?? 0} listed over ${p?.n ?? 0} pages (entries beyond a bound are counted here too)`,
+      `listing entries admitted: ${p?.admitted ?? 0} of ${p?.listed ?? 0} listed over ${p?.n ?? 0} pages; the other ${(p?.listed ?? 0) - (p?.admitted ?? 0)} were beyond a cohort bound or already admitted (the page audit does not separate the two)`,
     );
     say(
       `observations reused from an earlier cohort (no request, no new source_record): ${await one("select count(*)::int as n from audit_event where action = 'harvest.observe' and details->>'reused' = 'true'")} of ${await one("select count(*)::int as n from harvest_item where status = 'observed'")} observed items`,

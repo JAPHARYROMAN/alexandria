@@ -409,6 +409,35 @@ describe("identity resolution (M01-T05)", () => {
     await db.close();
   });
 
+  test("the similarity pool keeps the most similar works when more than 50 share the longest word (M02-T06)", async () => {
+    const db = await freshDb();
+    try {
+      const reviewer = await loadActor(
+        db,
+        await insertPrincipal(db, ["contributor", "reviewer"], "reviewer"),
+      );
+      // Found by the M02-T06 live run: real Open Library titles, one candidate pair (score 0.758).
+      const target = await createWork(db, reviewer, {
+        title: "Sexual Culture in the Literature of Medieval Britain",
+        creators: [{ name: "Amanda Hopkins", kind: "person" }],
+      });
+      // 2,000 SYNTHETIC works that contain the longest word ("literature") and nothing else in common.
+      await db.query(
+        "insert into work(title, title_normalized) select 'Literature ' || g, 'literature ' || g from generate_series(1, 2000) g",
+      );
+      const r = await resolveWork(db, {
+        title: "The erotic in the literature of medieval Britain",
+        creators: ["Amanda Hopkins"],
+        identifiers: [],
+      });
+      assert.equal(r.outcome, "unmatched");
+      const ids = r.outcome === "unmatched" ? r.candidates.map((c) => c.workId) : [];
+      assert.deepEqual(ids, [target], "the similar work is scored, not cut from an unordered pool");
+    } finally {
+      await db.close();
+    }
+  });
+
   test("contributors cannot merge; merging into self or a merged work is refused", async () => {
     const db = await freshDb();
     const s = await seed(db);

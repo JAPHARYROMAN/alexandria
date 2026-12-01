@@ -112,9 +112,14 @@ export async function resolveWork(sql: Sql, obs: Observation): Promise<Resolutio
   if (workIds.size === 1) return { outcome: "matched", workId: [...workIds][0] as string, via };
   if (workIds.size > 1) return { outcome: "conflict", workIds: [...workIds].sort(), via };
 
-  // No identifier match: look for similarity candidates among active works.
+  // No identifier match: look for similarity candidates among active works. The pool is capped at
+  // 50; it is ranked by how many of the observation's title words a work shares, then by title, so
+  // the cut is deterministic and keeps the most similar works. (Before M02-T06 the cap had no
+  // order: with more than 50 works containing the longest word, an arbitrary 50 were scored, and a
+  // live run and its replay proposed different candidates.)
   const norm = normalizeTitle(obs.title);
-  const longest = [...tokens(obs.title)].sort((a, b) => b.length - a.length)[0] ?? norm;
+  const words = [...tokens(obs.title)];
+  const longest = [...words].sort((a, b) => b.length - a.length)[0] ?? norm;
   const { rows } = await sql.query<{
     id: string;
     title: string;
@@ -127,8 +132,13 @@ export async function resolveWork(sql: Sql, obs: Observation): Promise<Resolutio
        left join work_agent wa on wa.work_id = w.id
        left join agent a on a.id = wa.agent_id
       where w.lifecycle = 'active' and (w.title_normalized = $1 or w.title_normalized like '%' || $2 || '%')
-      group by w.id limit 50`,
-    [norm, longest],
+      group by w.id
+      order by (w.title_normalized = $1) desc,
+               cardinality(array(select unnest(string_to_array(w.title_normalized, ' '))
+                                 intersect select unnest($3::text[]))) desc,
+               w.title_normalized, w.id
+      limit 50`,
+    [norm, longest, words],
   );
   const candidates: Candidate[] = [];
   if (obs.contentSha256) {

@@ -329,6 +329,35 @@ const MUTATIONS = [
     "idempotencyKey: `harvest:${c.source_id}:${cohortId}:${Date.now()}`,",
     HVT,
   ],
+  // M02-T06: per-source daily quota and authorization.
+  [
+    "daily quota not reserved before a request",
+    HV,
+    "else reason = await this.#reserveDailyRequest(c.source_id);",
+    "else reason = null;",
+    HVT,
+  ],
+  [
+    "daily quota ceiling ignored",
+    HV,
+    "where d.requests < coalesce((select daily_request_budget from source where id = $1), 2147483647)",
+    "where d.requests < 2147483647",
+    HVT,
+  ],
+  [
+    "createCohort without authorization",
+    HV,
+    'authorize(actor, "job.enqueue");\n  validateDefinition(definition);',
+    "validateDefinition(definition);",
+    HVT,
+  ],
+  [
+    "resumeCohort without authorization",
+    HV,
+    'authorize(actor, "job.enqueue");\n  return db.transaction(',
+    "return db.transaction(",
+    HVT,
+  ],
 ];
 
 const status = () =>
