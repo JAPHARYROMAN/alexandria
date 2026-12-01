@@ -1,58 +1,111 @@
-# M02 mutation checks, 2026-12-01, commit 388ce3a.
-# Each invariant is broken in source; the named test file must then FAIL (non-zero exit).
+# M02 mutation checks, 2026-12-01, commit 345acea.
+# Each invariant is broken in source; the named test file must then FAIL: a non-zero exit with at least one failed or cancelled test.
 # Original bytes restored after each run; git status for packages/ and db/ verified clean at the end.
-# Database: PGlite
-address policy check removed                               -> http-transport.test.ts exit 1  CAUGHT
-host allowlist check removed                               -> http-transport.test.ts exit 1  CAUGHT
-connect to hostname, not the vetted IP (no DNS pinning)    -> http-transport.test.ts exit 1  CAUGHT
-scheme check removed                                       -> http-transport.test.ts exit 1  CAUGHT
-URL credentials check removed                              -> http-transport.test.ts exit 1  CAUGHT
-redirect limit off by one                                  -> http-transport.test.ts exit 1  CAUGHT
-rate spacing removed                                       -> http-transport.test.ts exit 1  CAUGHT
-concurrency cap removed                                    -> http-transport.test.ts exit 1  CAUGHT
-Retry-After ignored (backoff used instead)                 -> http-transport.test.ts exit 1  CAUGHT
-one retry too many on 5xx                                  -> http-transport.test.ts exit 1  CAUGHT
-non-retryable errors retried                               -> http-transport.test.ts exit 1  CAUGHT
-deadline 100x longer                                       -> http-transport.test.ts exit 1  CAUGHT
-body cap disabled                                          -> http-transport.test.ts exit 1  CAUGHT
-decompressed-size check removed (gzip bomb)                -> http-transport.test.ts exit 1  CAUGHT
-IPv4-mapped IPv6 treated as public                         -> http-transport.test.ts exit 1  CAUGHT
-link-local / metadata range removed                        -> http-transport.test.ts exit 1  CAUGHT
-private 10/8 range removed                                 -> http-transport.test.ts exit 1  CAUGHT
-User-Agent contact validation removed                      -> http-transport.test.ts exit 1  CAUGHT
-registry status gate removed                               -> source-transport.test.ts exit 1  CAUGHT
-registry rate limit ignored                                -> source-transport.test.ts exit 1  CAUGHT
-OL endpoint allowlist bypassed in the connector            -> open-library.test.ts exit 1  CAUGHT
-OL listing: a full page ends the listing                   -> open-library.test.ts exit 1  CAUGHT
-OL tombstone (/type/delete) served as a record             -> open-library.test.ts exit 1  CAUGHT
-OL HTTP redirect not detected                              -> open-library.test.ts exit 1  CAUGHT
-OL author biography/photos stored (no minimisation)        -> open-library.test.ts exit 1  CAUGHT
-OL "bio" admitted to the author allowlist                  -> open-library.test.ts exit 1  CAUGHT
-OL record key not checked against the ref                  -> open-library.test.ts exit 1  CAUGHT
-OL ISBNs read from work records                            -> open-library.test.ts exit 1  CAUGHT
-OL missing core list field not reported                    -> open-library.test.ts exit 1  CAUGHT
-OL unparsed date marked consumed (source text lost)        -> open-library.test.ts exit 1  CAUGHT
-OL field with dropped values marked consumed               -> open-library.test.ts exit 1  CAUGHT
-OL publisher placeholder accepted as a publisher           -> open-library.test.ts exit 1  CAUGHT
-OL translator role collapsed to contributor                -> open-library.test.ts exit 1  CAUGHT
-OL translated_from dropped                                 -> open-library.test.ts exit 1  CAUGHT
-date form "Month D, YYYY" removed                          -> packages/core/test/catalogue/historical-date.test.ts exit 1  CAUGHT
-harvest transition guard ignored                           -> harvest.test.ts exit 1  CAUGHT
-harvest commits while the cohort is paused                 -> harvest.test.ts exit 1  CAUGHT
-harvest cursor checkpoint not persisted                    -> harvest.test.ts exit 1  CAUGHT
-harvest source_record reuse dropped (on conflict)          -> harvest.test.ts exit 1  CAUGHT
-harvest item admission not idempotent                      -> harvest.test.ts exit 1  CAUGHT
-harvest request budget gate removed                        -> harvest.test.ts exit 1  CAUGHT
-harvest kill switch ignored (source status)                -> harvest.test.ts exit 1  CAUGHT
-harvest rights evaluation not recorded                     -> harvest.test.ts exit 1  CAUGHT
-harvest rights denial ignored                              -> harvest.test.ts exit 1  CAUGHT
-harvest acquire rights ignored                             -> harvest.test.ts exit 1  CAUGHT
-harvest listing bound removed                              -> harvest.test.ts exit 1  CAUGHT
-harvest bounded stream not closed before listing           -> harvest.test.ts exit 1  CAUGHT
-harvest job idempotency key not stable                     -> harvest.test.ts exit 1  CAUGHT
-daily quota not reserved before a request                  -> harvest.test.ts exit 1  CAUGHT
-daily quota ceiling ignored                                -> harvest.test.ts exit 1  CAUGHT
-createCohort without authorization                         -> harvest.test.ts exit 1  CAUGHT
-similarity pool unordered (arbitrary 50 scored)            -> packages/core/test/catalogue/identity-resolution.test.ts exit 1  CAUGHT
-resumeCohort without authorization                         -> harvest.test.ts exit 1  CAUGHT
-# restored tree clean: true; mutations not caught or not applied: 0/53
+# Database: real PostgreSQL (DATABASE_URL)
+address policy check removed                                     -> http-transport.test.ts exit 1, 3 failed  CAUGHT
+host allowlist check removed                                     -> http-transport.test.ts exit 1, 2 failed  CAUGHT
+connect to hostname, not the vetted IP (no DNS pinning)          -> http-transport.test.ts exit 1, 17 failed  CAUGHT
+scheme check removed                                             -> http-transport.test.ts exit 1, 2 failed  CAUGHT
+URL credentials check removed                                    -> http-transport.test.ts exit 1, 2 failed  CAUGHT
+redirect limit off by one                                        -> http-transport.test.ts exit 1, 1 failed  CAUGHT
+rate spacing removed                                             -> http-transport.test.ts exit 1, 2 failed  CAUGHT
+concurrency cap removed                                          -> http-transport.test.ts exit 1, 3 failed  CAUGHT
+Retry-After ignored (backoff used instead)                       -> http-transport.test.ts exit 1, 1 failed  CAUGHT
+one retry too many on 5xx                                        -> http-transport.test.ts exit 1, 1 failed  CAUGHT
+non-retryable errors retried                                     -> http-transport.test.ts exit 1, 5 failed  CAUGHT
+deadline 100x longer                                             -> http-transport.test.ts exit 1, 2 failed  CAUGHT
+body cap disabled                                                -> http-transport.test.ts exit 1, 1 failed  CAUGHT
+decompressed-size check removed (gzip bomb)                      -> http-transport.test.ts exit 1, 1 failed  CAUGHT
+IPv4-mapped IPv6 treated as public                               -> http-transport.test.ts exit 1, 3 failed  CAUGHT
+link-local / metadata range removed                              -> http-transport.test.ts exit 1, 3 failed  CAUGHT
+private 10/8 range removed                                       -> http-transport.test.ts exit 1, 3 failed  CAUGHT
+User-Agent contact validation removed                            -> http-transport.test.ts exit 1, 2 failed  CAUGHT
+registry status gate removed                                     -> source-transport.test.ts exit 1, 1 failed  CAUGHT
+registry rate limit ignored                                      -> source-transport.test.ts exit 1, 1 failed  CAUGHT
+OL endpoint allowlist bypassed in the connector                  -> open-library.test.ts exit 1, 1 failed  CAUGHT
+OL listing: a full page ends the listing                         -> open-library.test.ts exit 1, 4 failed  CAUGHT
+OL tombstone (/type/delete) served as a record                   -> open-library.test.ts exit 1, 2 failed  CAUGHT
+OL HTTP redirect not detected                                    -> open-library.test.ts exit 1, 3 failed  CAUGHT
+OL author biography/photos stored (no minimisation)              -> open-library.test.ts exit 1, 2 failed  CAUGHT
+OL "bio" admitted to the author allowlist                        -> open-library.test.ts exit 1, 2 failed  CAUGHT
+OL record key not checked against the ref                        -> open-library.test.ts exit 1, 2 failed  CAUGHT
+OL ISBNs read from work records                                  -> open-library.test.ts exit 1, 1 failed  CAUGHT
+OL missing core list field not reported                          -> open-library.test.ts exit 1, 3 failed  CAUGHT
+OL unparsed date marked consumed (source text lost)              -> open-library.test.ts exit 1, 1 failed  CAUGHT
+OL field with dropped values marked consumed                     -> open-library.test.ts exit 1, 1 failed  CAUGHT
+OL publisher placeholder accepted as a publisher                 -> open-library.test.ts exit 1, 1 failed  CAUGHT
+OL translator role collapsed to contributor                      -> open-library.test.ts exit 1, 1 failed  CAUGHT
+OL translated_from dropped                                       -> open-library.test.ts exit 1, 1 failed  CAUGHT
+date form "Month D, YYYY" removed                                -> catalogue/historical-date.test.ts exit 1, 3 failed  CAUGHT
+harvest transition guard ignored                                 -> harvest.test.ts exit 1, 2 failed  CAUGHT
+harvest commits while the cohort is paused                       -> harvest.test.ts exit 1, 1 failed  CAUGHT
+harvest cursor checkpoint not persisted                          -> harvest.test.ts exit 1, 4 failed  CAUGHT
+harvest source_record reuse dropped (on conflict)                -> harvest.test.ts exit 1, 1 failed  CAUGHT
+harvest item admission not idempotent                            -> harvest.test.ts exit 1, 22 failed  CAUGHT
+harvest request budget gate removed (B-L1, B-L2)                 -> harvest.test.ts exit 1, 3 failed  CAUGHT
+kill switch not enforced per request (day's first request)       -> source-transport.test.ts exit 1, 1 failed  CAUGHT
+kill switch not enforced per request (later requests)            -> source-transport.test.ts exit 0, 0 failed  SURVIVED
+harvest rights evaluation not recorded                           -> harvest.test.ts exit 1, 2 failed  CAUGHT
+harvest rights denial ignored                                    -> harvest.test.ts exit 1, 1 failed  CAUGHT
+harvest acquire rights ignored                                   -> harvest.test.ts exit 1, 1 failed  CAUGHT
+harvest listing bound removed                                    -> harvest.test.ts exit 1, 11 failed  CAUGHT
+harvest bounded stream not closed before listing                 -> harvest.test.ts exit 1, 1 failed  CAUGHT
+harvest job idempotency key not stable                           -> harvest.test.ts exit 1, 2 failed  CAUGHT
+daily quota not reserved before a request                        -> source-transport.test.ts exit 1, 3 failed  CAUGHT
+daily quota ceiling ignored                                      -> source-transport.test.ts exit 1, 1 failed  CAUGHT
+createCohort without authorization                               -> harvest.test.ts exit 1, 1 failed  CAUGHT
+resumeCohort without authorization                               -> harvest.test.ts exit 1, 1 failed  CAUGHT
+A-M1 redirect hop not checked against the endpoint permit        -> http-transport.test.ts exit 1, 1 failed  CAUGHT
+A-M1 OL connector passes no endpoint permit                      -> open-library.test.ts exit 1, 1 failed  CAUGHT
+A-L1 released slot not handed to the first waiter                -> http-transport.test.ts exit 1, 1 failed  CAUGHT
+A-L1 lowered cap not honoured on release                         -> http-transport.test.ts exit 1, 1 failed  CAUGHT
+A-L2 DNS lookup without its own deadline                         -> http-transport.test.ts exit 1, 1 failed  CAUGHT
+A-L3 redirect body read (connection not dropped)                 -> http-transport.test.ts exit 1, 1 failed  CAUGHT
+A-L4 Retry-After parsed loosely (Date.parse)                     -> http-transport.test.ts exit 1, 2 failed  CAUGHT
+A-L5 User-Agent contact with control characters accepted         -> http-transport.test.ts exit 1, 1 failed  CAUGHT
+A-L6 production options can widen the transport policy           -> source-transport.test.ts exit 1, 1 failed  CAUGHT
+A-M2 unstorable text (U+0000) not malformed                      -> open-library.test.ts exit 1, 1 failed  CAUGHT
+A-M2 listing carries a record with unstorable text               -> open-library.test.ts exit 1, 1 failed  CAUGHT
+A-M1 redirect to another record judged by the target's status    -> open-library.test.ts exit 1, 1 failed  CAUGHT
+A-L7 OL non-author role stated as author                         -> open-library.test.ts exit 1, 1 failed  CAUGHT
+A-L8 OL "__proto__" key lost from unmapped                       -> open-library.test.ts exit 1, 1 failed  CAUGHT
+B-L6 source without a daily budget gets a transport              -> source-transport.test.ts exit 1, 1 failed  CAUGHT
+B-M3 transport without the daily quota hook                      -> source-transport.test.ts exit 1, 3 failed  CAUGHT
+B-M3 harvest does not peek at the daily quota                    -> harvest.test.ts exit 1, 2 failed  CAUGHT
+B-H2 source record not row-locked by the guard                   -> harvest.test.ts exit 1, 1 failed  CAUGHT
+B-H2 transition not conditional on the from-state                -> harvest.test.ts exit 0, 0 failed  SURVIVED
+B-H1 settle does not admit the work's creators                   -> harvest.test.ts exit 1, 1 failed  CAUGHT
+B-H1 settle does not open the editions stream                    -> harvest.test.ts exit 1, 9 failed  CAUGHT
+B-H1 settle step never planned                                   -> harvest.test.ts exit 1, 2 failed  CAUGHT
+B-H1 reused finalized work not settled at observation            -> harvest.test.ts exit 1, 1 failed  CAUGHT
+B-H1 own finalized work not settled in the same transaction      -> harvest.test.ts exit 1, 1 failed  CAUGHT
+B-H1 resolve does not admit missing creators first               -> harvest.test.ts exit 1, 1 failed  CAUGHT
+B-L3 step commits after the source is disabled                   -> harvest.test.ts exit 1, 1 failed  CAUGHT
+B-L3 step does not pause on a disabled source                    -> harvest.test.ts exit 1, 2 failed  CAUGHT
+B-L4 runHarvest without authorization                            -> harvest.test.ts exit 1, 1 failed  CAUGHT
+B-L4 runHarvest accepts another source's connector               -> harvest.test.ts exit 1, 1 failed  CAUGHT
+B-L5 refs already in the cohort count against the bound          -> harvest.test.ts exit 1, 1 failed  CAUGHT
+B-M1 resume run not in the job idempotency key                   -> harvest.test.ts exit 1, 2 failed  CAUGHT
+B-M1 job failing its last attempt leaves the cohort running      -> harvest.test.ts exit 1, 1 failed  CAUGHT
+B-M1 runHarvest ignores shouldStop                               -> harvest.test.ts exit 1, 1 failed  CAUGHT
+B-M2 similarity pool not filtered by shared creator words        -> catalogue/identity-resolution.test.ts exit 1, 1 failed  CAUGHT
+B-M2 similarity pool not ranked by similarity                    -> catalogue/identity-resolution.test.ts exit 1, 1 failed  CAUGHT
+quota reserved between the rate slot and the send                -> http-transport.test.ts exit 1, 2 failed  CAUGHT
+N1 decoded JSON depth not bounded                                -> open-library.test.ts exit 1, 1 failed  CAUGHT
+N3 redirect to a failing record recorded as a move               -> open-library.test.ts exit 1, 1 failed  CAUGHT
+N4 author storability judged before minimisation                 -> open-library.test.ts exit 1, 1 failed  CAUGHT
+B-M1 lease loss not signalled to the handler                     -> compute/jobs.test.ts exit 1, 1 failed  CAUGHT
+# restored tree clean: true; mutations not caught or not applied: 2/93
+
+# ---
+# Follow-up at 0c63a22, which removed the redundant status check in the quota statement (survivor 'kill switch not enforced per request (later requests)' above, an equivalent mutant)
+# and took '#transition from-state' off the list (equivalent while every step holds the #inState guard; see review-findings.md).
+# Every mutation touching the daily quota re-run; 'daily quota ceiling ignored' retargeted to the changed line. Database: real PostgreSQL (DATABASE_URL)
+kill switch not enforced per request                             -> source-transport.test.ts exit 1, 1 failed  CAUGHT
+daily quota not reserved before a request                        -> source-transport.test.ts exit 1, 3 failed  CAUGHT
+B-M3 transport without the daily quota hook                      -> source-transport.test.ts exit 1, 3 failed  CAUGHT
+B-M3 harvest does not peek at the daily quota                    -> harvest.test.ts exit 1, 2 failed  CAUGHT
+quota reserved between the rate slot and the send                -> http-transport.test.ts exit 1, 2 failed  CAUGHT
+daily quota ceiling ignored                                      -> source-transport.test.ts exit 1, 1 failed  CAUGHT
+# restored tree clean: true; quota mutations caught: 6/6 at 0c63a22
+# Mutation list at 0c63a22: 91 entries; 89 ran unchanged at 345acea and were caught there, 6 quota mutations re-run here.

@@ -340,8 +340,8 @@ const MUTATIONS = [
   [
     "daily quota ceiling ignored",
     `${S}/request-quota.ts`,
-    "and d.requests < coalesce((select daily_request_budget from source where id = $1), 2147483647)",
-    "and d.requests < 2147483647",
+    "where d.requests < coalesce((select daily_request_budget from source where id = $1), 2147483647)",
+    "where d.requests < 2147483647",
     SRC,
   ],
   [
@@ -488,7 +488,7 @@ const MUTATIONS = [
   // Not listed: #transition's "and state = $3". Every step reaches it through #commit with
   // #inState(id, t.from), which already checked the state under the row lock, so the condition
   // cannot fail while every step has that guard: an equivalent mutant (survived at 345acea). The
-  // guard itself is listed ("harvest transition guard ignored", "B-H2 shared record not locked").
+  // guard itself is listed ("harvest transition guard ignored", "B-H2 source record not row-locked by the guard").
   [
     "B-H1 settle does not admit the work's creators",
     HV,

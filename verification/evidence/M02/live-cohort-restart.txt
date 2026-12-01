@@ -88,3 +88,72 @@ duplicate (source, external_id) source_records in the live database: 0
 RESULT: live (restarted) = replay (uninterrupted)
 === exit 0
 DONE
+
+## 4. M02-end review code (0c63a22), offline from the same captured responses: restarted vs uninterrupted, and live vs uninterrupted
+# Kill points: inside a transaction (transition 4999), inside the transaction of a step that made a request (--kill-in-request-step 300, added by the review),
+#   after a commit (transition 20000), then to completion. var/live/review-replay.txt; reproduced here.
+# code: 0c63a22; 2026-12-01T14:23:35Z
+=== replay --db postgres://postgres@127.0.0.1:55432/alexandria_m02r_restarted --capture var/live/m02-t06 --kill-in-transaction 5000
+killed kill-in-transaction at transition 4999 (request step 640)
+=== exit 1
+=== replay --db postgres://postgres@127.0.0.1:55432/alexandria_m02r_restarted --capture var/live/m02-t06 --kill-in-request-step 300
+m02t06-philosophy: completed (12618 transitions, 206 requests)
+killed kill-in-request-step at transition 12993 (request step 300)
+=== exit 1
+=== replay --db postgres://postgres@127.0.0.1:55432/alexandria_m02r_restarted --capture var/live/m02-t06 --kill-after-commit 20000
+m02t06-philosophy: completed (0 transitions, 0 requests)
+m02t06-mathematics: completed (16776 transitions, 773 requests)
+killed kill-after-commit at transition 20000 (request step 1368)
+=== exit 1
+=== replay --db postgres://postgres@127.0.0.1:55432/alexandria_m02r_restarted --capture var/live/m02-t06
+m02t06-philosophy: completed (0 transitions, 0 requests)
+m02t06-mathematics: completed (0 transitions, 0 requests)
+m02t06-african-literature: completed (2144 transitions, 215 requests)
+m02t06-medieval-literature: completed (7957 transitions, 789 requests)
+replay served 1004 requests from the capture
+=== exit 0
+=== replay --db postgres://postgres@127.0.0.1:55432/alexandria_m02r_replay --capture var/live/m02-t06
+m02t06-philosophy: completed (17617 transitions, 846 requests)
+m02t06-mathematics: completed (17150 transitions, 866 requests)
+m02t06-african-literature: completed (5367 transitions, 810 requests)
+m02t06-medieval-literature: completed (7957 transitions, 789 requests)
+replay served 3311 requests from the capture
+=== exit 0
+=== compare restarted vs uninterrupted (both review code, offline)
+=== compare --db postgres://postgres@127.0.0.1:55432/alexandria_m02r_restarted --against postgres://postgres@127.0.0.1:55432/alexandria_m02r_replay
+counts   EQUAL 
+records  EQUAL 14923 vs 14923 rows
+items    EQUAL 14996 vs 14996 rows
+cursors  EQUAL 1004 vs 1004 rows
+rights   EQUAL 29845 vs 29845 rows
+trail    EQUAL 60731 vs 60731 rows
+cohorts  EQUAL 4 vs 4 rows
+counts: {"source_record":14923,"work":997,"edition":12631,"agent":1647,"agent_alias":0,"identifier":34108,"work_agent":1528,"edition_agent":353,"merge_candidate":27,"observation_rights":29845,"harvest_cohort":4,"harvest_cursor":1004,"harvest_item":14996}
+db: connector calls reserved 3312; daily quota units 3312 (not compared)
+against: connector calls reserved 3311; daily quota units 3311 (not compared)
+duplicate (source, external_id) source_records in the live database: 0
+RESULT: live (restarted) = replay (uninterrupted)
+=== exit 0
+=== compare live (pre-review code) vs uninterrupted (review code, offline)
+=== compare --db postgres://postgres@127.0.0.1:55432/alexandria_m02t06_live --against postgres://postgres@127.0.0.1:55432/alexandria_m02r_replay
+counts   DIFFERENT 
+records  EQUAL 14923 vs 14923 rows
+items    DIFFERENT 14994 vs 14996 rows
+cursors  EQUAL 1004 vs 1004 rows
+rights   EQUAL 29845 vs 29845 rows
+trail    DIFFERENT 60729 vs 60731 rows
+cohorts  EQUAL 4 vs 4 rows
+counts: {"source_record":14923,"work":997,"edition":12631,"agent":1647,"agent_alias":0,"identifier":34108,"work_agent":1528,"edition_agent":353,"merge_candidate":27,"observation_rights":29845,"harvest_cohort":4,"harvest_cursor":1004,"harvest_item":14994}
+db: connector calls reserved 3311; daily quota units 3311 (not compared)
+against: connector calls reserved 3311; daily quota units 3311 (not compared)
+duplicate (source, external_id) source_records in the live database: 0
+RESULT: 3 parts differ
+=== exit 1
+DONE
+# Restarted = uninterrupted in every compared part. Connector calls and daily quota units: 3,312 restarted vs 3,311 (not compared):
+#   the step killed inside its request keeps its reserved unit, as designed (at most one extra unit per kill inside a request step).
+# Live (pre-review code) vs review code differ in the mathematics cohort's items only (catalogue tables, records, cursors and rights EQUAL):
+#   + agent OL1265214A, creator-of:OL33207850W   + agent OL4836425A, creator-of:OL28509869W   (2 items, 2 audit events)
+#   OL33207850W and OL28509869W were finalized by the philosophy cohort first; the pre-review code never admitted their creators to
+#   mathematics (finding B-H1, on real data). Two more mathematics items record a different discovering work (OL162667A via
+#   OL28509869W instead of OL248577W; OL56371A via OL708894W instead of OL708887W): same records, admitted earlier by the settle step.

@@ -122,6 +122,7 @@ Template: assignment, commit, requirements, changed paths, commands, results, ma
 **Commits**
 - `f4c8add`: PostgreSQL adapter, test compose file, per-test databases, contention/kill/pause tests, CI job.
 - `ab7563f`: outbox semantics under concurrent publishers.
+- `0c63a22`: removes a redundant status check in the quota statement (an equivalent mutant) and documents the transition condition as defence in depth.
 - The records commit follows.
 
 **Commands and results**
@@ -308,6 +309,7 @@ Template: assignment, commit, requirements, changed paths, commands, results, ma
 **Commits**
 - `6f54b82`: migration 0003, `discovery/harvest.ts`, the contract extension (inline listing payloads), tests and 10 new cohort recordings.
 - `116590f`: stale-plan and pre-filled-bound tests, the `beforeTransaction` test hook, and the T05 mutation checks.
+- `0c63a22`: removes a redundant status check in the quota statement (an equivalent mutant) and documents the transition condition as defence in depth.
 - The records commit follows.
 
 **What was built**
@@ -363,6 +365,7 @@ Template: assignment, commit, requirements, changed paths, commands, results, ma
 - `ce6de6c`: per-source daily quota (migration 0004), `resumeCohort`, authorization on cohort creation and resume, `tools/m02/live-cohort.ts`, and a de-flaked transport rate test.
 - `1c4b3fe`: the live cohort takes the first 20 editions of each work.
 - `388ce3a`: D-06 fix (deterministic, ranked similarity pool) with a regression test; offline restart option for the replay; the new mutation checks.
+- `0c63a22`: removes a redundant status check in the quota statement (an equivalent mutant) and documents the transition condition as defence in depth.
 - The records commit follows.
 
 **What ran**
@@ -395,3 +398,35 @@ Template: assignment, commit, requirements, changed paths, commands, results, ma
 1. The M02-end independent review, then M02 sign-off.
 2. Whether to keep the live catalogue as the M03 working set. M03-T07 needs a live-harvested catalogue; it currently exists only locally.
 3. C-14 and C-15 remain open.
+
+## 2026-12-01 — M02-end independent review (Chief Engineering Agent)
+
+**Assignment**
+- The M02-end independent review, started on the founder's "Start the review" after the first push of `main` to the public GitHub remote.
+
+**Commits**
+- `fc7c43b`: fixes for all 22 findings of the two auditors, migration 0005 (`harvest_item.settled`, `harvest_cohort.run`), `request-quota.ts`, stricter mutation runner.
+- `345acea`: fixes for the re-audit's findings (N1–N4, B-M1 and B-M2 remainders) and the mutation survivors; the kill switch and quota per HTTP request, reserved before the rate slot.
+- `0c63a22`: removes a redundant status check in the quota statement (an equivalent mutant) and documents the transition condition as defence in depth.
+- The records commit follows.
+
+**What ran**
+- Auditor A (transport, connector, mapper) and auditor B (harvest, quota, jobs, identity, live evidence): independent read-only agent sessions with scratch reproductions; no network. Auditor B read the live databases with SELECT only.
+- Re-audit of `fc7c43b` by a third session (PGlite only).
+- Offline replay of the live capture with the review code (`0c63a22`), killed three times and resumed: equal to an uninterrupted replay. Against the live database it adds two creators the mathematics cohort had missed (B-H1 on real data; `live-cohort-restart.txt` §4). The live report gained the shared-records line (B-L7).
+- Full suites at `345acea` and again at `0c63a22`: PGlite 212 pass + 5 skipped; PostgreSQL 19.0 218/218. Mutations: 93 mutations on PostgreSQL at `345acea`: 91 caught; the 2 survivors were equivalent mutants (one redundant check removed in `0c63a22`, one defence-in-depth condition kept and documented); the 6 quota mutations re-run at `0c63a22`: 6/6 caught.
+
+**Know this**
+- **Shared source records.** Source records are shared by every cohort of a source, so per-cohort effects are tracked per cohort (`harvest_item.settled`) and a `settle` step catches up a cohort whose shared work another cohort finalized. Sequential cohorts never need it (tested).
+- **Lock mode.** The step guard locks the source record `FOR NO KEY UPDATE`. `FOR UPDATE` also blocked other cohorts' foreign-key checks and hung the new two-connection test.
+- **Quota order.** The quota unit is reserved before the rate-limiter slot. In between, a database round trip shifted sends closer than the interval (35 ms at 50 ms under load); this was introduced by the first fix and caught by the rate test.
+- **CI (D-08).** The first CI run failed in the PostgreSQL job; the log needs a GitHub sign-in. `6d0a4e3` passes locally under CI-like settings (UTC, concurrency 3, `max_connections` 100).
+- **Open (D-07, low):** a harvest job dead-lettered by `claim()` leaves its cohort `running` without a job; recover with `pauseCohort` and `resumeCohort`.
+- **Not re-audited:** the corrections in `345acea`.
+- **Maturity:** both auditors and the CEA find L3 the right level; nothing above it is claimed.
+
+**Decisions for the founder**
+1. M02 sign-off.
+2. Approval to push the review commits (which also re-runs CI), and either a look at the failed CI log or a GitHub sign-in in the browser pane so the CEA can read it.
+3. Whether to keep the live catalogue as the M03 working set (M03-T07 needs one).
+4. C-14 and C-15 remain open.

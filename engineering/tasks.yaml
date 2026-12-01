@@ -13,6 +13,8 @@
 # Owner "CEA" = Chief Engineering Agent. M01 was reviewed by an
 #   independent read-only agent session (same model family, not a human;
 #   Doc II Art. 49 disclosure): verification/evidence/M01/review-findings.md.
+#   M02 was reviewed the same way, by two auditors and a re-audit of the
+#   corrections: verification/evidence/M02/review-findings.md.
 schema_version: 1
 tasks:
 
@@ -402,9 +404,11 @@ tasks:
   - transportForSource builds a client only for an approved source from its approved allowlist and rate, and only with ALEXANDRIA_HTTP_CONTACT set (B-05).
   - 20/20 mutation checks caught. The stricter send-gap test found and fixed a real limiter flaw under concurrency before commit.
   - "Limitations: the HTTPS path (TLS hostname verification against the pinned IP) is not exercised locally (no test certificate); it is first exercised in M02-T06. The rate limiter is per process: one worker per source queue is assumed. Content-type limits are not enforced."
+  - "M02-end review: transport findings A-M1, A-L1 to A-L6 and the quota and kill switch per HTTP request (B-M3) fixed with regression tests (verification/evidence/M02/review-findings.md); 91/93 mutation checks caught (the 2 survivors equivalent). One low remainder open (D-07)."
   evidence:
   - verification/evidence/M02/http-transport-tests.txt
   - verification/evidence/M02/mutation-checks.txt
+  - verification/evidence/M02/review-findings.md
 - id: M02-T04
   milestone: M02
   requirements: [AX-035.02, AX-026.02]
@@ -426,11 +430,13 @@ tasks:
   - "Author records are minimised at fetch by an allowlist (policy review §3.2): biography, photos and links are never stored. The recorded Newton fixture keeps the raw bytes (a 311-character Wikipedia-sourced biography of a person who died in 1727) to prove this."
   - Contract suite 12/12 for an edition harness and a work harness; 15 new mutation checks caught (35/35 overall).
   - "Limitations: /type/delete and /type/redirect bodies follow Open Library's data model and are not yet observed live. Listing offsets above 9999 are refused by the endpoint allowlist. Edition-level author links and VIAF/ISNI/Goodreads ids have no canonical slot and stay in unmapped. The harvest may fetch each edition separately; using the editions listing's full entries to save requests is a decision for M02-T05."
+  - "M02-end review: connector and mapper findings A-M2, A-L7, A-L8, N1, N3 and N4 fixed with regression tests (verification/evidence/M02/review-findings.md); 91/93 mutation checks caught (the 2 survivors equivalent). One low remainder open (D-07)."
   evidence:
   - verification/evidence/M02/open-library-tests.txt
   - verification/evidence/M02/mutation-checks.txt
   - verification/evidence/M02/ol-request-log.txt
   - verification/evidence/M02/ol-no-author-search.txt
+  - verification/evidence/M02/review-findings.md
 - id: M02-T05
   milestone: M02
   requirements: [AX-041, AX-038.02, AX-033]
@@ -453,10 +459,12 @@ tasks:
   - Re-running a completed cohort, directly and through the job queue (stable idempotency key), creates 0 new rows in 17 tables and makes 0 requests. A new cohort over harvested records adds 0 catalogue rows and refetches no record. A second worker that commits between a step's plan and its commit leaves the same state as one worker.
   - "Gates: the request budget and the source kill switch pause the cohort before the next request, including a step already planned when the kill switch lands. A stream whose bound is already filled closes without a request. 13 new mutation checks caught; the completion guard is not mutation-tested (only a race between two planner reads can reach it)."
   - "Limitations: no live run (M02-T06, needs B-05). Subjects, work subtitles and agent life dates have no schema columns and stay in the raw payload. Name-only contributors are not deduplicated. A changed hash on re-observation is not handled (continuous sync, AX-041.03). requests_used counts committed requests: a request whose step was rolled back or lost a race is sent but not counted. Requires a source that permits retaining raw payloads."
+  - "M02-end review: harvest findings B-H1, B-H2 (cohorts sharing records), B-M1, B-L1 to B-L5 fixed with regression tests (verification/evidence/M02/review-findings.md); 91/93 mutation checks caught (the 2 survivors equivalent). One low remainder open (D-07)."
   evidence:
   - verification/evidence/M02/harvest-tests.txt
   - verification/evidence/M02/mutation-checks.txt
   - verification/evidence/M02/ol-request-log.txt
+  - verification/evidence/M02/review-findings.md
 - id: M02-T06
   milestone: M02
   requirements: [AX-033, AX-094, AX-110]
@@ -474,12 +482,14 @@ tasks:
   - "Restart mid-run: the live run was SIGKILLed inside its 5,000th transaction and after its 20,000th commit and resumed. Compared with an uninterrupted replay of the captured responses: records, items, cursors, rights and cohorts equal, 0 duplicate rows, but 1 merge candidate differed (27 vs 26). Cause: the identity-resolution similarity pool was 'limit 50' with no order (an M01 defect, D-06), not the restart. Fixed in 388ce3a with a regression test; with the fix, a restarted and an uninterrupted offline run from the same responses are equal in every part, and both equal the live database."
   - "Quota: the per-source daily request budget was recorded but not enforced before this task. It is now reserved before each request (migration 0004) and pauses the job at the ceiling: live with an approved ceiling of 3, the cohort paused after exactly 3 requests and a second run sent 0."
   - "Limitations: one bounded field test, one source, one day; the per-process rate limiter does not span process restarts (896 ms and 937 ms from the last response to the next request at the two restarts); listing pages for a work shared by two cohorts are fetched twice (D-05); maturity stays L3 pending the M02-end review."
+  - "M02-end review: quota, identity and live-evidence findings B-M2, B-M3, B-L6 (except that the T04 recording tool's requests are not counted), B-L7, N2 and the over-claims fixed with regression tests (verification/evidence/M02/review-findings.md); 91/93 mutation checks caught (the 2 survivors equivalent). One low remainder open (D-07)."
   evidence:
   - verification/evidence/M02/live-cohort-report.txt
   - verification/evidence/M02/live-cohort-restart.txt
   - verification/evidence/M02/live-cohort-quota.txt
   - verification/evidence/M02/live-cohort-requests.tsv
   - verification/evidence/M02/mutation-checks.txt
+  - verification/evidence/M02/review-findings.md
 
 # ───────────────────────── M03 Search and work pages ─────────────────────────
 - id: M03-T01

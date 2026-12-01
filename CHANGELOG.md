@@ -86,3 +86,11 @@ Newest last.
 - Fixed D-06: identity resolution scored an unordered, arbitrary 50-work similarity pool. Open: D-05 (a work shared by two cohorts has its editions page listed twice).
 - B-05 resolved (the founder reported submitting the Open Library use-case registration).
 - Ledger: AX-094.01, AX-094.03 and AX-110.02 are PARTIALLY IMPLEMENTED (L3); AX-033.03 is extended.
+
+## 2026-12-01 — M02-end independent review
+- Two read-only agent auditors reviewed M02 at `6d0a4e3`: 2 high, 5 medium and 15 low findings, all confirmed and fixed (`fc7c43b`, migration 0005). A third session re-audited the fixes: 1 medium and 3 low new defects, plus mutation survivors, fixed in `345acea`. The final mutation run found a redundant quota status check, removed in `0c63a22`.
+- Harvest: cohorts sharing source records each settle their own effects (creators, editions) in any interleaving; a shared record is row-locked by the step that moves it and transitions are conditional; a disabled source stops writes; resumes are new job runs; a job failing its last attempt pauses its cohort; lease loss stops the run; `maxRequests` is reserved atomically per call.
+- Transport: the connector's endpoint policy is checked on every redirect hop; the daily quota and the kill switch are enforced per HTTP request (each retry and hop), before the rate slot is taken; DNS has a deadline; redirect bodies are not read; strict Retry-After; visible-ASCII contact; production options cannot widen the policy.
+- Connector and identity: unstorable or over-nested JSON is quarantined; non-author roles are not stated as authors; similarity candidates need a shared creator word and are ranked by title similarity.
+- Mutation runner: a mutant is caught only if tests fail; 93 mutations on PostgreSQL at `345acea`: 91 caught; the 2 survivors were equivalent mutants (one redundant check removed in `0c63a22`, one defence-in-depth condition kept and documented); the 6 quota mutations re-run at `0c63a22`: 6/6 caught.
+- Open: D-07 remainder (low), D-08 (the first CI run's PostgreSQL job failed; not reproduced locally), D-05. Maturity stays L3.

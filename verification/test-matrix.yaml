@@ -185,13 +185,13 @@ tests:
   limitations: Loopback only; the HTTPS path is not exercised locally. The rate limiter is per process.
 - id: M02-V04
   requirement_ids: [AX-039.02, AX-103.02, AX-035.02, AX-026.02, AX-020.02, AX-041.01, AX-041.02, AX-038.02, AX-033.03, AX-094.03, AX-026.01]
-  fixture: 53 deliberate source mutations, one at a time, restored after each (20 transport, address policy and registry wiring from M02-T03; 15 Open Library connector, mapper and date-parser from M02-T04; 13 harvest guards, cursor, reuse, gates, rights and bounds from M02-T05; 5 from M02-T06: daily quota reservation and ceiling, cohort create/resume authorization, unordered similarity pool)
+  fixture: "91 deliberate source mutations, one at a time, restored after each (M02-T03 to T06 and the M02-end review: transport, address policy and registry wiring; Open Library connector, mapper and date parser; harvest guards, cursor, reuse, gates, rights, bounds and shared-record settling; daily quota and kill switch per request; job lease loss; identity pool filter and ranking). Since the review a mutant is caught only when at least one test failed or was cancelled"
   command: node tools/m02/mutation-check.mjs
   expected: Every mutation makes its named test file fail; tree clean afterwards
-  actual: Exit 0; 53/53 caught; restored tree clean (commit 388ce3a; 48/48 at 116590f, 35/35 at 67569b0, 20/20 at b9149d8)
+  actual: "93 run at 345acea, 91 caught, 2 equivalent mutants (one redundant check removed and one condition documented, in 0c63a22); at 0c63a22, 91 entries, the 6 quota mutations re-run 6/6 and every pattern checked to match once; restored tree clean (earlier: 53/53 at 388ce3a; 48/48 at 116590f, 35/35 at 67569b0, 20/20 at b9149d8)"
   evidence: verification/evidence/M02/mutation-checks.txt
   reviewer: null
-  limitations: Targets the stated invariants; not a full mutation-testing sweep.
+  limitations: "Targets the stated invariants; not a full mutation-testing sweep. Not mutation-tested: the completion guard (only a commit landing between two planner reads reaches it) and the transition from-state condition (equivalent while every step holds the guard)."
 - id: M02-V05
   requirement_ids: [AX-035.02, AX-026.02, AX-020.02]
   fixture: 18 RECORDED openlibrary.org responses (URL, final URL, retrieval time, sha256; ol-request-log.txt) served byte for byte by FixtureTransport; contract variants derived from them are labelled SYNTHETIC
@@ -219,6 +219,15 @@ tests:
   evidence: verification/evidence/M02/live-cohort-report.txt; verification/evidence/M02/live-cohort-restart.txt; verification/evidence/M02/live-cohort-quota.txt; verification/evidence/M02/live-cohort-requests.tsv
   reviewer: mutation checks (M02-V04)
   limitations: One bounded field test of one source on one day. The equal-counts check against an uninterrupted run uses a replay of the captured responses, not a second live run (live data can change between runs). The rate limiter is per process (restarts 896 ms and 937 ms after the last response). D-05 open.
+- id: M02-V08
+  requirement_ids: [AX-039.02, AX-103.02, AX-035.02, AX-038.02, AX-041.01, AX-041.02, AX-033.02, AX-033.03, AX-094.03, AX-026.01]
+  fixture: Regression tests for the M02-end independent review (two read-only agent auditors, then a re-audit of the corrections; verification/evidence/M02/review-findings.md). RECORDED Open Library responses, the local fault-injection server, SYNTHETIC records for cases the recordings do not cover (labelled as such), and two real PostgreSQL connections racing on one shared source record
+  command: npm run verify; DATABASE_URL=postgres://postgres@127.0.0.1:55432/postgres npm run test:pg
+  expected: Each confirmed finding has a test that fails before its fix and passes after; cohorts sharing records keep their own effects under every interleaving; the daily quota and the source kill switch hold for every HTTP request
+  actual: "Exit 0 at 345acea and 0c63a22; 37 new tests. Full suite PGlite 212 pass + 5 skipped; PostgreSQL 19.0 218/218. Every interleaving of two cohorts sharing records gives each cohort its own creators and editions; two connections resolving one shared work give one canonical work. Mutations (M02-V04): 91 of 93 caught at 345acea, the 2 survivors equivalent; quota mutations 6/6 at 0c63a22."
+  evidence: verification/evidence/M02/review-findings.md; verification/evidence/M02/mutation-checks.txt
+  reviewer: independent agent review (6d0a4e3) and re-audit (fc7c43b) + mutation checks; the corrections in 345acea are not re-audited
+  limitations: Reviewers are agents of the same model family as the author, not humans. One low remainder is open (D-07). The completion guard is not mutation-tested. The CI PostgreSQL failure (D-08) is not yet explained.
 required_fields:
 - id
 - requirement_ids

@@ -3,6 +3,7 @@
 # Run: ALEXANDRIA_HTTP_CONTACT=<founder-supplied contact> node tools/m02/live-cohort.ts run ... three times: --kill-in-transaction 5000, --kill-after-commit 20000, then to completion (var/live/run-out.txt, reproduced in live-cohort-restart.txt).
 # Every request: verification/evidence/M02/live-cohort-requests.tsv. Captured bodies stay outside the repository (var/live/, ignored), 24.0 MiB.
 # Measurements are raw counts with denominators; no target was set before or after.
+# M02-end review (B-L7): the "shared by two or more cohorts" line was added and the "reused" line qualified; regenerated from the same database at 0c63a22, every other measured line unchanged.
 
 # Cohorts: m02t06-philosophy (subject philosophy, ≤250 works, ≤20 editions/work); m02t06-mathematics (subject mathematics, ≤250 works, ≤20 editions/work); m02t06-african-literature (subject african_literature, ≤250 works, ≤20 editions/work); m02t06-medieval-literature (subject medieval_literature, ≤250 works, ≤20 editions/work)
 
@@ -43,7 +44,8 @@ merge candidates: open: 27
 
 ## Duplicates prevented
 listing entries admitted: 13692 of 23667 listed over 1020 pages; the other 9975 were beyond a cohort bound or already admitted (the page audit does not separate the two)
-observations reused from an earlier cohort (no request, no new source_record): 11 of 14994 observed items
+observations reused from an earlier cohort by fetch step (no request, no new source_record): 11 of 14994 observed items
+source records shared by two or more cohorts (one row each): 71 (agent 8, edition 60, work 3)
 resolutions matched to an existing canonical entity (no new row): 0 of 14922
 duplicate (source, external_id) source_records: 0
 

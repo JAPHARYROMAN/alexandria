@@ -721,6 +721,7 @@ entries:
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   - "M01 ab7563f: suite passes on PGlite and on PostgreSQL 19.0 + 16.16; 16/16 mutation checks caught (verification/evidence/M01/); locally tested, not field-validated"
+  - "M02-end review: two independent read-only agent auditors and a re-audit (verification/evidence/M02/review-findings.md); confirmed findings in scope fixed with regression tests at fc7c43b, 345acea and 0c63a22; 91/93 mutation checks caught on PostgreSQL 19.0 at 345acea (the 2 survivors equivalent mutants; quota mutations 6/6 at 0c63a22) (verification/evidence/M02/mutation-checks.txt); full suite at 0c63a22 PGlite 212 pass + 5 skipped, PostgreSQL 19.0 218/218; maturity stays L3 (no level above it justified)"
   owner: CEA
   blockers: []
   implementation_paths:
@@ -945,11 +946,13 @@ entries:
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   - "M02-T05: bounded harvest on RECORDED Open Library data (verification/evidence/M02/harvest-tests.txt, 18/18 on PostgreSQL 19.0; 38 real worker SIGKILLs); 48/48 mutation checks caught (verification/evidence/M02/mutation-checks.txt); full suite PGlite 171 pass + 4 skipped, PostgreSQL 19.0 176/176; no live harvest has run"
+  - "M02-end review: two independent read-only agent auditors and a re-audit (verification/evidence/M02/review-findings.md); confirmed findings in scope fixed with regression tests at fc7c43b, 345acea and 0c63a22; 91/93 mutation checks caught on PostgreSQL 19.0 at 345acea (the 2 survivors equivalent mutants; quota mutations 6/6 at 0c63a22) (verification/evidence/M02/mutation-checks.txt); full suite at 0c63a22 PGlite 212 pass + 5 skipped, PostgreSQL 19.0 218/218; maturity stays L3 (no level above it justified)"
   owner: CEA
   blockers: []
   implementation_paths:
   - packages/core/src/discovery/harvest.ts
   - db/migrations/0003_bounded_harvest.sql
+  - db/migrations/0005_m02_review_fixes.sql
   test_ids:
   - packages/core/test/discovery/harvest.test.ts
   limitations:
@@ -963,6 +966,7 @@ entries:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   - "M02-T05: bounded harvest on RECORDED Open Library data (verification/evidence/M02/harvest-tests.txt, 18/18 on PostgreSQL 19.0; 38 real worker SIGKILLs); 48/48 mutation checks caught (verification/evidence/M02/mutation-checks.txt); full suite PGlite 171 pass + 4 skipped, PostgreSQL 19.0 176/176; no live harvest has run"
   - "M02-T06: live Open Library cohort, 3,311/3,311 requests succeeded, 997 works, 12,631 editions, 0 duplicate rows after two mid-run SIGKILLs (verification/evidence/M02/live-cohort-report.txt, verification/evidence/M02/live-cohort-restart.txt); live quota pause at a ceiling of 3 (verification/evidence/M02/live-cohort-quota.txt); 53/53 mutation checks caught; full suite PGlite 176 pass + 4 skipped, PostgreSQL 19.0 181/181; one field test, not field-validated"
+  - "M02-end review: two independent read-only agent auditors and a re-audit (verification/evidence/M02/review-findings.md); confirmed findings in scope fixed with regression tests at fc7c43b, 345acea and 0c63a22; 91/93 mutation checks caught on PostgreSQL 19.0 at 345acea (the 2 survivors equivalent mutants; quota mutations 6/6 at 0c63a22) (verification/evidence/M02/mutation-checks.txt); full suite at 0c63a22 PGlite 212 pass + 5 skipped, PostgreSQL 19.0 218/218; maturity stays L3 (no level above it justified)"
   owner: CEA
   blockers: []
   implementation_paths:
@@ -970,6 +974,7 @@ entries:
   - db/migrations/0003_bounded_harvest.sql
   - tools/m02/live-cohort.ts
   - db/migrations/0004_source_daily_quota.sql
+  - db/migrations/0005_m02_review_fixes.sql
   test_ids:
   - packages/core/test/discovery/harvest.test.ts
   limitations:
@@ -1025,6 +1030,7 @@ entries:
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   - "M02-T04: Open Library connector and mapper on 18 RECORDED fixtures (verification/evidence/M02/open-library-tests.txt, 46/46); 35/35 mutation checks caught (verification/evidence/M02/mutation-checks.txt); full suite PGlite 154 pass + 4 skipped, PostgreSQL 19.0 158/158; no harvest has run"
+  - "M02-end review: two independent read-only agent auditors and a re-audit (verification/evidence/M02/review-findings.md); confirmed findings in scope fixed with regression tests at fc7c43b, 345acea and 0c63a22; 91/93 mutation checks caught on PostgreSQL 19.0 at 345acea (the 2 survivors equivalent mutants; quota mutations 6/6 at 0c63a22) (verification/evidence/M02/mutation-checks.txt); full suite at 0c63a22 PGlite 212 pass + 5 skipped, PostgreSQL 19.0 218/218; maturity stays L3 (no level above it justified)"
   owner: CEA
   blockers: []
   implementation_paths:
@@ -1116,6 +1122,7 @@ entries:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   - "M02-T02: contract suite 12/12 checks on the synthetic reference connector, 15/15 broken variants caught; full suite PGlite 108 pass + 4 skipped, PostgreSQL 19.0 112/112 (verification/evidence/M02/connector-contract.txt); locally tested, no live source"
   - "M02-T05: bounded harvest on RECORDED Open Library data (verification/evidence/M02/harvest-tests.txt, 18/18 on PostgreSQL 19.0; 38 real worker SIGKILLs); 48/48 mutation checks caught (verification/evidence/M02/mutation-checks.txt); full suite PGlite 171 pass + 4 skipped, PostgreSQL 19.0 176/176; no live harvest has run"
+  - "M02-end review: two independent read-only agent auditors and a re-audit (verification/evidence/M02/review-findings.md); confirmed findings in scope fixed with regression tests at fc7c43b, 345acea and 0c63a22; 91/93 mutation checks caught on PostgreSQL 19.0 at 345acea (the 2 survivors equivalent mutants; quota mutations 6/6 at 0c63a22) (verification/evidence/M02/mutation-checks.txt); full suite at 0c63a22 PGlite 212 pass + 5 skipped, PostgreSQL 19.0 218/218; maturity stays L3 (no level above it justified)"
   owner: CEA
   blockers: []
   implementation_paths:
@@ -1162,12 +1169,14 @@ entries:
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   - "M02-T03: outbound client tested against a local fault-injection server (verification/evidence/M02/http-transport-tests.txt); 20/20 mutation checks caught (verification/evidence/M02/mutation-checks.txt); full suite PGlite 133 pass + 4 skipped, PostgreSQL 19.0 137/137; no live source"
+  - "M02-end review: two independent read-only agent auditors and a re-audit (verification/evidence/M02/review-findings.md); confirmed findings in scope fixed with regression tests at fc7c43b, 345acea and 0c63a22; 91/93 mutation checks caught on PostgreSQL 19.0 at 345acea (the 2 survivors equivalent mutants; quota mutations 6/6 at 0c63a22) (verification/evidence/M02/mutation-checks.txt); full suite at 0c63a22 PGlite 212 pass + 5 skipped, PostgreSQL 19.0 218/218; maturity stays L3 (no level above it justified)"
   owner: CEA
   blockers: []
   implementation_paths:
   - packages/core/src/discovery/http-transport.ts
   - packages/core/src/discovery/address-policy.ts
   - packages/core/src/discovery/source-transport.ts
+  - packages/core/src/discovery/request-quota.ts
   test_ids:
   - packages/core/test/discovery/http-transport.test.ts
   - packages/core/test/discovery/source-transport.test.ts
@@ -1218,12 +1227,14 @@ entries:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   - "M01 ab7563f: suite passes on PGlite and on PostgreSQL 19.0 + 16.16; 16/16 mutation checks caught (verification/evidence/M01/); locally tested, not field-validated"
   - "M02-T05: bounded harvest on RECORDED Open Library data (verification/evidence/M02/harvest-tests.txt, 18/18 on PostgreSQL 19.0; 38 real worker SIGKILLs); 48/48 mutation checks caught (verification/evidence/M02/mutation-checks.txt); full suite PGlite 171 pass + 4 skipped, PostgreSQL 19.0 176/176; no live harvest has run"
+  - "M02-end review: two independent read-only agent auditors and a re-audit (verification/evidence/M02/review-findings.md); confirmed findings in scope fixed with regression tests at fc7c43b, 345acea and 0c63a22; 91/93 mutation checks caught on PostgreSQL 19.0 at 345acea (the 2 survivors equivalent mutants; quota mutations 6/6 at 0c63a22) (verification/evidence/M02/mutation-checks.txt); full suite at 0c63a22 PGlite 212 pass + 5 skipped, PostgreSQL 19.0 218/218; maturity stays L3 (no level above it justified)"
   owner: CEA
   blockers: []
   implementation_paths:
   - db/migrations/0001_canonical_catalogue.sql
   - packages/core/src/discovery/harvest.ts
   - db/migrations/0003_bounded_harvest.sql
+  - db/migrations/0005_m02_review_fixes.sql
   test_ids:
   - packages/core/test/discovery/harvest.test.ts
   limitations:
@@ -1237,12 +1248,14 @@ entries:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   - "M01 ab7563f: suite passes on PGlite and on PostgreSQL 19.0 + 16.16; 16/16 mutation checks caught (verification/evidence/M01/); locally tested, not field-validated"
   - "M02-T05: bounded harvest on RECORDED Open Library data (verification/evidence/M02/harvest-tests.txt, 18/18 on PostgreSQL 19.0; 38 real worker SIGKILLs); 48/48 mutation checks caught (verification/evidence/M02/mutation-checks.txt); full suite PGlite 171 pass + 4 skipped, PostgreSQL 19.0 176/176; no live harvest has run"
+  - "M02-end review: two independent read-only agent auditors and a re-audit (verification/evidence/M02/review-findings.md); confirmed findings in scope fixed with regression tests at fc7c43b, 345acea and 0c63a22; 91/93 mutation checks caught on PostgreSQL 19.0 at 345acea (the 2 survivors equivalent mutants; quota mutations 6/6 at 0c63a22) (verification/evidence/M02/mutation-checks.txt); full suite at 0c63a22 PGlite 212 pass + 5 skipped, PostgreSQL 19.0 218/218; maturity stays L3 (no level above it justified)"
   owner: CEA
   blockers: []
   implementation_paths:
   - packages/core/src/compute/jobs.ts
   - packages/core/src/discovery/harvest.ts
   - db/migrations/0003_bounded_harvest.sql
+  - db/migrations/0005_m02_review_fixes.sql
   test_ids:
   - packages/core/test/compute/jobs.test.ts
   - packages/core/test/discovery/harvest.test.ts
@@ -2738,6 +2751,7 @@ entries:
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   - "M02-T06: live Open Library cohort, 3,311/3,311 requests succeeded, 997 works, 12,631 editions, 0 duplicate rows after two mid-run SIGKILLs (verification/evidence/M02/live-cohort-report.txt, verification/evidence/M02/live-cohort-restart.txt); live quota pause at a ceiling of 3 (verification/evidence/M02/live-cohort-quota.txt); 53/53 mutation checks caught; full suite PGlite 176 pass + 4 skipped, PostgreSQL 19.0 181/181; one field test, not field-validated"
+  - "M02-end review: two independent read-only agent auditors and a re-audit (verification/evidence/M02/review-findings.md); confirmed findings in scope fixed with regression tests at fc7c43b, 345acea and 0c63a22; 91/93 mutation checks caught on PostgreSQL 19.0 at 345acea (the 2 survivors equivalent mutants; quota mutations 6/6 at 0c63a22) (verification/evidence/M02/mutation-checks.txt); full suite at 0c63a22 PGlite 212 pass + 5 skipped, PostgreSQL 19.0 218/218; maturity stays L3 (no level above it justified)"
   owner: CEA
   blockers: []
   implementation_paths:
@@ -2746,6 +2760,8 @@ entries:
   - tools/m02/live-cohort.ts
   - db/migrations/0004_source_daily_quota.sql
   - packages/core/src/discovery/http-transport.ts
+  - packages/core/src/discovery/request-quota.ts
+  - db/migrations/0005_m02_review_fixes.sql
   test_ids:
   - packages/core/test/discovery/harvest.test.ts
   - packages/core/test/discovery/http-transport.test.ts
@@ -3015,6 +3031,7 @@ entries:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   - "M01 ab7563f: suite passes on PGlite and on PostgreSQL 19.0 + 16.16; 16/16 mutation checks caught (verification/evidence/M01/); locally tested, not field-validated"
   - "M02-T03: outbound client tested against a local fault-injection server (verification/evidence/M02/http-transport-tests.txt); 20/20 mutation checks caught (verification/evidence/M02/mutation-checks.txt); full suite PGlite 133 pass + 4 skipped, PostgreSQL 19.0 137/137; no live source"
+  - "M02-end review: two independent read-only agent auditors and a re-audit (verification/evidence/M02/review-findings.md); confirmed findings in scope fixed with regression tests at fc7c43b, 345acea and 0c63a22; 91/93 mutation checks caught on PostgreSQL 19.0 at 345acea (the 2 survivors equivalent mutants; quota mutations 6/6 at 0c63a22) (verification/evidence/M02/mutation-checks.txt); full suite at 0c63a22 PGlite 212 pass + 5 skipped, PostgreSQL 19.0 218/218; maturity stays L3 (no level above it justified)"
   owner: CEA
   blockers: []
   implementation_paths:
