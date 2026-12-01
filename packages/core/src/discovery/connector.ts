@@ -386,28 +386,46 @@ export type JsonDecode = { ok: true; value: unknown } | { ok: false; detail: str
  */
 export function unstorableText(value: unknown, path = "$"): string | null {
   const bad = (s: string) => s.includes("\u0000") || !s.isWellFormed();
-  if (typeof value === "string") return bad(value) ? path : null;
-  if (Array.isArray(value)) {
-    for (const [i, x] of value.entries()) {
-      const p = unstorableText(x, `${path}[${i}]`);
-      if (p) return p;
-    }
-    return null;
-  }
-  if (value && typeof value === "object") {
-    for (const [k, x] of Object.entries(value)) {
-      if (bad(k)) return `${path} key ${JSON.stringify(k)}`;
-      const p = unstorableText(x, `${path}.${k}`);
-      if (p) return p;
+  // Iterative, depth first in document order: no recursion, so nesting depth cannot exhaust the stack.
+  const stack: Array<[unknown, string]> = [[value, path]];
+  while (stack.length > 0) {
+    const [v, p] = stack.pop() as [unknown, string];
+    if (typeof v === "string") {
+      if (bad(v)) return p;
+    } else if (Array.isArray(v)) {
+      for (let i = v.length - 1; i >= 0; i--) stack.push([v[i], `${p}[${i}]`]);
+    } else if (v && typeof v === "object") {
+      const entries = Object.entries(v);
+      for (const [k] of entries) if (bad(k)) return `${p} key ${JSON.stringify(k)}`;
+      for (let i = entries.length - 1; i >= 0; i--) {
+        const [k, x] = entries[i] as [string, unknown];
+        stack.push([x, `${p}.${k}`]);
+      }
     }
   }
   return null;
 }
 
+/** Deepest nesting a decoded body may have. Deeper bodies are malformed, so recursive consumers
+ * (canonical JSON, mapping, jsonb storage) stay bounded. Open Library records nest about 4 deep. */
+export const MAX_JSON_DEPTH = 64;
+
+/** True when arrays and objects in `value` nest deeper than `max` levels (iterative). */
+export function nestedDeeperThan(value: unknown, max: number): boolean {
+  const stack: Array<[unknown, number]> = [[value, 0]];
+  while (stack.length > 0) {
+    const [v, d] = stack.pop() as [unknown, number];
+    if (v === null || typeof v !== "object") continue;
+    if (d + 1 > max) return true;
+    for (const x of Array.isArray(v) ? v : Object.values(v)) stack.push([x, d + 1]);
+  }
+  return false;
+}
+
 /**
- * Strict UTF-8 + JSON decode; never throws. Unless `storable` is false, a body with text that
- * PostgreSQL cannot store (unstorableText) is malformed: it is quarantined by its raw hash rather
- * than failing at insert.
+ * Strict UTF-8 + JSON decode; never throws. A body nested deeper than MAX_JSON_DEPTH is
+ * malformed. Unless `storable` is false, a body with text that PostgreSQL cannot store
+ * (unstorableText) is malformed too: it is quarantined by its raw hash rather than failing at insert.
  */
 export function decodeJson(body: Uint8Array, options: { storable?: boolean } = {}): JsonDecode {
   let text: string;
@@ -422,6 +440,8 @@ export function decodeJson(body: Uint8Array, options: { storable?: boolean } = {
   } catch (e) {
     return { ok: false, detail: `invalid JSON: ${(e as Error).message}` };
   }
+  if (nestedDeeperThan(value, MAX_JSON_DEPTH))
+    return { ok: false, detail: `JSON nested deeper than ${MAX_JSON_DEPTH} levels` };
   if (options.storable !== false) {
     const at = unstorableText(value);
     if (at) return { ok: false, detail: `${at} contains U+0000 or an unpaired surrogate` };

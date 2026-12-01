@@ -125,6 +125,7 @@ export class OpenLibraryConnector implements Connector<OpenLibraryScope> {
     const field = "subject" in scope ? "works" : "entries";
     const kind: RecordKind = "subject" in scope ? "work" : "edition";
     const items = decoded.ok ? (decoded.value as Record<string, unknown> | null)?.[field] : undefined;
+    if (!decoded.ok) throw new ConnectorError("unexpected_status", `listing ${url}: ${decoded.detail}`);
     if (!Array.isArray(items))
       throw new ConnectorError("unexpected_status", `listing ${url} has no ${field} array`);
     if (items.length > limit)
@@ -188,6 +189,10 @@ export class OpenLibraryConnector implements Connector<OpenLibraryScope> {
           "policy",
           `${url} redirected outside the approved record endpoints: ${res.url}`,
         );
+      // A move is recorded only on a definite answer from the target (200, or 404/410: moved, and
+      // the target is gone too). A 429, 5xx or anything else says nothing yet: it is raised, so a
+      // transient failure at the target is retried later rather than recorded as a move.
+      if (target.externalId !== ref.externalId && ![200, 404, 410].includes(res.status)) raiseForStatus(res);
       if (target.externalId !== ref.externalId)
         return {
           status: "deleted",
@@ -209,7 +214,9 @@ export class OpenLibraryConnector implements Connector<OpenLibraryScope> {
       };
     if (res.status !== 200) raiseForStatus(res);
     const rawSha256 = sha256Hex(res.body);
-    const decoded = decodeJson(res.body);
+    // An author record is judged storable after minimisation: text in fields that are never stored
+    // (biography, photos, links) does not quarantine the author.
+    const decoded = decodeJson(res.body, { storable: ref.kind !== "agent" });
     if (!decoded.ok) return { status: "malformed", ref, observedAt, rawSha256, detail: decoded.detail };
     const body = decoded.value;
     if (typeof body !== "object" || body === null || Array.isArray(body))
@@ -245,13 +252,23 @@ export class OpenLibraryConnector implements Connector<OpenLibraryScope> {
         rawSha256,
       };
     }
+    const stored = ref.kind === "agent" ? minimiseAuthor(o) : o;
+    const unstorable = ref.kind === "agent" ? unstorableText(stored) : null;
+    if (unstorable)
+      return {
+        status: "malformed",
+        ref,
+        observedAt,
+        rawSha256,
+        detail: `${unstorable} contains U+0000 or an unpaired surrogate`,
+      };
     const payload: SourcePayload = {
       ref,
       fetchedFrom: res.url,
       observedAt,
       rawSha256,
       byteLength: res.body.byteLength,
-      body: ref.kind === "agent" ? minimiseAuthor(o) : o,
+      body: stored,
     };
     return { status: "ok", payload };
   }

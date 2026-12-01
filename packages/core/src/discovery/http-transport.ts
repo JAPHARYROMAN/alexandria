@@ -12,8 +12,8 @@
 //   5. enforces a deadline on DNS resolution and another on the request (until
 //      the response is complete), and a body-size cap (compressed and
 //      decompressed); a redirect's body is never read;
-//   6. takes a slot from the per-source rate limiter (redirects and retries
-//      included), then calls beforeRequest (the source's daily quota).
+//   6. calls beforeRequest (the source's daily quota and kill switch), then takes
+//      a slot from the per-source rate limiter (redirects and retries included).
 // Redirects are followed manually up to a limit. 429 honours Retry-After when
 // it is short enough to wait; 5xx, timeouts and network errors are retried with
 // jittered exponential backoff a bounded number of times. When retries run out,
@@ -418,9 +418,12 @@ export class HttpTransport implements SourceTransport {
   }
 
   async #once(u: URL, t: Vetted, attempt: number): Promise<RawResponse> {
+    // The quota unit is reserved before the rate slot is taken, never between the slot and the send:
+    // a database round trip there would shift sends by its latency, so two sends could land closer
+    // than the limiter's interval. A refused request never holds a slot.
+    await this.#o.beforeRequest?.(u.href);
     const release = await this.#o.limiter.acquire();
     try {
-      await this.#o.beforeRequest?.(u.href);
       this.#emit({
         type: "request",
         url: u.href,

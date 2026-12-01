@@ -475,6 +475,73 @@ describe("identity resolution (M01-T05)", () => {
     }
   });
 
+  test("more decoys than the pool cap never push a candidate out (M02 review re-audit, B-M2)", async () => {
+    // 1,100 decoys each time, more than POOL_CAP (1,000), all created before the target.
+    for (const c of [
+      {
+        label: "same title, other creator",
+        title: "'Poems', 'poems'",
+        decoyCreator: ["Other Person", "other person"],
+        target: { title: "Poems", creator: "Emily Dickinson" },
+        obs: { title: "Poems", creator: "Emily Dickinson" },
+        score: 0.925,
+      },
+      {
+        // Same creator, title similarity 4/7, sorting before the target: only the ranking keeps it.
+        label: "same creator, less similar titles that sort first",
+        title: "'Aa literature of medieval Britain ' || g, 'aa literature of medieval britain ' || g",
+        decoyCreator: ["Amanda Hopkins", "amanda hopkins"],
+        target: { title: "Literature of Medieval Britain", creator: "Amanda Hopkins" },
+        obs: { title: "The literature of medieval Britain", creator: "Amanda Hopkins" },
+        score: 0.825,
+      },
+    ]) {
+      const db = await freshDb();
+      try {
+        const reviewer = await loadActor(
+          db,
+          await insertPrincipal(db, ["contributor", "reviewer"], "reviewer"),
+        );
+        await db.query(
+          `with a as (insert into agent(kind, display_name, name_normalized) values ('person', $1, $2) returning id),
+                w as (insert into work(title, title_normalized, created_at)
+                      select ${c.title}, now() - interval '1 day' from generate_series(1, 1100) g returning id)
+           insert into work_agent(work_id, agent_id, role) select w.id, a.id, 'author' from w, a`,
+          c.decoyCreator,
+        );
+        const target = await createWork(db, reviewer, {
+          title: c.target.title,
+          creators: [{ name: c.target.creator, kind: "person" }],
+        });
+        const r = await resolveWork(db, { title: c.obs.title, creators: [c.obs.creator], identifiers: [] });
+        assert.equal(r.outcome, "unmatched", c.label);
+        const got = r.outcome === "unmatched" ? r.candidates.map((x) => [x.workId, x.score]) : [];
+        assert.deepEqual(got, [[target, c.score]], c.label);
+      } finally {
+        await db.close();
+      }
+    }
+  });
+
+  test("an observation without creators has no similarity candidates (none could reach the threshold)", async () => {
+    const db = await freshDb();
+    try {
+      const reviewer = await loadActor(
+        db,
+        await insertPrincipal(db, ["contributor", "reviewer"], "reviewer"),
+      );
+      await createWork(db, reviewer, {
+        title: "Poems",
+        creators: [{ name: "Emily Dickinson", kind: "person" }],
+      });
+      // Best possible without creator evidence: 0.5·1 + 0.35·0 + 0.15·1 = 0.65 < 0.75.
+      const r = await resolveWork(db, { title: "Poems", creators: [], identifiers: [] });
+      assert.deepEqual(r, { outcome: "unmatched", candidates: [] });
+    } finally {
+      await db.close();
+    }
+  });
+
   test("a work at exactly the least title similarity that can reach the threshold is scored (M02 review B-M2)", async () => {
     const db = await freshDb();
     try {

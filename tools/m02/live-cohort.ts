@@ -4,6 +4,7 @@
 // Usage (repo root; needs ALEXANDRIA_HTTP_CONTACT for run and quota):
 //   node tools/m02/live-cohort.ts run     --db <url> --capture <dir> [--kill-in-transaction N] [--kill-after-commit N]
 //   node tools/m02/live-cohort.ts replay  --db <url> --capture <dir> [--kill-in-transaction N] [--kill-after-commit N]
+//                                         [--kill-in-request-step N]
 //   node tools/m02/live-cohort.ts compare --db <url> --against <url>
 //   node tools/m02/live-cohort.ts report  --db <url> --capture <dir>
 //   node tools/m02/live-cohort.ts quota   --db <url> --capture <dir> --ceiling N
@@ -345,9 +346,14 @@ async function replay(): Promise<void> {
   // Optional SIGKILL at this process's Nth committed transition, as in run (offline restart test).
   const killIn = count("kill-in-transaction");
   const killAfter = count("kill-after-commit");
+  // --kill-in-request-step N: inside the transaction of this process's Nth step that made a request
+  // (the request was sent and its quota and budget units reserved; the step's writes are lost).
+  const killInRequest = count("kill-in-request-step");
   let transitions = 0;
+  let requestSteps = 0;
+  let seenCalls = 0;
   const kill = (mode: string) => {
-    console.log(`killed ${mode} at transition ${transitions}`);
+    console.log(`killed ${mode} at transition ${transitions} (request step ${requestSteps})`);
     process.kill(process.pid, "SIGKILL");
   };
   try {
@@ -357,6 +363,11 @@ async function replay(): Promise<void> {
         source,
         cohortId: c.id,
         beforeCommit: () => {
+          if (t.calls.length > seenCalls) {
+            seenCalls = t.calls.length;
+            requestSteps++;
+            if (killInRequest !== null && requestSteps === killInRequest) kill("kill-in-request-step");
+          }
           if (killIn !== null && transitions + 1 === killIn) kill("kill-in-transaction");
         },
         afterCommit: () => {

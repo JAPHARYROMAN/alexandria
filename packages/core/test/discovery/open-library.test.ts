@@ -201,8 +201,10 @@ describe("Open Library listing (M02-T04)", () => {
   });
 
   test("refuses scopes and checkpoints outside the approved endpoints before any request", async () => {
+    // A transport that ignores the endpoint permit: the connector's own check must refuse alone
+    // (defence in depth; the real transport also applies the permit to every hop).
     const t = new FixtureTransport();
-    const c = new OpenLibraryConnector(t);
+    const c = new OpenLibraryConnector({ get: (url: string) => t.get(url) });
     for (const scope of [
       { subject: "../search" },
       { subject: "Bible" },
@@ -496,6 +498,59 @@ describe("Open Library connector: M02 review fixes", () => {
     );
     assert.equal(page.payloads?.[0]?.ref.externalId, "OL1M");
     assert.equal(page.payloads?.[1], null, "the unstorable record is fetched, not carried");
+  });
+
+  test("deeply nested JSON is malformed, not a crash (re-audit N1)", async () => {
+    const t = new FixtureTransport();
+    const deep = `${"[".repeat(5000)}${"]".repeat(5000)}`;
+    t.set(recordUrl(olRef("work", "OL1W")), {
+      body: `{"key":"/works/OL1W","type":{"key":"/type/work"},"title":"t","x":${deep}}`,
+      contentType: "application/json",
+    });
+    t.set(listingUrl({ editionsOf: "OL1W" }, 0, 50), {
+      body: `{"entries":[{"key":"/books/OL1M","x":${deep}}]}`,
+      contentType: "application/json",
+    });
+    const c = new OpenLibraryConnector(t);
+    const r = await c.fetch(olRef("work", "OL1W"));
+    assert.equal(r.status, "malformed");
+    if (r.status === "malformed") assert.match(r.detail, /nested deeper than 64 levels/);
+    await assert.rejects(
+      c.list({ editionsOf: "OL1W" }, null),
+      (e) =>
+        e instanceof ConnectorError &&
+        e.errorClass === "unexpected_status" &&
+        /nested deeper than 64 levels/.test(e.message),
+    );
+  });
+
+  test("an author's unstorable text matters only in fields that are stored (re-audit N4)", async () => {
+    const t = new FixtureTransport();
+    const author = (id: string, extra: Record<string, unknown>) =>
+      JSON.stringify({ key: `/authors/${id}`, type: { key: "/type/author" }, name: "A. Name", ...extra });
+    t.set(recordUrl(olRef("agent", "OL1A")), { body: author("OL1A", { bio: "withheld\u0000" }) });
+    t.set(recordUrl(olRef("agent", "OL2A")), { body: author("OL2A", { personal_name: "kept\u0000" }) });
+    const c = new OpenLibraryConnector(t);
+    const ok = await c.fetch(olRef("agent", "OL1A"));
+    assert.equal(ok.status, "ok", "the biography is never stored, so its text does not matter");
+    if (ok.status === "ok") assert.equal("bio" in (ok.payload.body as object), false);
+    const bad = await c.fetch(olRef("agent", "OL2A"));
+    assert.equal(bad.status, "malformed");
+    if (bad.status === "malformed") assert.match(bad.detail, /personal_name contains U\+0000/);
+  });
+
+  test("a redirect to another record that is failing is retried later, not recorded as a move (re-audit N3)", async () => {
+    const t = new FixtureTransport();
+    t.set(recordUrl(olRef("work", "OL1W")), {
+      status: 503,
+      finalUrl: "https://openlibrary.org/works/OL9W.json",
+      body: "unavailable",
+      contentType: "text/plain",
+    });
+    await assert.rejects(
+      new OpenLibraryConnector(t).fetch(olRef("work", "OL1W")),
+      (e) => e instanceof ConnectorError && e.errorClass === "transient",
+    );
   });
 
   test("a work author with a non-author role is not stated as an author (A-L7)", () => {

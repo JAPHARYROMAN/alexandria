@@ -490,20 +490,22 @@ class Harvest<Scope> {
   // ───────────── Gates ─────────────
 
   /**
-   * Checked before every connector call: the kill switch and policy, the source's daily quota (read
-   * only: the transport reserves one unit per HTTP request it sends), then one unit of the cohort's
-   * maxRequests, reserved atomically in its own statement so it holds even if the step later rolls
-   * back and is exact under concurrent workers. Returns a pause step when any of them stops the cohort.
+   * Checked before every connector call: the call's permitted operation, the source's daily quota
+   * (read only: the transport reserves one unit per HTTP request it sends), then one unit of the
+   * cohort's maxRequests, reserved atomically in its own statement so it holds even if the step
+   * later rolls back and is exact under concurrent workers. Returns a pause step when any of them
+   * stops the cohort. The kill switch (source status) is not re-read here: step() checks it before
+   * planning, every step's transaction checks it again, and the transport refuses each HTTP request
+   * for a source that is not approved (request-quota.ts), pausing the cohort with that policy error.
    */
   async #gate(c: CohortRow, operation: RightsAction): Promise<StepResult | null> {
-    const s = await one<{ status: string; permitted_operations: string[] }>(
+    const s = await one<{ permitted_operations: string[] }>(
       this.#db,
-      "select status, permitted_operations from source where id = $1",
+      "select permitted_operations from source where id = $1",
       [c.source_id],
     );
     let reason: string | null = null;
-    if (s.status !== "approved") reason = `source ${c.source_id} is ${s.status}`;
-    else if (!s.permitted_operations.includes(operation))
+    if (!s.permitted_operations.includes(operation))
       reason = `source ${c.source_id} policy does not permit ${operation}`;
     else reason = await dailyQuotaExhausted(this.#db, c.source_id);
     if (reason === null) {

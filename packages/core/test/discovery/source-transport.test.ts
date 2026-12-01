@@ -199,4 +199,39 @@ describe("daily request quota per HTTP request (M02 review B-M3)", () => {
     }
     await db.close();
   });
+
+  test("a transport built while the source was approved sends nothing once it is disabled", async () => {
+    const { db, admin } = await setup();
+    await approve(db, admin);
+    const t = await local(db, "fault-source");
+    try {
+      await t.get(`http://fault.test:${server.port}/ok`);
+      assert.equal(await usedToday(db), 1);
+      await disableSource(db, admin, "fault-source", "kill switch (test)");
+      const before = server.hits("/ok");
+      await refused(
+        t.get(`http://fault.test:${server.port}/ok`),
+        /^source fault-source is disabled; only approved sources may be contacted$/,
+      );
+      assert.equal(server.hits("/ok"), before, "nothing was sent");
+      assert.equal(await usedToday(db), 1, "no unit was reserved");
+    } finally {
+      t.close();
+    }
+    await db.close();
+    // The same when the source is disabled before its first request of the day.
+    const fresh = await setup();
+    await approve(fresh.db, fresh.admin);
+    const t2 = await local(fresh.db, "fault-source");
+    try {
+      await disableSource(fresh.db, fresh.admin, "fault-source", "kill switch (test)");
+      const before = server.hits("/ok");
+      await refused(t2.get(`http://fault.test:${server.port}/ok`), /^source fault-source is disabled;/);
+      assert.equal(server.hits("/ok"), before, "nothing was sent");
+      assert.equal(await usedToday(fresh.db), 0, "no unit was reserved");
+    } finally {
+      t2.close();
+    }
+    await fresh.db.close();
+  });
 });

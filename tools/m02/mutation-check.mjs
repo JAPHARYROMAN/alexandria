@@ -170,8 +170,8 @@ const MUTATIONS = [
   [
     "OL author biography/photos stored (no minimisation)",
     `${OL}/connector.ts`,
-    'body: ref.kind === "agent" ? minimiseAuthor(o) : o,',
-    "body: o,",
+    'const stored = ref.kind === "agent" ? minimiseAuthor(o) : o;',
+    "const stored = o;",
     OLT,
   ],
   [
@@ -285,11 +285,20 @@ const MUTATIONS = [
     HVT,
   ],
   [
-    "harvest kill switch ignored (source status)",
-    HV,
-    'if (s.status !== "approved") reason',
-    "if (false) reason",
-    HVT,
+    // Since the M02-end review the kill switch is enforced per HTTP request in the quota
+    // reservation (the harvest's own status checks are covered by the B-L3 mutations).
+    "kill switch not enforced per request (day's first request)",
+    `${S}/request-quota.ts`,
+    "      where s.id = $1 and s.status = 'approved'\n",
+    "      where s.id = $1\n",
+    SRC,
+  ],
+  [
+    "kill switch not enforced per request (later requests)",
+    `${S}/request-quota.ts`,
+    "      where (select status from source where id = $1) = 'approved'\n        and d.requests",
+    "      where d.requests",
+    SRC,
   ],
   [
     "harvest rights evaluation not recorded",
@@ -328,16 +337,16 @@ const MUTATIONS = [
   [
     "daily quota not reserved before a request",
     `${S}/http-transport.ts`,
-    "      await this.#o.beforeRequest?.(u.href);\n",
+    "    await this.#o.beforeRequest?.(u.href);\n",
     "",
     SRC,
   ],
   [
     "daily quota ceiling ignored",
     `${S}/request-quota.ts`,
-    "where d.requests < coalesce((select daily_request_budget from source where id = $1), 2147483647)",
-    "where d.requests < 2147483647",
-    HVT,
+    "and d.requests < coalesce((select daily_request_budget from source where id = $1), 2147483647)",
+    "and d.requests < 2147483647",
+    SRC,
   ],
   [
     "createCohort without authorization",
@@ -558,10 +567,10 @@ const MUTATIONS = [
     HVT,
   ],
   [
-    "B-L5 listing underfill closes the stream",
+    "B-L5 refs already in the cohort count against the bound",
     HV,
-    "const done = page.next === null || admitted >= remaining;",
-    "const done = page.next === null || page.refs.length >= remaining;",
+    "        if (admitted >= remaining) break;\n",
+    "        if (i >= remaining) break;\n",
     HVT,
   ],
   [
@@ -581,10 +590,10 @@ const MUTATIONS = [
   ],
   ["B-M1 runHarvest ignores shouldStop", HV, " || (o.shouldStop?.() ?? false)", "", HVT],
   [
-    "B-M2 similarity pool not filtered by the threshold bound",
+    "B-M2 similarity pool not filtered by shared creator words",
     "packages/core/src/catalogue/identity-resolution.ts",
-    "where coalesce(title_similarity, 0) >= $4",
-    "where $4::float8 is not null",
+    "string_to_array(ca.name_normalized, ' ') && $5::text[])",
+    "$5::text[] is not null)",
     "packages/core/test/catalogue/identity-resolution.test.ts",
   ],
   [
@@ -594,6 +603,42 @@ const MUTATIONS = [
     "        order by title_normalized, created_at, id\n        limit",
     "packages/core/test/catalogue/identity-resolution.test.ts",
   ],
+  // M02-end re-audit of the corrections.
+  [
+    "quota reserved between the rate slot and the send",
+    `${S}/http-transport.ts`,
+    "    await this.#o.beforeRequest?.(u.href);\n    const release = await this.#o.limiter.acquire();\n    try {\n",
+    "    const release = await this.#o.limiter.acquire();\n    try {\n    await this.#o.beforeRequest?.(u.href);\n",
+    HTTP,
+  ],
+  [
+    "N1 decoded JSON depth not bounded",
+    `${S}/connector.ts`,
+    "  if (nestedDeeperThan(value, MAX_JSON_DEPTH))\n",
+    "  if (false)\n",
+    OLT,
+  ],
+  [
+    "N3 redirect to a failing record recorded as a move",
+    `${OL}/connector.ts`,
+    "&& ![200, 404, 410].includes(res.status)) raiseForStatus(res);",
+    "&& false) raiseForStatus(res);",
+    OLT,
+  ],
+  [
+    "N4 author storability judged before minimisation",
+    `${OL}/connector.ts`,
+    'const decoded = decodeJson(res.body, { storable: ref.kind !== "agent" });',
+    "const decoded = decodeJson(res.body);",
+    OLT,
+  ],
+  [
+    "B-M1 lease loss not signalled to the handler",
+    "packages/core/src/compute/jobs.ts",
+    "    lost = true;\n    abort.abort();\n",
+    "    lost = true;\n",
+    "packages/core/test/compute/jobs.test.ts",
+  ],
 ];
 
 const status = () =>
@@ -601,7 +646,9 @@ const status = () =>
 if (status().trim() !== "") throw new Error("packages/ or db/ has uncommitted changes; commit first");
 const head = spawnSync("git", ["rev-parse", "--short", "HEAD"], { encoding: "utf8" }).stdout.trim();
 console.log(`# M02 mutation checks, ${new Date().toISOString().slice(0, 10)}, commit ${head}.`);
-console.log("# Each invariant is broken in source; the named test file must then FAIL (non-zero exit).");
+console.log(
+  "# Each invariant is broken in source; the named test file must then FAIL: a non-zero exit with at least one failed or cancelled test.",
+);
 console.log(
   "# Original bytes restored after each run; git status for packages/ and db/ verified clean at the end.",
 );

@@ -182,6 +182,35 @@ describe("durable jobs (M01-T07)", () => {
     await db.close();
   });
 
+  test("runOnce: a handler is told when its lease is lost (M02 review B-M1)", async () => {
+    const db = await freshDb();
+    const { id } = await enqueue(db, SYSTEM, { queue: "q", kind: "long", idempotencyKey: "abort" });
+    let aborted = false;
+    const handlers = {
+      long: async (_job: unknown, context?: { signal: AbortSignal }) => {
+        // Another worker takes the lease (as after an expiry): the next heartbeat fails.
+        await db.query("update job set lease_owner = 'other#x' where id = $1", [id]);
+        const signal = context?.signal;
+        await Promise.race([
+          sleep(3000),
+          new Promise<void>((r) => signal?.addEventListener("abort", () => r(), { once: true })),
+        ]);
+        aborted = signal?.aborted ?? false;
+        return { result: {} };
+      },
+    };
+    const r = await runOnce(db, {
+      queue: "q",
+      workerId: "w",
+      leaseSeconds: 30,
+      heartbeatEveryMs: 50,
+      handlers,
+    });
+    assert.equal(aborted, true, "the signal was aborted on lease loss");
+    assert.deepEqual(r, { status: "lease_lost", jobId: id });
+    await db.close();
+  });
+
   test("same worker id, stale attempt: the earlier execution cannot complete the later lease (review M1)", async () => {
     const db = await freshDb();
     const { id } = await enqueue(db, SYSTEM, { queue: "q", kind: "k", idempotencyKey: "fence" });

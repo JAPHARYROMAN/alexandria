@@ -896,6 +896,10 @@ describe("cohorts sharing records (M02 review B-H1, B-H2)", () => {
       };
       assert.equal(want.counts.work_agent, 1);
       assert.equal(want.counts.edition, 2);
+      // Run one after the other, a cohort settles its own works in the transaction that finalizes
+      // them and a finalized record it reuses at observation: no separate settle step is needed.
+      const settles = await ref.db.query("select 1 from audit_event where action = 'harvest.settle'");
+      assert.equal(settles.rows.length, 0, "no settle step in sequential runs");
       for (let k = 1; k < total; k++) {
         const { db } = await setup();
         try {

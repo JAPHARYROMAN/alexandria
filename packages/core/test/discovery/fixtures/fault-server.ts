@@ -9,6 +9,8 @@ export interface Arrival {
   at: number; // performance.now()
   path: string;
   headers: http.IncomingHttpHeaders;
+  /** performance.now() when the response's connection closed or the response finished. */
+  closedAt?: number;
 }
 
 export interface FaultServer {
@@ -125,7 +127,11 @@ export async function startFaultServer(
   const sockets = new Set<Socket>();
   const server = http.createServer((req, res) => {
     const url = new URL(req.url ?? "/", "http://fault.invalid");
-    arrivals.push({ at: performance.now(), path: url.pathname, headers: req.headers });
+    const arrival: Arrival = { at: performance.now(), path: url.pathname, headers: req.headers };
+    arrivals.push(arrival);
+    res.on("close", () => {
+      arrival.closedAt = performance.now();
+    });
     const hit = (counts.get(url.pathname) ?? 0) + 1;
     counts.set(url.pathname, hit);
     if (url.pathname === "/redirect") {

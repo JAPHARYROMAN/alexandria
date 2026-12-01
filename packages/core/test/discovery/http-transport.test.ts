@@ -279,6 +279,10 @@ describe("deadline and size cap", () => {
     assert.equal(res.status, 200);
     assert.equal(res.url, at("/ok"));
     assert.ok(performance.now() - started < 900, "followed without waiting for the redirect body");
+    // The redirect's connection is dropped, not drained in the background: the server sees it close.
+    const redirect = origin.arrivals.findLast((a) => a.path === "/redirect-trickle");
+    await new Promise((r) => setTimeout(r, 300));
+    assert.ok(redirect?.closedAt !== undefined, "the redirect's connection was closed by the client");
   });
 
   test("bodies over the cap are aborted and not retried: declared, streamed, and decompressed", async () => {
@@ -402,7 +406,13 @@ describe("per-source rate limiter", () => {
 
   async function measured(concurrent: boolean) {
     const limit = 1200; // 50 ms interval
-    const { t, events } = make({ limiter: new RateLimiter(limit, concurrent ? 4 : 1) });
+    // A quota hook with varying latency, as the database round trip of the real one: it must not
+    // shift sends relative to the limiter's slots (it runs before the slot is taken).
+    let n = 0;
+    const { t, events } = make({
+      limiter: new RateLimiter(limit, concurrent ? 4 : 1),
+      beforeRequest: () => new Promise<void>((r) => setTimeout(r, (n++ * 7) % 23)),
+    });
     const before = origin.arrivals.length;
     if (concurrent) await Promise.all(Array.from({ length: 60 }, () => t.get(at("/ok"))));
     else for (let i = 0; i < 60; i++) await t.get(at("/ok"));
