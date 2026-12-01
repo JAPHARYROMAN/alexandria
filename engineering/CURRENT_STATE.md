@@ -1,6 +1,6 @@
 # CURRENT_STATE
 
-As of 2026-12-01: M01 complete (code at `ab7563f`); M02-T01 to T04 verified within scope (T04 code at `a3dc369`). Earlier state: `engineering/M00_AUDIT_REPORT.md`.
+As of 2026-12-01: M01 complete (code at `ab7563f`); M02-T01 to T04 verified within scope (T04 code at `67569b0`). Earlier state: `engineering/M00_AUDIT_REPORT.md`.
 
 ## Implementation
 `packages/core` is a TypeScript modular-monolith core. It runs on PGlite (PostgreSQL 19.0 in WASM) and on real PostgreSQL through node-postgres, and is tested on both. It holds:

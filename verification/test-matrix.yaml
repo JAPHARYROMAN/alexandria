@@ -188,7 +188,7 @@ tests:
   fixture: 35 deliberate source mutations, one at a time, restored after each (20 transport, address policy and registry wiring from M02-T03; 15 Open Library connector, mapper and date-parser from M02-T04)
   command: node tools/m02/mutation-check.mjs
   expected: Every mutation makes its named test file fail; tree clean afterwards
-  actual: Exit 0; 35/35 caught; restored tree clean (commit a3dc369; the first 20 were also 20/20 at b9149d8)
+  actual: Exit 0; 35/35 caught; restored tree clean (commit 67569b0; the first 20 were also 20/20 at b9149d8)
   evidence: verification/evidence/M02/mutation-checks.txt
   reviewer: null
   limitations: Targets the stated invariants; not a full mutation-testing sweep.
