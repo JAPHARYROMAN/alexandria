@@ -439,7 +439,13 @@ Template: assignment, commit, requirements, changed paths, commands, results, ma
 - T01 (search_document builder) and T03 (gold query set, committed before any evaluation) do not depend on each other and start first.
 - T02 (search API) follows T01; T04 (federation), T05 (web app) and T06 (accessibility) follow T02; T07 (end-to-end) comes last.
 
-**Founder decisions needed before the tasks that depend on them:**
+**Founder decisions (2026-12-01, answered before T01):**
+- **T04:** federation looks up identifiers only (ISBN and OLID, through the approved `/isbn/` and `/works/` endpoints). Free-text federation is out of scope and shown as partial coverage. The envelope is unchanged.
+- **Working set:** the live M02 catalogue (`alexandria_m02t06_live`, rebuildable offline from the capture). The T03 gold set is labelled against it.
+- **T07:** the link check requests the record's approved `.json` URL and verifies that the UI link points at that record's page. No HTML request is made.
+- **T05/T06 downloads:** approved: Next.js and React from npm (exact pinned versions, lockfile committed), and `npx playwright install chromium`.
+
+**Questions that were open when M03 started:**
 - **T04:** the approved Open Library envelope has no free-text endpoint (robots.txt disallows `/search`), so federation can only look up identifiers (ISBN, OLID).
 - **T05/T06:** the Next.js version pin (ADR-002), and a browser download for automated accessibility checks.
 - **T07:** checking that an outbound link answers 200 means one HTML page request to openlibrary.org, which the envelope excludes.
