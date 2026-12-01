@@ -34,6 +34,12 @@ describe("historical dates (M01-T04)", () => {
     ["1910-12", dateKey(1910, 1, 1), dateKey(1912, 12, 31), "range", false],
     ["December 1910", dateKey(1910, 12, 1), dateKey(1910, 12, 31), "month", false],
     ["Sept. 1859", dateKey(1859, 9, 1), dateKey(1859, 9, 30), "month", false],
+    // M02-T04: day forms with month names, each observed in recorded Open Library data.
+    ["January 1, 1966", dateKey(1966, 1, 1), dateKey(1966, 1, 1), "day", false],
+    ["March 20, 1995", dateKey(1995, 3, 20), dateKey(1995, 3, 20), "day", false],
+    ["Oct 03, 2008", dateKey(2008, 10, 3), dateKey(2008, 10, 3), "day", false],
+    ["25 December 1642", dateKey(1642, 12, 25), dateKey(1642, 12, 25), "day", false],
+    ["20 March 1727", dateKey(1727, 3, 20), dateKey(1727, 3, 20), "day", false],
   ];
   for (const [input, e, l, p, circa] of cases) {
     test(`parses "${input}" without adding precision`, () => {
@@ -67,7 +73,22 @@ describe("historical dates (M01-T04)", () => {
   });
 
   test("rejects malformed and impossible dates instead of guessing", () => {
-    for (const bad of ["1972-13", "1971-02-29", "0 BCE", "next Tuesday", "1700-1650", "12th of never"]) {
+    for (const bad of [
+      "1972-13",
+      "1971-02-29",
+      "0 BCE",
+      "next Tuesday",
+      "1700-1650",
+      "12th of never",
+      // M02-T04: malformed values seen in Open Library, and impossible month-name days.
+      "xxxx",
+      "/1993",
+      "February 30, 1990",
+      "31 April 2001",
+      "Ma 3, 1990",
+      "Smarch 3, 1990",
+      "March 3, 300 BCE",
+    ]) {
       assert.throws(() => parseHistoricalDate(bad), InvalidHistoricalDate, bad);
     }
   });

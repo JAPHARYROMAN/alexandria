@@ -1,0 +1,11 @@
+{
+  "label": "RECORDED",
+  "source": "open-library",
+  "url": "https://openlibrary.org/authors/OL18916A.json",
+  "final_url": "https://openlibrary.org/authors/OL18916A.json",
+  "retrieved_at": "2026-12-01T07:12:02.725Z",
+  "status": 200,
+  "content_type": "application/json",
+  "sha256": "902b8d78b501024a9287bf8ab11dc482ee358d00f3cddf0f74a51656b1dcc37c",
+  "body": "{\"name\": \"Sir Isaac Newton\", \"bio\": {\"type\": \"/type/text\", \"value\": \"Sir Isaac Newton was an English physicist, mathematician, astronomer, natural philosopher, alchemist, and theologian who is considered by many scholars and members of the general public to be one of the most influential scientists in history. ([Source][1].)\\r\\n\\r\\n\\r\\n  [1]: http://en.wikipedia.org/wiki/Isaac_Newton\"}, \"links\": [{\"url\": \"http://www.newton.ac.uk/newtlife.html\", \"type\": {\"key\": \"/type/link\"}, \"title\": \"Isaac Newton Institute for Mathematical Sciences\"}], \"title\": \"Sir\", \"death_date\": \"20 March 1727\", \"alternate_names\": [\"Isaac Newton\", \"Newton\", \"Newton, Isaac Sir\", \"Newton, Isaac, Sir\"], \"photos\": [6285327, 3367217], \"birth_date\": \"25 December 1642\", \"personal_name\": \"Newton, Isaac\", \"type\": {\"key\": \"/type/author\"}, \"remote_ids\": {\"viaf\": \"22146457\", \"wikidata\": \"Q935\", \"isni\": \"0000000120997897\", \"imdb\": \"nm8865538\", \"lc_naf\": \"n79007443\", \"librarything\": \"newtonisaac\", \"librivox\": \"2836\", \"project_gutenberg\": \"6288\", \"opac_sbn\": \"CFIV002501\", \"amazon\": \"B001ILM80A\", \"goodreads\": \"135106\"}, \"key\": \"/authors/OL18916A\", \"latest_revision\": 12, \"revision\": 12, \"created\": {\"type\": \"/type/datetime\", \"value\": \"2008-04-01T03:28:50.625462\"}, \"last_modified\": {\"type\": \"/type/datetime\", \"value\": \"2025-10-30T18:38:18.268812\"}}"
+}

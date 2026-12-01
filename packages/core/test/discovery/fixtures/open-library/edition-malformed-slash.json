@@ -1,0 +1,11 @@
+{
+  "label": "RECORDED",
+  "source": "open-library",
+  "url": "https://openlibrary.org/books/OL49359454M.json",
+  "final_url": "https://openlibrary.org/books/OL49359454M.json",
+  "retrieved_at": "2026-12-01T07:12:07.167Z",
+  "status": 200,
+  "content_type": "application/json",
+  "sha256": "f132ce2f44fabdb6e72e4259adafb011be7bcab86cc6d6bdb915236f068b8277",
+  "body": "{\"works\": [{\"key\": \"/works/OL66554W\"}], \"title\": \"Pride and Prejudice\", \"publishers\": [\"[publisher not identified]\"], \"publish_date\": \"/1993\", \"key\": \"/books/OL49359454M\", \"type\": {\"key\": \"/type/edition\"}, \"identifiers\": {\"goodreads\": [\"19114341\"]}, \"covers\": [14417861], \"ocaid\": \"isbn_9781478107163\", \"isbn_13\": [\"9781478107163\"], \"classifications\": {}, \"pagination\": \"450p.\", \"languages\": [{\"key\": \"/languages/eng\"}], \"physical_format\": \"paperback\", \"number_of_pages\": 450, \"source_records\": [\"bwb:9781478107163\"], \"latest_revision\": 4, \"revision\": 4, \"created\": {\"type\": \"/type/datetime\", \"value\": \"2023-09-02T09:43:48.667056\"}, \"last_modified\": {\"type\": \"/type/datetime\", \"value\": \"2024-09-22T03:44:25.259561\"}}"
+}

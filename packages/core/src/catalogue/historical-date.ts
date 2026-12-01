@@ -91,6 +91,13 @@ const CE = /\s*(?:ce|c\.e\.|ad|a\.d\.)$/i;
 const AD_PREFIX = /^(?:ad|a\.d\.)\s+/i;
 const UNKNOWN = /^(?:|unknown|undated|n\.\s?d\.|s\.\s?d\.|\?+)$/i;
 
+/** Full month name or an abbreviation of at least three letters ("oct", "sept"). */
+function monthNumber(word: string): number {
+  const mo = MONTHS.findIndex((name) => name.startsWith(word)) + 1;
+  if (word.length < 3 || mo === 0) throw new Error("unrecognised month name");
+  return mo;
+}
+
 function ordinal(n: string): number {
   const v = Number.parseInt(n, 10);
   if (!Number.isFinite(v) || v < 1) throw new Error("ordinal must be >= 1");
@@ -175,11 +182,23 @@ function parseSingle(raw: string, inheritedBce: boolean): { e: number; l: number
     if (tail < 1 || tail > 12) throw new Error("month out of range");
     return { e: dateKey(y, tail, 1), l: dateKey(y, tail, daysInMonth(y, tail)), p: "month" };
   }
+  // Day-precision forms with a month name, as catalogues write them: "January 1, 1966",
+  // "Oct 03, 2008", "25 December 1642" (all observed in Open Library records, M02-T04).
+  m = /^([a-z]{3,9})\.?\s+(\d{1,2}),?\s+(\d{1,4})$/.exec(s);
+  const dmy = m ? null : /^(\d{1,2})\s+([a-z]{3,9})\.?,?\s+(\d{1,4})$/.exec(s);
+  if ((m?.[1] && m[2] && m[3]) || (dmy?.[1] && dmy[2] && dmy[3])) {
+    const [word, day, year] = m ? [m[1], m[2], m[3]] : [dmy?.[2], dmy?.[1], dmy?.[3]];
+    const mo = monthNumber(word ?? "");
+    if (bce) throw new Error("day-precision BCE dates are not supported in this form");
+    const y = toAstronomical(Number(year), false);
+    const d = Number(day);
+    if (d < 1 || d > daysInMonth(y, mo)) throw new Error("day out of range");
+    const k = dateKey(y, mo, d);
+    return { e: k, l: k, p: "day" };
+  }
   m = /^([a-z]{3,9})\.?\s+(\d{1,4})$/.exec(s);
   if (m?.[1] && m[2]) {
-    const word = m[1];
-    const mo = MONTHS.findIndex((name) => name.startsWith(word)) + 1;
-    if (mo === 0) throw new Error("unrecognised month name");
+    const mo = monthNumber(m[1]);
     if (bce) throw new Error("month-precision BCE dates are not supported in this form");
     const y = toAstronomical(Number(m[2]), false);
     return { e: dateKey(y, mo, 1), l: dateKey(y, mo, daysInMonth(y, mo)), p: "month" };

@@ -1,0 +1,11 @@
+{
+  "label": "RECORDED",
+  "source": "open-library",
+  "url": "https://openlibrary.org/books/OL7708128M.json",
+  "final_url": "https://openlibrary.org/books/OL7708128M.json",
+  "retrieved_at": "2026-12-01T07:12:05.116Z",
+  "status": 200,
+  "content_type": "application/json",
+  "sha256": "535f4db321adfc68da2e55935e969b2832b5ad0d3dcb616a8dbcd15301bc2be0",
+  "body": "{\"identifiers\": {\"goodreads\": [\"1785271\"], \"librarything\": [\"3461498\"]}, \"title\": \"Principia \", \"subtitle\": \"Vol. 1 The Motion of Bodies\", \"publish_date\": \"January 1, 1966\", \"publishers\": [\"University of California Press\"], \"weight\": \"1.1 pounds\", \"covers\": [323733], \"physical_format\": \"Paperback\", \"subjects\": [\"Philosophy of science\", \"Science\", \"Mechanics\", \"Mechanics - General\", \"Physics\", \"Science / General\"], \"isbn_13\": [\"9780520009288\"], \"languages\": [{\"key\": \"/languages/eng\"}], \"isbn_10\": [\"0520009282\"], \"type\": {\"key\": \"/type/edition\"}, \"physical_dimensions\": \"8 x 5.2 x 1 inches\", \"source_records\": [\"amazon:0520009282\"], \"key\": \"/books/OL7708128M\", \"works\": [{\"key\": \"/works/OL104736W\"}], \"latest_revision\": 12, \"revision\": 12, \"created\": {\"type\": \"/type/datetime\", \"value\": \"2008-04-29T15:03:11.581851\"}, \"last_modified\": {\"type\": \"/type/datetime\", \"value\": \"2026-03-31T08:21:02.717936\"}}"
+}

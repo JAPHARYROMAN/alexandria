@@ -9,6 +9,8 @@ const S = "packages/core/src/discovery";
 const T = "packages/core/test/discovery";
 const HTTP = `${T}/http-transport.test.ts`;
 const SRC = `${T}/source-transport.test.ts`;
+const OL = `${S}/connectors/open-library`;
+const OLT = `${T}/open-library.test.ts`;
 
 const MUTATIONS = [
   [
@@ -139,6 +141,106 @@ const MUTATIONS = [
     "limiter: sourceLimiter(sourceId, row.rate_limit_per_minute, row.max_concurrency ?? 1),",
     "limiter: sourceLimiter(sourceId, 600_000, row.max_concurrency ?? 1),",
     SRC,
+  ],
+  // M02-T04: Open Library connector, mapper and the date forms it relies on.
+  [
+    "OL endpoint allowlist bypassed in the connector",
+    `${OL}/connector.ts`,
+    "if (!isPermittedOpenLibraryUrl(url))\n      return Promise.reject(",
+    "if (false)\n      return Promise.reject(",
+    OLT,
+  ],
+  [
+    "OL listing: a full page ends the listing",
+    `${OL}/connector.ts`,
+    "if (items.length < limit) return { refs, next: null };",
+    "if (items.length <= limit) return { refs, next: null };",
+    OLT,
+  ],
+  [
+    "OL tombstone (/type/delete) served as a record",
+    `${OL}/connector.ts`,
+    'if (type === "/type/delete")',
+    "if (false)",
+    OLT,
+  ],
+  ["OL HTTP redirect not detected", `${OL}/connector.ts`, "if (res.url !== url) {", "if (false) {", OLT],
+  [
+    "OL author biography/photos stored (no minimisation)",
+    `${OL}/connector.ts`,
+    'body: ref.kind === "agent" ? minimiseAuthor(o) : o,',
+    "body: o,",
+    OLT,
+  ],
+  [
+    'OL "bio" admitted to the author allowlist',
+    `${OL}/mapper.ts`,
+    '  "personal_name",\n',
+    '  "personal_name",\n  "bio",\n',
+    OLT,
+  ],
+  [
+    "OL record key not checked against the ref",
+    `${OL}/mapper.ts`,
+    "if (olidFromKey(ref.kind, o.key) !== ref.externalId)",
+    "if (false)",
+    OLT,
+  ],
+  [
+    "OL ISBNs read from work records",
+    `${OL}/mapper.ts`,
+    "function mapWork(r: Reader, identifiers: IdentifierDraft[]): WorkDraft {\n",
+    'function mapWork(r: Reader, identifiers: IdentifierDraft[]): WorkDraft {\n  r.identifiers("isbn_13", "isbn13", identifiers);\n',
+    OLT,
+  ],
+  [
+    "OL missing core list field not reported",
+    `${OL}/mapper.ts`,
+    'if (core) this.issues.push({ code: "missing_field", field });\n      if (Array.isArray(v))',
+    "if (Array.isArray(v))",
+    OLT,
+  ],
+  [
+    "OL unparsed date marked consumed (source text lost)",
+    `${OL}/mapper.ts`,
+    "this.consumed.delete(field);",
+    "",
+    OLT,
+  ],
+  [
+    "OL field with dropped values marked consumed",
+    `${OL}/mapper.ts`,
+    "void {\n    if (dropped === 0) this.consumed.add(field);",
+    "void {\n    this.consumed.add(field);",
+    OLT,
+  ],
+  [
+    "OL publisher placeholder accepted as a publisher",
+    `${OL}/mapper.ts`,
+    "!PUBLISHER_PLACEHOLDER.test(p.trim())",
+    "true",
+    OLT,
+  ],
+  [
+    "OL translator role collapsed to contributor",
+    `${OL}/mapper.ts`,
+    'role: known ? (stated as "translator" | "editor" | "illustrator") : "contributor",',
+    'role: "contributor",',
+    OLT,
+  ],
+  [
+    "OL translated_from dropped",
+    `${OL}/mapper.ts`,
+    'translatedFrom: r.languages("translated_from", false),',
+    "translatedFrom: [],",
+    OLT,
+  ],
+  [
+    'date form "Month D, YYYY" removed',
+    "packages/core/src/catalogue/historical-date.ts",
+    "m = /^([a-z]{3,9})\\.?\\s+(\\d{1,2}),?\\s+(\\d{1,4})$/.exec(s);",
+    "m = null;",
+    "packages/core/test/catalogue/historical-date.test.ts",
   ],
 ];
 

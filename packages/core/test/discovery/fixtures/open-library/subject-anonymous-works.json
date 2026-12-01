@@ -1,0 +1,11 @@
+{
+  "label": "RECORDED",
+  "source": "open-library",
+  "url": "https://openlibrary.org/subjects/anonymous_works.json?limit=50",
+  "final_url": "https://openlibrary.org/subjects/anonymous_works.json?limit=50",
+  "retrieved_at": "2026-12-01T07:10:07.351Z",
+  "status": 200,
+  "content_type": "application/json",
+  "sha256": "7536f9b2678410169d87e12a225ca9d8939c14e98b06e836de2b04eff934bd78",
+  "body": "{\"key\":\"/subjects/anonymous_works\",\"name\":\"anonymous works\",\"subject_type\":\"subject\",\"solr_query\":\"subject_key:\\\"anonymous_works\\\"\",\"work_count\":0,\"works\":[]}"
+}

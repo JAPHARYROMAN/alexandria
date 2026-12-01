@@ -1,0 +1,12 @@
+# M02-T04: search for a real Open Library work with no authors (acceptance: "a record with no author").
+# Each line: recorded subject listing, retrieval time, sha256 of the bytes, works listed, works without authors.
+# Bodies of the probe-* listings were not kept as fixtures (no author-less work found); their requests are in ol-request-log.txt.
+https://openlibrary.org/subjects/folklore.json?limit=50 retrieved=2026-12-01T07:20:03.672Z sha256=93d7bb142164b130ca4fcc9342bab8ca700258ae5986f2c238e1b7f4ea7188d3 works=50 work_count=67778 no_authors=0
+https://openlibrary.org/subjects/hymns.json?limit=50 retrieved=2026-12-01T07:20:00.599Z sha256=08de2a7f7b07c422ea43d7f619b6963f0954243d11998403f637a660cae35f16 works=50 work_count=9697 no_authors=0
+https://openlibrary.org/subjects/nursery_rhymes.json?limit=50 retrieved=2026-12-01T07:19:59.678Z sha256=30a5a41df5a03dc57d0c541e7c7d8ff4b27c0ee8e387e2a8d0cee192edf006ff works=50 work_count=4667 no_authors=0
+https://openlibrary.org/subjects/sagas.json?limit=50 retrieved=2026-12-01T07:20:02.183Z sha256=74c1057b1b19b3a5f101e701e21d3524cd44d27ff7fb882168524b1d853a6799 works=50 work_count=1308 no_authors=0
+https://openlibrary.org/subjects/anonymous_works.json?limit=50 retrieved=2026-12-01T07:10:07.351Z sha256=7536f9b2678410169d87e12a225ca9d8939c14e98b06e836de2b04eff934bd78 works=0 work_count=0 no_authors=0
+https://openlibrary.org/subjects/bible.json?limit=50 retrieved=2026-12-01T07:10:24.570Z sha256=08125dab083f004cedc3332b9c045b1bf9302288d8528aaf6c2a2030635b5c7c works=50 work_count=184529 no_authors=0
+https://openlibrary.org/subjects/incunabula.json?limit=50 retrieved=2026-12-01T07:09:50.865Z sha256=b7da0b47d06154231ba58bcb7538a1eb97d9a4f94f08e322d2b146a373975cab works=50 work_count=4554 no_authors=0
+https://openlibrary.org/subjects/periodicals.json?limit=50 retrieved=2026-12-01T07:11:03.841Z sha256=6c0677ad7efa87b5a535a1b14168546f23d21157d66e7d7a7383d65c66f87df5 works=50 work_count=55516 no_authors=0
+# total works examined: 350; without authors: 0

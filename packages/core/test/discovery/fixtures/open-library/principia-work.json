@@ -1,0 +1,11 @@
+{
+  "label": "RECORDED",
+  "source": "open-library",
+  "url": "https://openlibrary.org/works/OL104736W.json",
+  "final_url": "https://openlibrary.org/works/OL104736W.json",
+  "retrieved_at": "2026-12-01T07:09:08.701Z",
+  "status": 200,
+  "content_type": "application/json",
+  "sha256": "29759a016db18083fc9d54ab195ce0435d9cb39e002ae08d6f29acf277378505",
+  "body": "{\"title\": \"Philosophiae naturalis principia mathematica\", \"covers\": [7122145], \"subjects\": [\"Mechanics\", \"Dynamics of a particle\", \"Gravitation\", \"Tides\", \"Double Refraction\", \"great_books_of_the_western_world\", \"Celestial mechanics\", \"Early works to 1800\", \"Plane Curves\", \"Astronomy\", \"Optics\", \"Fluid dynamics\", \"Mathematics\", \"Newton, isaac, sir, 1642-1727\", \"Mechanics, early works to 1800\", \"Mathematics, philosophy\", \"Curves, plane\", \"Physics, history\", \"Mathematics, history\", \"Particle dynamics\", \"M\\u00e9canique\", \"M\\u00e9canique c\\u00e9leste\", \"Calculus\", \"Physics\", \"Mathematical Concepts\", \"Mechanica\", \"Ouvrages avant 1800\", \"Wave theory of light\"], \"subject_people\": [\"Isaac Newton Sir (1642-1727)\"], \"key\": \"/works/OL104736W\", \"authors\": [{\"type\": {\"key\": \"/type/author_role\"}, \"author\": {\"key\": \"/authors/OL18916A\"}}], \"subject_times\": [\"Early works to 1800\"], \"type\": {\"key\": \"/type/work\"}, \"latest_revision\": 47, \"revision\": 47, \"created\": {\"type\": \"/type/datetime\", \"value\": \"2009-10-17T20:21:15.648318\"}, \"last_modified\": {\"type\": \"/type/datetime\", \"value\": \"2026-11-24T01:48:18.402840\"}}"
+}

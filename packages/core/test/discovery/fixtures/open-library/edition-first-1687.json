@@ -1,0 +1,11 @@
+{
+  "label": "RECORDED",
+  "source": "open-library",
+  "url": "https://openlibrary.org/books/OL25646536M.json",
+  "final_url": "https://openlibrary.org/books/OL25646536M.json",
+  "retrieved_at": "2026-12-01T07:12:03.111Z",
+  "status": 200,
+  "content_type": "application/json",
+  "sha256": "bbf8b5db5e9f2729bd83197cdee629187fa767e94f7ad34c7389d320fe8bd660",
+  "body": "{\"publishers\": [\"Jussu Societatis Regiae\"], \"table_of_contents\": [{\"level\": 0, \"label\": \"\", \"title\": \"http://docnum.u-strasbg.fr/cdm/ref/collection/coll12/id/11484\", \"pagenum\": \"\", \"type\": {\"key\": \"/type/toc_item\"}}], \"covers\": [7894962], \"key\": \"/books/OL25646536M\", \"ocaid\": \"philosophiaenat00newt\", \"publish_places\": [\"London\"], \"pagination\": \"510 [3] p.\", \"classifications\": {}, \"source_records\": [\"ia:philosophiaenatu00newt_0\", \"marc:harvard_bibliographic_metadata/ab.bib.02.20150123.full.mrc:497336777:1403\", \"ia:philosophiaenat00newt\", \"marc:harvard_bibliographic_metadata/20220215_003.bib.mrc:218003656:7037\", \"marc:UniversityOfMichiganMarcCatalogRecords/umich_bib.mrc:57321625:620\"], \"title\": \"Philosophiae naturalis principia mathematica\", \"lccn\": [\"28020872\"], \"identifiers\": {}, \"languages\": [{\"key\": \"/languages/lat\"}], \"publish_date\": \"1687\", \"by_statement\": \"Autore I S. Newton\", \"oclc_numbers\": [\"493514846\", \"5910700\", \"15629050\"], \"works\": [{\"key\": \"/works/OL104736W\"}], \"type\": {\"key\": \"/type/edition\"}, \"number_of_pages\": 510, \"lc_classifications\": [\"QA803 .A2 1687\"], \"latest_revision\": 9, \"revision\": 9, \"created\": {\"type\": \"/type/datetime\", \"value\": \"2014-12-11T04:10:51.464332\"}, \"last_modified\": {\"type\": \"/type/datetime\", \"value\": \"2026-04-25T23:15:09.276465\"}}"
+}

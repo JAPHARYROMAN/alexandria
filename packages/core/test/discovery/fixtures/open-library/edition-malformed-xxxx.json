@@ -1,0 +1,11 @@
+{
+  "label": "RECORDED",
+  "source": "open-library",
+  "url": "https://openlibrary.org/books/OL50444320M.json",
+  "final_url": "https://openlibrary.org/books/OL50444320M.json",
+  "retrieved_at": "2026-12-01T07:12:06.137Z",
+  "status": 200,
+  "content_type": "application/json",
+  "sha256": "eb5bf5a4a3744f3224523a66f0ff869bfe5e4d80950d1f0b805e9544fa6e811b",
+  "body": "{\"works\": [{\"key\": \"/works/OL66554W\"}], \"title\": \"Pride and Prejudice\", \"publishers\": [\"T. Nelson & Sons\"], \"publish_date\": \"xxxx\", \"key\": \"/books/OL50444320M\", \"type\": {\"key\": \"/type/edition\"}, \"identifiers\": {\"amazon\": [\"B07DMS4M5F\"]}, \"covers\": [15095637, 14618738, 14589724, 14554092], \"languages\": [{\"key\": \"/languages/eng\"}], \"physical_format\": \"hardcover\", \"number_of_pages\": 345, \"pagination\": \"345p.\", \"source_records\": [\"ia:bwb_KS-179-237\"], \"ocaid\": \"bwb_KS-179-237\", \"latest_revision\": 9, \"revision\": 9, \"created\": {\"type\": \"/type/datetime\", \"value\": \"2023-12-12T09:05:57.406388\"}, \"last_modified\": {\"type\": \"/type/datetime\", \"value\": \"2026-04-27T14:07:25.742963\"}}"
+}

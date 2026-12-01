@@ -1,0 +1,11 @@
+{
+  "label": "RECORDED",
+  "source": "open-library",
+  "url": "https://openlibrary.org/books/OL25646595M.json",
+  "final_url": "https://openlibrary.org/books/OL25646595M.json",
+  "retrieved_at": "2026-12-01T07:12:04.132Z",
+  "status": 200,
+  "content_type": "application/json",
+  "sha256": "1c7b7f6ed623bfcc96e9f40827752f91db0a905af8b497aa99d1d5bb2d0d7d9b",
+  "body": "{\"publishers\": [\"Putnam\"], \"translated_from\": [{\"key\": \"/languages/lat\"}], \"subtitle\": \"the mathematical principles of natural philosophy\", \"contributors\": [{\"role\": \"Translator\", \"name\": \"A. Motte\"}], \"title\": \"Newton's principia\", \"translation_of\": \"Philosophiae naturalis principia mathematica\", \"identifiers\": {}, \"languages\": [{\"key\": \"/languages/eng\"}], \"publish_date\": \"1850\", \"key\": \"/books/OL25646595M\", \"classifications\": {}, \"works\": [{\"key\": \"/works/OL104736W\"}], \"type\": {\"key\": \"/type/edition\"}, \"oclc_numbers\": [\"1136301046\"], \"source_records\": [\"marc:marc_columbia/Columbia-extract-20221130-022.mrc:126198533:1727\"], \"latest_revision\": 4, \"revision\": 4, \"created\": {\"type\": \"/type/datetime\", \"value\": \"2014-12-11T04:54:31.897048\"}, \"last_modified\": {\"type\": \"/type/datetime\", \"value\": \"2022-12-21T14:54:26.855180\"}}"
+}
