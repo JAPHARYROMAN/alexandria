@@ -77,6 +77,7 @@ for (const item of doc.get("entries").items) {
   item.set("limitations", doc.createNode([limitation]));
   n++;
 }
-if (n !== Object.keys(LEDGER).length) throw new Error(`expected ${Object.keys(LEDGER).length} ledger entries, updated ${n}`);
+if (n !== Object.keys(LEDGER).length)
+  throw new Error(`expected ${Object.keys(LEDGER).length} ledger entries, updated ${n}`);
 writeFileSync(LEDGER_FILE, doc.toString({ lineWidth: 0, indentSeq: false, flowCollectionPadding: false }));
 console.log(`tasks updated: ${Object.keys(TASKS).length}; ledger entries updated: ${n}`);
