@@ -48,6 +48,19 @@ const TASKS = {
       `${E}/ol-no-author-search.txt`,
     ],
   ],
+  "M02-T05": [
+    "VERIFIED WITHIN SCOPE",
+    [
+      "Bounded harvest job on RECORDED Open Library data (32 recorded requests in all; 10 new cohort recordings for this task). A cohort names subjects and/or works with maxWorks, maxEditionsPerWork and maxRequests; each step makes at most one source request and commits in one transaction with its audit event, so the cursor is written in the same transaction as the page it records.",
+      "Workflow states (AX-041): candidate → metadata_accepted → identity_resolved | identity_unresolved → external_only (the 'indexed-ready' state for metadata-only records; M03 moves them to indexed), plus quarantined (malformed or rejected by the mapper), restricted (rights denied), and deletions and redirects marked gone on the cohort item.",
+      "'Rights decision recorded per observation' is implemented as a recorded EVALUATION per observation (observation_rights: index_metadata and acquire, with allowed, reason and the decision ids it relied on). rights_decision rows need a named human reviewer, so the harvest does not write them. On the approved Open Library source: index_metadata source_policy ×106, acquire unknown_rights (denied) ×106 in the directed cohort.",
+      "Crash acceptance: killed after every one of the subject cohort's transitions and replayed, and also killed inside every transaction: 0 duplicate source_records, state, cursors, rights and audit trail equal to an uninterrupted run, and the same multiset of requests. Cursor resume: after the first committed editions page only offsets 50 and 100 are requested. On PostgreSQL, real worker processes were SIGKILLed 19 times inside a transaction and 19 times after a commit; the result equals an uninterrupted run.",
+      "Re-running a completed cohort, directly and through the job queue (stable idempotency key), creates 0 new rows in 17 tables and makes 0 requests. A new cohort over harvested records adds 0 catalogue rows and refetches no record. A second worker that commits between a step's plan and its commit leaves the same state as one worker.",
+      "Gates: the request budget and the source kill switch pause the cohort before the next request, including a step already planned when the kill switch lands. A stream whose bound is already filled closes without a request. 13 new mutation checks caught; the completion guard is not mutation-tested (only a race between two planner reads can reach it).",
+      "Limitations: no live run (M02-T06, needs B-05). Subjects, work subtitles and agent life dates have no schema columns and stay in the raw payload. Name-only contributors are not deduplicated. A changed hash on re-observation is not handled (continuous sync, AX-041.03). requests_used counts committed requests: a request whose step was rolled back or lost a race is sent but not counted. Requires a source that permits retaining raw payloads.",
+    ],
+    [`${E}/harvest-tests.txt`, `${E}/mutation-checks.txt`, `${E}/ol-request-log.txt`],
+  ],
 };
 
 const T02 = `M02-T02: contract suite 12/12 checks on the synthetic reference connector, 15/15 broken variants caught; full suite PGlite 108 pass + 4 skipped, PostgreSQL 19.0 112/112 (${E}/connector-contract.txt); locally tested, no live source`;
@@ -55,6 +68,10 @@ const T03 = `M02-T03: outbound client tested against a local fault-injection ser
 
 const OLS = `${S}/connectors/open-library`;
 const T04 = `M02-T04: Open Library connector and mapper on 18 RECORDED fixtures (${E}/open-library-tests.txt, 46/46); 35/35 mutation checks caught (${E}/mutation-checks.txt); full suite PGlite 154 pass + 4 skipped, PostgreSQL 19.0 158/158; no harvest has run`;
+
+const T05 = `M02-T05: bounded harvest on RECORDED Open Library data (${E}/harvest-tests.txt, 18/18 on PostgreSQL 19.0; 38 real worker SIGKILLs); 48/48 mutation checks caught (${E}/mutation-checks.txt); full suite PGlite 171 pass + 4 skipped, PostgreSQL 19.0 176/176; no live harvest has run`;
+const HV = [`${S}/harvest.ts`, "db/migrations/0003_bounded_harvest.sql"];
+const HVT = [`${T}/harvest.test.ts`];
 
 /** id → { tag, note, paths, tests, limitation, merge }. merge keeps earlier paths and tests. */
 const LEDGER = {
@@ -85,12 +102,48 @@ const LEDGER = {
       "Original expression, interval, precision and circa stored; calendar context (Julian/other calendars) and certainty beyond circa NOT implemented. Day forms with month names ('January 1, 1966', 'Oct 03, 2008', '25 December 1642') added in M02-T04 from real Open Library data; bracketed or questioned cataloguing forms ('[1483]', '1483?', 'c1934', '19--') and roman numerals are not parsed: they keep their source text and are reported as unparsed.",
   },
   "AX-038.02": {
-    tag: "M02-T02:",
-    note: T02,
-    paths: [`${S}/connector.ts`, `${S}/connector-contract.ts`, `${S}/fixture-transport.ts`],
-    tests: [`${T}/connector-contract.test.ts`],
+    // First recorded by M02-T02 (its evidence line is kept); M02-T05 adds checkpoint persistence.
+    tag: "M02-T05:",
+    note: T05,
+    merge: true,
+    paths: [`${S}/connector.ts`, `${S}/connector-contract.ts`, `${S}/fixture-transport.ts`, ...HV],
+    tests: [`${T}/connector-contract.test.ts`, ...HVT],
     limitation:
-      "Contract covers capabilities, list/fetch, mapping to canonical drafts, typed durable-checkpoint values (page token vs incremental marker vs record dates), health, idempotent fetch hashing and job-failure mapping; rights evaluation stays in the platform (operations declared per method). Checkpoint persistence is the harvest job (M02-T05); content retrieval is M04. Exercised only against a synthetic connector.",
+      "Contract covers capabilities, list/fetch, mapping to canonical drafts, typed durable-checkpoint values (page token vs incremental marker vs record dates), health, idempotent fetch hashing and job-failure mapping; rights evaluation stays in the platform (operations declared per method). Since M02-T05 checkpoints are persisted by the harvest in the transaction that writes their page, and a listing may carry its records inline (payloads, with the page's hash as container). Content retrieval is M04. Exercised with the Open Library connector on recorded data only.",
+  },
+  "AX-041.01": {
+    tag: "M02-T05:",
+    note: T05,
+    merge: true,
+    paths: HV,
+    tests: HVT,
+    limitation:
+      "Transactional, audited transitions implemented for candidate → metadata_accepted → identity_resolved | identity_unresolved → external_only | acquisition_authorized, and to quarantined and restricted; rights evaluations are recorded separately (observation_rights) and no state publishes anything. Policy review, fetch in progress, processed, indexed, published, deferred, withdrawn and superseded have no transitions yet (M03/M04). Tested on recorded Open Library data only.",
+  },
+  "AX-041.02": {
+    tag: "M02-T05:",
+    note: T05,
+    merge: true,
+    paths: HV,
+    tests: HVT,
+    limitation:
+      "Idempotency keys, per-claim fencing tokens, safe retry, error class and retry schedule implemented (M01). Since M02-T05 source identity and canonical metadata are persisted before any byte acquisition, and a crashed or repeated harvest replays to the same state; the harvest job's idempotency key is source, cohort and definition hash. Byte acquisition, verification, extraction, classification, indexing and publication are not implemented (M03/M04).",
+  },
+  "AX-033.02": {
+    tag: "M02-T05:",
+    note: T05,
+    paths: HV,
+    tests: HVT,
+    limitation:
+      "First version as a modular worker: source registry, durable job queue (harvest.cohort jobs) and common records, with the connector behind a contract. Implemented parts: API harvesting, rights and provenance (recorded evaluation per observation), deduplication by identifiers. Not implemented: source discovery, crawler, knowledge acquisition, extraction, continuous synchronization.",
+  },
+  "AX-033.03": {
+    tag: "M02-T05:",
+    note: T05,
+    paths: HV,
+    tests: HVT,
+    limitation:
+      "Directed discovery implemented: a cohort of named subjects and works within a request budget and the source's permitted operations, producing actual candidate records with source links. Autonomous (scheduled) maintenance of cohorts and on-demand discovery for a search are not implemented. No live cohort has run (M02-T06).",
   },
   "AX-038.03": {
     tag: "M02-T02:",

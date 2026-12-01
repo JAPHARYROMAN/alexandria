@@ -155,8 +155,8 @@ const MUTATIONS = [
   [
     "OL listing: a full page ends the listing",
     `${OL}/connector.ts`,
-    "if (items.length < limit) return { refs, next: null };",
-    "if (items.length <= limit) return { refs, next: null };",
+    "if (items.length < limit) return { refs, ...(payloads ? { payloads } : {}), next: null };",
+    "if (items.length <= limit) return { refs, ...(payloads ? { payloads } : {}), next: null };",
     OLT,
   ],
   [

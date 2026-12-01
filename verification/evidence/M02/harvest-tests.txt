@@ -1,0 +1,41 @@
+# M02-T05 bounded harvest, 2026-12-01, commit 116590f, real PostgreSQL 19.0 (docker-compose.test.yml).
+# Command: DATABASE_URL=postgres://postgres@127.0.0.1:55432/postgres node --test --test-reporter=spec packages/core/test/discovery/harvest.test.ts
+# Fixtures: 28 RECORDED Open Library responses; synthetic 404/malformed/redirect responses for OL1W-OL3W are labelled SYNTHETIC in the test.
+▶ bounded harvest on recorded Open Library data (M02-T05)
+  ✔ directed cohort: the Principia, Newton and 104 editions over three pages, 5 requests
+  ✔ subject cohort is bounded: 3 of 50 listed works, their 4 authors, 2 editions each
+  ✔ re-running a completed cohort creates 0 new rows and makes 0 requests (direct and through the job queue)
+  ✔ a new cohort over already-harvested records adds 0 catalogue rows and fetches no record again
+✔ bounded harvest on recorded Open Library data (M02-T05)
+▶ crash and replay (M02-T05)
+  ✔ subject cohort: killed after every transition, replay equals an uninterrupted run
+  ✔ subject cohort: also killed inside every transaction; rolled-back steps leave no trace
+  ✔ directed cohort, 3 editions: killed after every transition, replay equals an uninterrupted run
+  ✔ directed cohort, 3 editions: also killed inside every transaction; rolled-back steps leave no trace
+  ✔ the cursor resumes from its last committed page
+✔ crash and replay (M02-T05)
+▶ harvest gates and failures (M02-T05)
+  ✔ the request budget pauses the cohort at the ceiling
+  ✔ disabling the source (kill switch) pauses the cohort before its next request
+  ✔ a rights denial on an observation is recorded and keeps it out of the catalogue
+  ✔ deleted, moved and malformed records: gone, followed once, quarantined
+✔ harvest gates and failures (M02-T05)
+▶ stale plans and pre-filled bounds (M02-T05)
+  ✔ another worker commits between a step's plan and its commit: the stale commit writes nothing
+  ✔ a step planned before the kill switch does not commit after the cohort pauses
+  ✔ a stream whose bound is already filled is closed without a request
+✔ stale plans and pre-filled bounds (M02-T05)
+▶ process kill on PostgreSQL (M02-T05)
+  ✔ a worker process SIGKILLed inside and after every transition; replay equals an uninterrupted run
+  ℹ kills: 19 inside a transaction, 19 after a commit
+✔ process kill on PostgreSQL (M02-T05)
+✔ fixture sanity: recorded page hashes are hashes of the served bytes
+ℹ tests 18
+ℹ suites 5
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 27590.355
+# node --test exit code: 0

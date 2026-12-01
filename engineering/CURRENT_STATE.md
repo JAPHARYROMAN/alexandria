@@ -1,6 +1,6 @@
 # CURRENT_STATE
 
-As of 2026-12-01: M01 complete (code at `ab7563f`); M02-T01 to T04 verified within scope (T04 code at `67569b0`). Earlier state: `engineering/M00_AUDIT_REPORT.md`.
+As of 2026-12-01: M01 complete (code at `ab7563f`); M02-T01 to T05 verified within scope (T05 code at `6f54b82` and `116590f`). Earlier state: `engineering/M00_AUDIT_REPORT.md`.
 
 ## Implementation
 `packages/core` is a TypeScript modular-monolith core. It runs on PGlite (PostgreSQL 19.0 in WASM) and on real PostgreSQL through node-postgres, and is tested on both. It holds:
@@ -16,12 +16,13 @@ As of 2026-12-01: M01 complete (code at `ab7563f`); M02-T01 to T04 verified with
 - **Connector contract (M02-T02):** typed connector interface (capabilities, list with checkpoints, fetch, pure mapping to canonical drafts, health) and a reusable 12-check contract suite. Verified only against a synthetic reference connector.
 - **Outbound HTTP client (M02-T03):** the only network path for connectors. It checks an exact host allowlist and resolves DNS itself, refusing non-public answers. It connects to the vetted IP and re-checks every redirect hop. It also has a deadline, size caps (gzip bomb included), Retry-After handling, bounded retries and a per-source rate limiter. It is built only for approved sources and only with an operator contact (B-05).
 - **Open Library connector (M02-T04):** subject and editions listings, record fetch (tombstones and redirects as deletions) and a pure mapper from works, editions and authors to canonical drafts. Edition identifiers (ISBN, OCLC, LCCN, IA) are read from editions only. Fields not fully represented stay verbatim in `unmapped`. Author records are minimised at fetch: biographies, photos and links are never stored. Tested on 18 RECORDED responses from openlibrary.org.
+- **Bounded harvest (M02-T05):** cohorts of named subjects and works with bounds on works, editions per work and requests. Each step makes at most one request and commits with its audit event in one transaction, and the cursor is written with the page it records. Records move through candidate → metadata_accepted → identity_resolved/unresolved → external_only (or quarantined / restricted). Rights for index_metadata and acquire are evaluated and recorded per observation. The budget and the source kill switch pause the cohort. It runs directly or as a durable job. Tested on RECORDED Open Library data (28 recorded responses), including real worker processes killed on PostgreSQL.
 
-**Not yet built:** any user interface, HTTP API, search, harvest job or harvested data. **No source is active.** Open Library's policy envelope was APPROVED by the founder on 2026-12-01, and the founder supplied the User-Agent contact (used at run time only). The M02-T06 live cohort still needs the use-case registration (B-05) (`operations/policy-reviews/open-library-2026-12-01.md`).
+**Not yet built:** any user interface, HTTP API or search. No harvest has run against a live source, and the database holds no harvested data outside tests. **No source is active.** Open Library's policy envelope was APPROVED by the founder on 2026-12-01, and the founder supplied the User-Agent contact (used at run time only). The M02-T06 live cohort still needs the use-case registration (B-05) (`operations/policy-reviews/open-library-2026-12-01.md`).
 
 ## Requirements
-- 24 Doc III paragraphs are **PARTIALLY IMPLEMENTED (L3)** (20 from M01; AX-038.02 and AX-038.03 from M02-T02; AX-039.02 from M02-T03, which also extends AX-103.02; AX-035.02 from M02-T04, which also extends AX-026.02 and AX-020.02): locally tested, not integrated, not field-validated. See `engineering/ledger.yaml`.
-- The other 310 are NOT STARTED (L0).
+- 26 Doc III paragraphs are **PARTIALLY IMPLEMENTED (L3)** (20 from M01; AX-038.02 and AX-038.03 from M02-T02; AX-039.02 from M02-T03, which also extends AX-103.02; AX-035.02 from M02-T04, which also extends AX-026.02 and AX-020.02; AX-033.02 and AX-033.03 from M02-T05, which also extends AX-041.01, AX-041.02 and AX-038.02): locally tested, not integrated, not field-validated. See `engineering/ledger.yaml`.
+- The other 308 are NOT STARTED (L0).
 
 ## Verification
 - **Clean clone at `f4c8add`:** `npm ci`, typecheck, lint and test exit 0 on PGlite (87 pass; the real-PostgreSQL tests are counted as skipped).
@@ -32,6 +33,7 @@ As of 2026-12-01: M01 complete (code at `ab7563f`); M02-T01 to T04 verified with
 - **M02-T02 (2026-12-01):** the connector contract suite catches 15 of 15 single-defect connector variants. Full suite: PGlite 108 pass + 4 skipped; PostgreSQL 19.0 112/112 (`verification/evidence/M02/connector-contract.txt`).
 - **M02-T03 (2026-12-01):** transport acceptance tests 25/25 against a local fault-injection server; 20/20 mutation checks caught. Full suite: PGlite 133 pass + 4 skipped; PostgreSQL 19.0 137/137.
 - **M02-T04 (2026-12-01):** Open Library tests 46/46 on 18 RECORDED fixtures (22 logged live requests, 0 retries, 0 blocked); contract suite 12/12 for edition and work harnesses; 35/35 mutation checks caught. Full suite: PGlite 154 pass + 4 skipped; PostgreSQL 19.0 158/158. The recording run is the first live use of the M02-T03 HTTPS path (TLS over a DNS-pinned address); only the success path was observed.
+- **M02-T05 (2026-12-01):** harvest tests 18/18 on PostgreSQL 19.0 (17 on PGlite). Crash and replay after and inside every transition leave 0 duplicates and the same state, cursors, rights and audit trail as an uninterrupted run; 38 real worker SIGKILLs on PostgreSQL. Re-running a completed cohort adds 0 rows. 48/48 mutation checks caught. Full suite: PGlite 171 pass + 4 skipped; PostgreSQL 19.0 176/176.
 
 ## Version control
 - Local git, branch `main`. No remote.
@@ -41,7 +43,7 @@ As of 2026-12-01: M01 complete (code at `ab7563f`); M02-T01 to T04 verified with
 |---|---|
 | M00 | Approved by founder 2026-11-30 |
 | M01 | All 12 tasks VERIFIED WITHIN SCOPE. B-01 was resolved when Docker was started. CI has not run (no remote) |
-| M02 | IN DEVELOPMENT. M02-T01 to T04 VERIFIED WITHIN SCOPE (founder approved the Open Library envelope 2026-12-01; connector contract suite; outbound HTTP client; Open Library connector and mapper on recorded fixtures). M02-T06 live cohort waits on the use-case registration (B-05). No harvest has run |
+| M02 | IN DEVELOPMENT. M02-T01 to T05 VERIFIED WITHIN SCOPE (founder approved the Open Library envelope 2026-12-01; connector contract suite; outbound HTTP client; Open Library connector and mapper on recorded fixtures; bounded harvest on recorded data). M02-T06 live cohort waits on the use-case registration (B-05). No live harvest has run |
 | M03–M13 | NOT STARTED |
 
 ## Not validated

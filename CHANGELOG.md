@@ -71,3 +71,10 @@ Newest last.
 - Historical dates: day forms with month names.
 - 18 RECORDED fixtures from openlibrary.org (22 logged requests); 46/46 tests; contract 12/12; 35/35 mutation checks caught.
 - Ledger: AX-035.02 is PARTIALLY IMPLEMENTED (L3); AX-026.02 and AX-020.02 are extended. B-05 partly resolved (contact supplied; registration open).
+
+## 2026-12-01 — M02-T05 bounded harvest
+- Migration 0003: harvest cohorts, durable cursors, cohort items and per-observation rights evaluations.
+- Bounded harvest job: cohorts of subjects and named works with bounds on works, editions and requests; one transaction per transition, with the cursor written alongside its page; AX-041 states from candidate to external_only, plus quarantined and restricted; budget and kill-switch pauses; runs directly or on the durable job queue.
+- Connector contract: a listing may carry its records inline (Open Library editions: 3 requests for 104 editions).
+- 10 more RECORDED Open Library responses; harvest tests 18/18 on PostgreSQL, including 38 real worker SIGKILLs; re-running a completed cohort adds 0 rows; 48/48 mutation checks caught.
+- Ledger: AX-033.02 and AX-033.03 are PARTIALLY IMPLEMENTED (L3); AX-041.01, AX-041.02 and AX-038.02 are extended.

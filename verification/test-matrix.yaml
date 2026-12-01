@@ -184,11 +184,11 @@ tests:
   reviewer: mutation checks (M02-V04)
   limitations: Loopback only; the HTTPS path is not exercised locally. The rate limiter is per process.
 - id: M02-V04
-  requirement_ids: [AX-039.02, AX-103.02, AX-035.02, AX-026.02, AX-020.02]
-  fixture: 35 deliberate source mutations, one at a time, restored after each (20 transport, address policy and registry wiring from M02-T03; 15 Open Library connector, mapper and date-parser from M02-T04)
+  requirement_ids: [AX-039.02, AX-103.02, AX-035.02, AX-026.02, AX-020.02, AX-041.01, AX-041.02, AX-038.02, AX-033.03]
+  fixture: 48 deliberate source mutations, one at a time, restored after each (20 transport, address policy and registry wiring from M02-T03; 15 Open Library connector, mapper and date-parser from M02-T04; 13 harvest guards, cursor, reuse, gates, rights and bounds from M02-T05)
   command: node tools/m02/mutation-check.mjs
   expected: Every mutation makes its named test file fail; tree clean afterwards
-  actual: Exit 0; 35/35 caught; restored tree clean (commit 67569b0; the first 20 were also 20/20 at b9149d8)
+  actual: Exit 0; 48/48 caught; restored tree clean (commit 116590f; 35/35 at 67569b0, 20/20 at b9149d8)
   evidence: verification/evidence/M02/mutation-checks.txt
   reviewer: null
   limitations: Targets the stated invariants; not a full mutation-testing sweep.
@@ -201,6 +201,15 @@ tests:
   evidence: verification/evidence/M02/open-library-tests.txt; verification/evidence/M02/ol-request-log.txt; verification/evidence/M02/ol-no-author-search.txt
   reviewer: mutation checks (M02-V04)
   limitations: Recorded responses only; no harvest or persistence. No real author-less work record was found (350 works searched); that case is SYNTHETIC. Tombstone and redirect bodies follow the documented data model, not observed live.
+- id: M02-V06
+  requirement_ids: [AX-041.01, AX-041.02, AX-038.02, AX-033.02, AX-033.03]
+  fixture: 28 RECORDED openlibrary.org responses (18 from M02-T04, 10 cohort recordings for M02-T05) served by FixtureTransport at the URLs the connector requests; Open Library approved from the real registry envelope; synthetic 404, malformed and /type/redirect responses for three ids the recordings do not cover, labelled SYNTHETIC
+  command: npm run verify; DATABASE_URL=postgres://postgres@127.0.0.1:55432/postgres node --test --test-reporter=spec packages/core/test/discovery/harvest.test.ts; DATABASE_URL=postgres://postgres@127.0.0.1:55432/postgres npm run test:pg
+  expected: Kill after (and inside) every state transition and replay gives 0 duplicate source_records, resumes the cursor from its last committed page and leaves a complete audit trail; re-running a completed cohort creates 0 new rows
+  actual: Exit 0; 18/18 on PostgreSQL 19.0 (17 on PGlite). Replay after and inside every transition equals an uninterrupted run (state, cursors, rights, audit trail, request multiset); cursor resumes at offset 50; 38 real worker SIGKILLs (19 in a transaction, 19 after a commit) equal an uninterrupted run; 0 new rows in 17 tables and 0 requests on re-run, directly and through the job queue. Full suite PGlite 171 pass + 4 skipped; PostgreSQL 19.0 176/176
+  evidence: verification/evidence/M02/harvest-tests.txt
+  reviewer: mutation checks (M02-V04)
+  limitations: Recorded responses only; no live cohort (M02-T06, B-05). Concurrency is tested by deterministic interleaving and sequential process kills, not by simultaneous workers. Rights are recorded as evaluations, not reviewer decisions.
 required_fields:
 - id
 - requirement_ids

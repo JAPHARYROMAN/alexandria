@@ -299,3 +299,57 @@ Template: assignment, commit, requirements, changed paths, commands, results, ma
 **Next**
 - M02-T05: bounded harvest job on recorded fixtures. Decide there whether to map editions straight from the editions listing (full entries) instead of fetching each `/books/` record; that would cut the M02-T06 request count substantially.
 - B-05 remains open for the use-case registration before M02-T06.
+
+## 2026-12-01 — M02-T05 bounded harvest (Chief Engineering Agent)
+
+**Assignment**
+- M02-T05, started on the founder's "Yes, start M02-T05". Runs on RECORDED Open Library data only; B-05 is not needed until M02-T06.
+
+**Commits**
+- `6f54b82`: migration 0003, `discovery/harvest.ts`, the contract extension (inline listing payloads), tests and 10 new cohort recordings.
+- `116590f`: stale-plan and pre-filled-bound tests, the `beforeTransaction` test hook, and the T05 mutation checks.
+- The records commit follows.
+
+**What was built**
+- **Migration 0003:** `harvest_cohort` (definition and its hash, status, pause reason, requests used), `harvest_cursor` (one per subject or editions stream: checkpoint, pages committed, admitted, done), `harvest_item` (every record the cohort admitted, in order, and where it came from) and `observation_rights`.
+- **harvest.ts:**
+  - `createCohort` is idempotent per id and definition.
+  - `runHarvest` runs steps until the cohort completes or pauses.
+  - `enqueueHarvest` and `harvestJobHandler` run it on the durable job queue.
+  - Each step makes at most one source request and commits in one transaction with its audit event, re-checking its precondition under the cohort row lock.
+  - Steps: page (list, admit, store inline records, advance the cursor), observe, accept, resolve, finalize, complete, pause.
+- **Contract:**
+  - `ListPage.payloads` lets a listing carry full records; `SourcePayload.container` names the page they came from.
+  - The Open Library editions listing uses this, so the Principia's 104 editions cost 3 requests, not 104.
+
+**Interpretations the founder should know**
+- **"Rights decision recorded per observation"** is recorded as an EVALUATION per observation (`observation_rights`: allowed, reason, the decision ids relied on), for index_metadata and for acquire.
+  - `rights_decision` rows need a named human reviewer, so a system job does not write them.
+  - On approved Open Library records, index_metadata is allowed by source policy, and acquire is denied as unknown rights.
+- **"Indexed-ready" is the AX-041 state `external_only`:** metadata accepted and identity settled, nothing to acquire. M03 indexing moves records on from there.
+- **requests_used counts committed requests.** A request whose step was rolled back, or which lost a race to another worker, was sent but is not counted. The transport's per-source rate limit still applies to every request.
+
+**Results**
+- Harvest tests 18/18 on PostgreSQL 19.0 (`verification/evidence/M02/harvest-tests.txt`): 17 on PGlite plus the process-kill test.
+- **Directed cohort:** the Principia, Newton and 104 editions in 5 requests. Page audits carry the recorded page hashes.
+- **Subject cohort:** 3 of 50 listed works, their 4 authors and 2 editions each, in 11 requests.
+- **Crash acceptance:**
+  - Killed after every transition and replayed, and killed inside every transaction: 0 duplicate source_records. State, cursors, rights and audit trail equal an uninterrupted run.
+  - The cursor resumes at offset 50 after its first committed page.
+  - Real worker processes on PostgreSQL were SIGKILLed 19 times inside a transaction and 19 times after a commit; the result equals an uninterrupted run.
+- **Re-running a completed cohort** (directly and through the job queue): 0 new rows in 17 tables, 0 requests.
+- **Mutation checks:** 48/48 caught (13 new). Full suite: PGlite 171 pass + 4 skipped; PostgreSQL 19.0 176/176.
+
+**Know this**
+- The first mutation run found that the three guard mutations SURVIVED: every test ran one worker, so no step ever committed on a stale plan. A `beforeTransaction` test hook now lets a test commit another worker's step in between, and those mutations are caught.
+- One M02-T04 mutation ("a full page ends the listing") no longer matched its line after the inline-payload change and showed NOT APPLIED in the full run. Its pattern was updated and it was re-run alone on the same commit (caught); `mutation-checks.txt` says so.
+- The completion guard is not mutation-tested. Only a commit landing between the planner's two reads (items, then cursors) can reach it.
+- **No schema column (kept in the raw payload instead):** subjects, work subtitles, agent life dates.
+- **Not handled yet:**
+  - Name-only contributors are not deduplicated.
+  - A changed hash on re-observation is ignored (continuous sync, AX-041.03).
+  - Editions take language and translated_from only when exactly one is stated.
+
+**Next**
+- M02-T06: the first live cohort. It needs the Open Library use-case registration (B-05), submitted by or for the founder.
+- After that, the M02-end independent review. C-14 and C-15 remain open for the founder.
