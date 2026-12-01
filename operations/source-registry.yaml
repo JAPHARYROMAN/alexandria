@@ -14,7 +14,7 @@ sources:
     approved_on: 2026-12-01
     approval_record: "Founder chat reply \"Approve as written\" to the question \"Approve the proposed Open Library operating envelope?\" (recorded by CEA)"
     live_request_preconditions:
-    - "OPEN: a project contact for the User-Agent (the API page asks for identification at several calls per minute)"
+    - "MET 2026-12-01: the founder supplied a project contact for the User-Agent. It is set at run time (ALEXANDRIA_HTTP_CONTACT) and deliberately not stored in the repository"
     - "OPEN: Open Library use-case registration submitted by or for the founder"
     policy_urls:
     - {url: "https://openlibrary.org/developers/api", page_date: 2026-11-25, retrieved: 2026-12-01T05:19:04Z}
@@ -43,7 +43,7 @@ sources:
       daily_request_budget: 10000
       endpoints: ["/subjects/{s}.json", "/works/{id}.json", "/works/{id}/editions.json", "/authors/{id}.json", "/books/{id}.json", "/isbn/{n}.json"]
       excluded: ["/search*", "/api/*", HTML pages, covers, full text, dumps]
-      contact: null  # founder to supply a project contact for the User-Agent
+      contact: null  # supplied by the founder 2026-12-01; set at run time via ALEXANDRIA_HTTP_CONTACT, not stored here
   proposed_role: M02 first metadata connector (ADR-004, pending founder approval)
   reachability_probe:
     at: 2026-11-30T14:40Z

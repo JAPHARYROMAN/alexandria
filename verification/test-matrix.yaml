@@ -184,14 +184,23 @@ tests:
   reviewer: mutation checks (M02-V04)
   limitations: Loopback only; the HTTPS path is not exercised locally. The rate limiter is per process.
 - id: M02-V04
-  requirement_ids: [AX-039.02, AX-103.02]
-  fixture: 20 deliberate source mutations of the transport, address policy and registry wiring, one at a time, restored after each
+  requirement_ids: [AX-039.02, AX-103.02, AX-035.02, AX-026.02, AX-020.02]
+  fixture: 35 deliberate source mutations, one at a time, restored after each (20 transport, address policy and registry wiring from M02-T03; 15 Open Library connector, mapper and date-parser from M02-T04)
   command: node tools/m02/mutation-check.mjs
   expected: Every mutation makes its named test file fail; tree clean afterwards
-  actual: Exit 0; 20/20 caught; restored tree clean (commit b9149d8)
+  actual: Exit 0; 35/35 caught; restored tree clean (commit a3dc369; the first 20 were also 20/20 at b9149d8)
   evidence: verification/evidence/M02/mutation-checks.txt
   reviewer: null
   limitations: Targets the stated invariants; not a full mutation-testing sweep.
+- id: M02-V05
+  requirement_ids: [AX-035.02, AX-026.02, AX-020.02]
+  fixture: 18 RECORDED openlibrary.org responses (URL, final URL, retrieval time, sha256; ol-request-log.txt) served byte for byte by FixtureTransport; contract variants derived from them are labelled SYNTHETIC
+  command: node --test packages/core/test/discovery/open-library.test.ts packages/core/test/catalogue/historical-date.test.ts; npm run verify; DATABASE_URL=postgres://postgres@127.0.0.1:55432/postgres npm run test:pg
+  expected: Fixtures hashed and logged; OL104736W lists 104 editions; translation, no-author and malformed-date records map without fabrication; every source field consumed or kept in unmapped; ISBNs only on editions; author biographies not stored; contract 12/12 for edition and work harnesses
+  actual: Exit 0; 46/46 (16 Open Library, 30 date). 224 recorded records map losslessly; only 'xxxx' and '/1993' fail to parse. Full suite PGlite 154 pass + 4 skipped; PostgreSQL 19.0 158/158
+  evidence: verification/evidence/M02/open-library-tests.txt; verification/evidence/M02/ol-request-log.txt; verification/evidence/M02/ol-no-author-search.txt
+  reviewer: mutation checks (M02-V04)
+  limitations: Recorded responses only; no harvest or persistence. No real author-less work record was found (350 works searched); that case is SYNTHETIC. Tombstone and redirect bodies follow the documented data model, not observed live.
 required_fields:
 - id
 - requirement_ids

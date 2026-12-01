@@ -30,13 +30,60 @@ const TASKS = {
     ],
     [`${E}/http-transport-tests.txt`, `${E}/mutation-checks.txt`],
   ],
+  "M02-T04": [
+    "VERIFIED WITHIN SCOPE",
+    [
+      "18 RECORDED fixtures from openlibrary.org (22 logged requests, 23 HTTP requests with one ISBN redirect hop; 0 retries, 0 blocked), each stored with URL, final URL, retrieval time and sha256 of the bytes, and each matched to a line of ol-request-log.txt by a test. Requests were made through the M02-T03 transport under the approved envelope, with the founder-supplied contact set only at run time.",
+      "Multi-edition work: OL104736W lists 104 editions over three recorded pages, resumable from a checkpoint. Translation: OL25646595M maps translatedFrom lat, language eng, translator A. Motte. Malformed dates: 'xxxx' and '/1993' map to null with an unparsed_date issue and the source text kept. No author: all 104 Principia edition records name no author and map without one.",
+      "No real author-less WORK was found among 350 subject-listed works in 7 subjects (ol-no-author-search.txt); the work-level case is a SYNTHETIC derivation of the recorded Principia work, labelled as such.",
+      "Lossless: all 224 recorded records (216 listing entries, 8 single records) map; every source field is either represented completely or kept verbatim in unmapped. Edition identifiers (ISBN, OCLC, LCCN, IA) appear only on edition drafts; ISBN fields added to a work record stay unmapped.",
+      "Author records are minimised at fetch by an allowlist (policy review §3.2): biography, photos and links are never stored. The recorded Newton fixture keeps the raw bytes (a 311-character Wikipedia-sourced biography of a person who died in 1727) to prove this.",
+      "Contract suite 12/12 for an edition harness and a work harness; 15 new mutation checks caught (35/35 overall).",
+      "Limitations: /type/delete and /type/redirect bodies follow Open Library's data model and are not yet observed live. Listing offsets above 9999 are refused by the endpoint allowlist. Edition-level author links and VIAF/ISNI/Goodreads ids have no canonical slot and stay in unmapped. The harvest may fetch each edition separately; using the editions listing's full entries to save requests is a decision for M02-T05.",
+    ],
+    [
+      `${E}/open-library-tests.txt`,
+      `${E}/mutation-checks.txt`,
+      `${E}/ol-request-log.txt`,
+      `${E}/ol-no-author-search.txt`,
+    ],
+  ],
 };
 
 const T02 = `M02-T02: contract suite 12/12 checks on the synthetic reference connector, 15/15 broken variants caught; full suite PGlite 108 pass + 4 skipped, PostgreSQL 19.0 112/112 (${E}/connector-contract.txt); locally tested, no live source`;
 const T03 = `M02-T03: outbound client tested against a local fault-injection server (${E}/http-transport-tests.txt); 20/20 mutation checks caught (${E}/mutation-checks.txt); full suite PGlite 133 pass + 4 skipped, PostgreSQL 19.0 137/137; no live source`;
 
+const OLS = `${S}/connectors/open-library`;
+const T04 = `M02-T04: Open Library connector and mapper on 18 RECORDED fixtures (${E}/open-library-tests.txt, 46/46); 35/35 mutation checks caught (${E}/mutation-checks.txt); full suite PGlite 154 pass + 4 skipped, PostgreSQL 19.0 158/158; no harvest has run`;
+
 /** id → { tag, note, paths, tests, limitation, merge }. merge keeps earlier paths and tests. */
 const LEDGER = {
+  "AX-035.02": {
+    tag: "M02-T04:",
+    note: T04,
+    paths: [`${OLS}/connector.ts`, `${OLS}/mapper.ts`, `${OLS}/endpoints.ts`],
+    tests: [`${T}/open-library.test.ts`],
+    limitation:
+      "Open Library work, edition and author records map to canonical drafts with typed identifiers (OLID, ISBN-10/13 on editions only, OCLC, LCCN, IA, Wikidata), publishers, publication dates, languages, translations and source page links (ref.url). Tested on recorded fixtures only: no harvest or persistence yet (M02-T05), no live cohort (M02-T06). Rights per representation are not evaluated here (connectors declare operations only). Bulk dumps, preferred at scale, are not used (separate approval).",
+  },
+  "AX-026.02": {
+    tag: "M02-T04:",
+    note: T04,
+    merge: true,
+    paths: [`${OLS}/mapper.ts`],
+    tests: [`${T}/open-library.test.ts`],
+    limitation:
+      "Similarity is token Jaccard over title/creators/date; thresholds unvalidated against real data. Since M02-T04 the Open Library connector supplies explicit edition-specific identifiers (ISBN only on editions) and edition-to-work and translation links (works, translatedFrom); VIAF, ISNI, Goodreads and LibraryThing ids have no canonical type and stay in unmapped. Resolution has not yet run on harvested data.",
+  },
+  "AX-020.02": {
+    tag: "M02-T04:",
+    note: T04,
+    merge: true,
+    paths: [],
+    tests: [],
+    limitation:
+      "Original expression, interval, precision and circa stored; calendar context (Julian/other calendars) and certainty beyond circa NOT implemented. Day forms with month names ('January 1, 1966', 'Oct 03, 2008', '25 December 1642') added in M02-T04 from real Open Library data; bracketed or questioned cataloguing forms ('[1483]', '1483?', 'c1934', '19--') and roman numerals are not parsed: they keep their source text and are reported as unparsed.",
+  },
   "AX-038.02": {
     tag: "M02-T02:",
     note: T02,

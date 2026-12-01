@@ -64,3 +64,10 @@ Newest last.
 - transportForSource builds clients only for approved sources and requires an operator contact.
 - 25/25 acceptance tests pass against a local fault server; 20/20 mutation checks caught.
 - Ledger: AX-039.02 is PARTIALLY IMPLEMENTED (L3); AX-103.02 is extended.
+
+## 2026-12-01 — M02-T04 Open Library connector and mapper
+- Open Library connector (subject and editions listings, record fetch, deletions and redirects) and a pure mapper for works, editions and authors.
+- Edition identifiers (ISBN, OCLC, LCCN, IA) only on editions; source fields not fully represented are kept verbatim; author biographies, photos and links are never stored.
+- Historical dates: day forms with month names.
+- 18 RECORDED fixtures from openlibrary.org (22 logged requests); 46/46 tests; contract 12/12; 35/35 mutation checks caught.
+- Ledger: AX-035.02 is PARTIALLY IMPLEMENTED (L3); AX-026.02 and AX-020.02 are extended. B-05 partly resolved (contact supplied; registration open).

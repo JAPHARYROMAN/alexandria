@@ -417,6 +417,20 @@ tasks:
   - 'Recorded real fixtures are stored with URL, retrieval timestamp and sha256, and labelled RECORDED. They include: a multi-edition work (OL104736W); a translation; a record with no author; a record with malformed dates.'
   - Every fixture maps without loss of source fields (raw kept where the policy permits).
   - ISBNs land on editions only.
+  status: VERIFIED WITHIN SCOPE
+  status_notes:
+  - 18 RECORDED fixtures from openlibrary.org (22 logged requests, 23 HTTP requests with one ISBN redirect hop; 0 retries, 0 blocked), each stored with URL, final URL, retrieval time and sha256 of the bytes, and each matched to a line of ol-request-log.txt by a test. Requests were made through the M02-T03 transport under the approved envelope, with the founder-supplied contact set only at run time.
+  - "Multi-edition work: OL104736W lists 104 editions over three recorded pages, resumable from a checkpoint. Translation: OL25646595M maps translatedFrom lat, language eng, translator A. Motte. Malformed dates: 'xxxx' and '/1993' map to null with an unparsed_date issue and the source text kept. No author: all 104 Principia edition records name no author and map without one."
+  - No real author-less WORK was found among 350 subject-listed works in 7 subjects (ol-no-author-search.txt); the work-level case is a SYNTHETIC derivation of the recorded Principia work, labelled as such.
+  - "Lossless: all 224 recorded records (216 listing entries, 8 single records) map; every source field is either represented completely or kept verbatim in unmapped. Edition identifiers (ISBN, OCLC, LCCN, IA) appear only on edition drafts; ISBN fields added to a work record stay unmapped."
+  - "Author records are minimised at fetch by an allowlist (policy review §3.2): biography, photos and links are never stored. The recorded Newton fixture keeps the raw bytes (a 311-character Wikipedia-sourced biography of a person who died in 1727) to prove this."
+  - Contract suite 12/12 for an edition harness and a work harness; 15 new mutation checks caught (35/35 overall).
+  - "Limitations: /type/delete and /type/redirect bodies follow Open Library's data model and are not yet observed live. Listing offsets above 9999 are refused by the endpoint allowlist. Edition-level author links and VIAF/ISNI/Goodreads ids have no canonical slot and stay in unmapped. The harvest may fetch each edition separately; using the editions listing's full entries to save requests is a decision for M02-T05."
+  evidence:
+  - verification/evidence/M02/open-library-tests.txt
+  - verification/evidence/M02/mutation-checks.txt
+  - verification/evidence/M02/ol-request-log.txt
+  - verification/evidence/M02/ol-no-author-search.txt
 - id: M02-T05
   milestone: M02
   requirements: [AX-041, AX-038.02, AX-033]

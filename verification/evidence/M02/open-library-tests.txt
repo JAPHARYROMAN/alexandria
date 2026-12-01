@@ -1,0 +1,68 @@
+# M02-T04 Open Library connector and mapper, 2026-12-01, commit 67569b0.
+# Command: node --test packages/core/test/discovery/open-library.test.ts packages/core/test/catalogue/historical-date.test.ts
+# Fixtures: 18 RECORDED responses (packages/core/test/discovery/fixtures/open-library/); SYNTHETIC variants are labelled in open-library-harness.ts.
+▶ historical dates (M01-T04)
+  ✔ parses "1687" without adding precision
+  ✔ parses "c. 300 BCE" without adding precision
+  ✔ parses "1850s" without adding precision
+  ✔ parses "3rd century BCE" without adding precision
+  ✔ parses "17th century" without adding precision
+  ✔ parses "unknown" without adding precision
+  ✔ parses "1972-05" without adding precision
+  ✔ parses "1859-11-24" without adding precision
+  ✔ parses "1650-1700" without adding precision
+  ✔ parses "300–250 BCE" without adding precision
+  ✔ parses "between 1200 and 1250" without adding precision
+  ✔ parses "AD 1066" without adding precision
+  ✔ parses "1st millennium BCE" without adding precision
+  ✔ parses "1800s" without adding precision
+  ✔ parses "1914-18" without adding precision
+  ✔ parses "1910-12" without adding precision
+  ✔ parses "December 1910" without adding precision
+  ✔ parses "Sept. 1859" without adding precision
+  ✔ parses "January 1, 1966" without adding precision
+  ✔ parses "March 20, 1995" without adding precision
+  ✔ parses "Oct 03, 2008" without adding precision
+  ✔ parses "25 December 1642" without adding precision
+  ✔ parses "20 March 1727" without adding precision
+  ✔ deep time is a range derived from stated significant digits
+  ✔ deep time: trailing zeros are not significant (review L1)
+  ✔ rejects malformed and impossible dates instead of guessing
+  ✔ leap years follow the proleptic Gregorian calendar
+  ✔ ordering and overlap are correct across the BCE/CE boundary
+  ✔ property: format → parse round-trips for 2,000 generated dates and never gains precision
+  ✔ database accepts valid groups and rejects inconsistent ones
+✔ historical dates (M01-T04)
+▶ Open Library recorded fixtures (M02-T04)
+  ✔ every fixture is RECORDED, from an approved endpoint, hashed and in the request log
+✔ Open Library recorded fixtures (M02-T04)
+▶ Open Library listing (M02-T04)
+  ✔ multi-edition work: Principia's 104 editions over three recorded pages, resumable
+  ✔ subject listings: a full page continues; the real empty subject ends
+  ✔ refuses scopes and checkpoints outside the approved endpoints before any request
+  ✔ a listing with an entry that has no Open Library key is refused, not skipped
+✔ Open Library listing (M02-T04)
+▶ Open Library fetch and mapping on recorded records (M02-T04)
+  ✔ Principia work: bytes hashed as received; author, subjects; missing date reported, not invented
+  ✔ translation: 1850 English Principia translated from Latin by A. Motte
+  ✔ ISBNs land on the edition, normalised; a day date with a month name is parsed
+  ✔ ISBNs on a work record are never mapped to the work
+  ✔ malformed dates ('xxxx', '/1993') become null with an issue; source text kept
+  ✔ author: biography, photos and links are withheld at fetch; identity fields map
+  ✔ no author: real edition records without authors and a derived work map without inventing any
+  ✔ every recorded record maps without loss; edition identifiers only on editions
+✔ Open Library fetch and mapping on recorded records (M02-T04)
+▶ Open Library connector contract (M02-T04)
+  ✔ passes all contract checks (edition listing and records)
+  ✔ passes all contract checks (work listing and records)
+  ✔ an HTTP redirect outside the record endpoints is refused
+✔ Open Library connector contract (M02-T04)
+ℹ tests 46
+ℹ suites 5
+ℹ pass 46
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1215.209
+# node --test exit code: 0

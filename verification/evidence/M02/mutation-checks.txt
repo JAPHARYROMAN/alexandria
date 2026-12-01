@@ -1,4 +1,4 @@
-# M02 mutation checks, 2026-12-01, commit b9149d8.
+# M02 mutation checks, 2026-12-01, commit 67569b0.
 # Each invariant is broken in source; the named test file must then FAIL (non-zero exit).
 # Original bytes restored after each run; git status for packages/ and db/ verified clean at the end.
 # Database: PGlite
@@ -22,4 +22,19 @@ private 10/8 range removed                                 -> http-transport.tes
 User-Agent contact validation removed                      -> http-transport.test.ts exit 1  CAUGHT
 registry status gate removed                               -> source-transport.test.ts exit 1  CAUGHT
 registry rate limit ignored                                -> source-transport.test.ts exit 1  CAUGHT
-# restored tree clean: true; mutations not caught or not applied: 0/20
+OL endpoint allowlist bypassed in the connector            -> open-library.test.ts exit 1  CAUGHT
+OL listing: a full page ends the listing                   -> open-library.test.ts exit 1  CAUGHT
+OL tombstone (/type/delete) served as a record             -> open-library.test.ts exit 1  CAUGHT
+OL HTTP redirect not detected                              -> open-library.test.ts exit 1  CAUGHT
+OL author biography/photos stored (no minimisation)        -> open-library.test.ts exit 1  CAUGHT
+OL "bio" admitted to the author allowlist                  -> open-library.test.ts exit 1  CAUGHT
+OL record key not checked against the ref                  -> open-library.test.ts exit 1  CAUGHT
+OL ISBNs read from work records                            -> open-library.test.ts exit 1  CAUGHT
+OL missing core list field not reported                    -> open-library.test.ts exit 1  CAUGHT
+OL unparsed date marked consumed (source text lost)        -> open-library.test.ts exit 1  CAUGHT
+OL field with dropped values marked consumed               -> open-library.test.ts exit 1  CAUGHT
+OL publisher placeholder accepted as a publisher           -> open-library.test.ts exit 1  CAUGHT
+OL translator role collapsed to contributor                -> open-library.test.ts exit 1  CAUGHT
+OL translated_from dropped                                 -> open-library.test.ts exit 1  CAUGHT
+date form "Month D, YYYY" removed                          -> packages/core/test/catalogue/historical-date.test.ts exit 1  CAUGHT
+# restored tree clean: true; mutations not caught or not applied: 0/35

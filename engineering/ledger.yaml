@@ -538,6 +538,7 @@ entries:
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   - "M01 ab7563f: suite passes on PGlite and on PostgreSQL 19.0 + 16.16; 16/16 mutation checks caught (verification/evidence/M01/); locally tested, not field-validated"
+  - "M02-T04: Open Library connector and mapper on 18 RECORDED fixtures (verification/evidence/M02/open-library-tests.txt, 46/46); 35/35 mutation checks caught (verification/evidence/M02/mutation-checks.txt); full suite PGlite 154 pass + 4 skipped, PostgreSQL 19.0 158/158; no harvest has run"
   owner: CEA
   blockers: []
   implementation_paths:
@@ -545,7 +546,7 @@ entries:
   test_ids:
   - packages/core/test/catalogue/historical-date.test.ts
   limitations:
-  - Original expression, interval, precision and circa stored; calendar context (Julian/other calendars) and certainty beyond circa NOT implemented.
+  - "Original expression, interval, precision and circa stored; calendar context (Julian/other calendars) and certainty beyond circa NOT implemented. Day forms with month names ('January 1, 1966', 'Oct 03, 2008', '25 December 1642') added in M02-T04 from real Open Library data; bracketed or questioned cataloguing forms ('[1483]', '1483?', 'c1934', '19--') and roman numerals are not parsed: they keep their source text and are reported as unparsed."
 - id: AX-020.03
   status: NOT STARTED
   generation: G1–G2
@@ -736,16 +737,19 @@ entries:
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   - "M01 ab7563f: suite passes on PGlite and on PostgreSQL 19.0 + 16.16; 16/16 mutation checks caught (verification/evidence/M01/); locally tested, not field-validated"
+  - "M02-T04: Open Library connector and mapper on 18 RECORDED fixtures (verification/evidence/M02/open-library-tests.txt, 46/46); 35/35 mutation checks caught (verification/evidence/M02/mutation-checks.txt); full suite PGlite 154 pass + 4 skipped, PostgreSQL 19.0 158/158; no harvest has run"
   owner: CEA
   blockers: []
   implementation_paths:
   - packages/core/src/catalogue/identity-resolution.ts
   - packages/core/src/catalogue/identifiers.ts
+  - packages/core/src/discovery/connectors/open-library/mapper.ts
   test_ids:
   - packages/core/test/catalogue/identity-resolution.test.ts
   - packages/core/test/catalogue/identifiers.test.ts
+  - packages/core/test/discovery/open-library.test.ts
   limitations:
-  - Similarity is token Jaccard over title/creators/date; thresholds unvalidated against real data.
+  - Similarity is token Jaccard over title/creators/date; thresholds unvalidated against real data. Since M02-T04 the Open Library connector supplies explicit edition-specific identifiers (ISBN only on editions) and edition-to-work and translation links (works, translatedFrom); VIAF, ISNI, Goodreads and LibraryThing ids have no canonical type and stay in unmapped. Resolution has not yet run on harvested data.
 - id: AX-026.03
   status: PARTIALLY IMPLEMENTED
   generation: G1
@@ -995,14 +999,23 @@ entries:
   owner: null
   blockers: []
 - id: AX-035.02
-  status: NOT STARTED
+  status: PARTIALLY IMPLEMENTED
   generation: G1
   milestones: [M02, M07]
-  maturity: L0
+  maturity: L3
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
-  owner: null
+  - "M02-T04: Open Library connector and mapper on 18 RECORDED fixtures (verification/evidence/M02/open-library-tests.txt, 46/46); 35/35 mutation checks caught (verification/evidence/M02/mutation-checks.txt); full suite PGlite 154 pass + 4 skipped, PostgreSQL 19.0 158/158; no harvest has run"
+  owner: CEA
   blockers: []
+  implementation_paths:
+  - packages/core/src/discovery/connectors/open-library/connector.ts
+  - packages/core/src/discovery/connectors/open-library/mapper.ts
+  - packages/core/src/discovery/connectors/open-library/endpoints.ts
+  test_ids:
+  - packages/core/test/discovery/open-library.test.ts
+  limitations:
+  - "Open Library work, edition and author records map to canonical drafts with typed identifiers (OLID, ISBN-10/13 on editions only, OCLC, LCCN, IA, Wikidata), publishers, publication dates, languages, translations and source page links (ref.url). Tested on recorded fixtures only: no harvest or persistence yet (M02-T05), no live cohort (M02-T06). Rights per representation are not evaluated here (connectors declare operations only). Bulk dumps, preferred at scale, are not used (separate approval)."
 - id: AX-035.03
   status: NOT STARTED
   generation: G1

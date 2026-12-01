@@ -267,3 +267,35 @@ Template: assignment, commit, requirements, changed paths, commands, results, ma
 
 **Next**
 - M02-T04: Open Library mapper with RECORDED fixtures. Capturing those fixtures means live requests, so it needs B-05 (a contact) or fixtures the founder supplies.
+
+## 2026-12-01 — M02-T04 Open Library connector and mapper (Chief Engineering Agent)
+
+**Assignment**
+- M02-T04 is the next task in the approved M02 plan; it was blocked only by B-05 (no contact to record fixtures with). The founder replied "I'll type a contact" and then supplied a project contact for the User-Agent. The contact is used only as `ALEXANDRIA_HTTP_CONTACT` at run time and is not stored in the repository.
+
+**What was built** (packages/core/src/discovery/connectors/open-library/)
+- **endpoints.ts:** the approved endpoint allowlist. Only `/subjects/{s}.json`, `/works/{id}.json`, `/works/{id}/editions.json`, `/authors/{id}.json`, `/books/{id}.json` and `/isbn/{n}.json`, with `limit`/`offset` of at most 4 digits. Everything else is refused before a request.
+- **connector.ts:** `OpenLibraryConnector`, scope `{subject}` (works) or `{editionsOf}` (editions).
+  - Listing pages by offset; a short page ends the listing.
+  - Fetch: HTTP 404/410, `/type/delete` and `/type/redirect` become deletions; an HTTP redirect to another record becomes a deletion with `redirectTo`; a redirect anywhere else is refused.
+  - Author records pass through `minimiseAuthor` (an allowlist: name, life dates, identifiers, bookkeeping). Withheld field names, never values, are kept under `alexandria:withheld`.
+- **mapper.ts:** pure mapping of works, editions and authors. A field is consumed only when the draft represents it completely; everything else stays verbatim in `unmapped`. Placeholder publishers ("[publisher not identified]") are not publishers. Contributor roles map only when stated as translator, editor or illustrator.
+- **historical-date.ts:** "Month D, YYYY", "Mon DD, YYYY" and "D Month YYYY" day forms, all seen in real records.
+- **tools/m02/ol-record.ts:** records fixtures through `HttpTransport` under the APPROVED registry envelope, at most 25 requests per run, logging each request (never the User-Agent value). Run with `MSYS_NO_PATHCONV=1` in Git Bash.
+
+**Results**
+- 18 RECORDED fixtures; 22 logged requests (23 HTTP requests with the ISBN redirect hop), 0 retries, 0 blocked.
+- Open Library and date tests 46/46 (verification/evidence/M02/open-library-tests.txt); contract suite 12/12 for edition and work harnesses.
+- 224 recorded records map losslessly; ISBNs only on editions; only "xxxx" and "/1993" fail to parse.
+- Mutation checks 35/35 caught (15 new). Full suite: PGlite 154 pass + 4 skipped; PostgreSQL 19.0 158/158.
+
+**Know this**
+- No real author-less work turned up in 350 subject-listed works across 7 subjects (ol-no-author-search.txt). The work-level "no author" case is SYNTHETIC; real author-less records are editions (all 104 Principia editions).
+- The Newton fixture keeps Open Library's raw bytes, including a 311-character Wikipedia-sourced biography (person died 1727), so the tests can prove the connector does not store it.
+- `/type/delete` and `/type/redirect` bodies follow Open Library's data model; neither has been observed live.
+- The recording run was the first live use of the M02-T03 HTTPS path (TLS over a DNS-pinned address). Only success was observed; certificate failure is untested.
+- Listing offsets above 9999 are refused (endpoint allowlist).
+
+**Next**
+- M02-T05: bounded harvest job on recorded fixtures. Decide there whether to map editions straight from the editions listing (full entries) instead of fetching each `/books/` record; that would cut the M02-T06 request count substantially.
+- B-05 remains open for the use-case registration before M02-T06.
