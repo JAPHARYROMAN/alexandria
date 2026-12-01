@@ -190,3 +190,39 @@ Template: assignment, commit, requirements, changed paths, commands, results, ma
 **Note for implementers**
 - The registry file status does not activate the source. An admin must still call approveSource with the §4 envelope (60/min, concurrency 1, 10,000/day, openlibrary.org, discover and index_metadata).
 - M02-T02 to T05 build and test against recorded fixtures.
+
+## 2026-12-01 — M02-T02 connector contract (Chief Engineering Agent)
+
+**Assignment**
+- Founder: "Yes, start M02-T02".
+
+**What was built** (packages/core/src/discovery/)
+- connector.ts: the Connector interface.
+  - capabilities, with the source-policy operation each method needs;
+  - list(scope, checkpoint);
+  - fetch, returning ok, deleted (with redirect) or malformed;
+  - a pure, synchronous map to canonical drafts, with unmapped source fields kept and issues listed;
+  - health, which never throws.
+  - Helpers: typed checkpoints (a page token, an ISO "since" marker and an emitted count, refused across connector versions); ConnectorError classes mapped onto job failures; strict JSON decoding; draft structural checks.
+- connector-contract.ts: runConnectorContract(harness) returns a pass/fail result for each of 12 checks. It has no test-framework dependency, so it can also gate activation later.
+- fixture-transport.ts: an in-memory transport with call logging and one-shot fault injection.
+- A synthetic reference connector plus 15 single-defect variants (packages/core/test/discovery/fixtures/). tools/m02/contract-matrix.ts prints which checks each variant trips.
+
+**Results**
+- Contract: 12/12 checks on the reference connector; 0/15 variants missed.
+- PGlite: 108 pass + 4 skipped.
+- PostgreSQL 19.0: 112/112.
+- Evidence: verification/evidence/M02/connector-contract.txt.
+
+**Design decisions to know**
+- Connectors never open sockets: they receive a SourceTransport. M02-T03 builds the real one (UA, allowlist, SSRF, limits).
+- Connectors never write to the database. Checkpoint persistence and state transitions belong to M02-T05.
+- A missing source field must yield null or an empty list plus a missing_field issue, never a default value. The suite checks this per field.
+
+**Not done**
+- Content retrieval (M04).
+- Incremental listing (typed, but not implemented by any connector).
+- No real connector yet: M02-T04 must pass this suite with recorded Open Library fixtures.
+
+**Next**
+- M02-T03 (outbound HTTP client) and M02-T04 (Open Library mapper) can proceed. Neither makes live requests until B-05 is resolved.

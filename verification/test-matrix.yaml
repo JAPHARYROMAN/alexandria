@@ -165,6 +165,15 @@ tests:
   evidence: operations/policy-reviews/open-library-2026-12-01.md; verification/evidence/M02/open-library-policy-retrieval-2026-12-01.txt
   reviewer: null
   limitations: Verifies the gate, not the policy reading. The review itself awaits the founder (B-04) and is not legal advice.
+- id: M02-V02
+  requirement_ids: [AX-038.02, AX-038.03]
+  fixture: SYNTHETIC reference connector (catalogue.example) over an in-memory FixtureTransport, plus 15 single-defect variants
+  command: node tools/m02/contract-matrix.ts; npm run verify; DATABASE_URL=postgres://postgres@127.0.0.1:55432/postgres npm run test:pg
+  expected: The correct connector passes all 12 contract checks; every variant fails its targeted check; full suite green on PGlite and PostgreSQL
+  actual: Exit 0; 0 baseline failures, 0/15 variants missed; PGlite 108 pass + 4 skipped; PostgreSQL 19.0 112/112
+  evidence: verification/evidence/M02/connector-contract.txt
+  reviewer: mutation variants (one defect each)
+  limitations: Proves the suite discriminates, not that any real connector is correct; Open Library must pass it in M02-T04.
 required_fields:
 - id
 - requirement_ids

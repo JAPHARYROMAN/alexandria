@@ -1076,23 +1076,39 @@ entries:
   owner: null
   blockers: []
 - id: AX-038.02
-  status: NOT STARTED
+  status: PARTIALLY IMPLEMENTED
   generation: G1
   milestones: [M02]
-  maturity: L0
+  maturity: L3
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
-  owner: null
+  - "M02-T02: contract suite 12/12 checks on the synthetic reference connector, 15/15 broken variants caught; full suite PGlite 108 pass + 4 skipped, PostgreSQL 19.0 112/112 (verification/evidence/M02/connector-contract.txt); locally tested, no live source"
+  owner: CEA
   blockers: []
+  implementation_paths:
+  - packages/core/src/discovery/connector.ts
+  - packages/core/src/discovery/connector-contract.ts
+  - packages/core/src/discovery/fixture-transport.ts
+  test_ids:
+  - packages/core/test/discovery/connector-contract.test.ts
+  limitations:
+  - Contract covers capabilities, list/fetch, mapping to canonical drafts, typed durable-checkpoint values (page token vs incremental marker vs record dates), health, idempotent fetch hashing and job-failure mapping; rights evaluation stays in the platform (operations declared per method). Checkpoint persistence is the harvest job (M02-T05); content retrieval is M04. Exercised only against a synthetic connector.
 - id: AX-038.03
-  status: NOT STARTED
+  status: PARTIALLY IMPLEMENTED
   generation: G1
   milestones: [M02]
-  maturity: L0
+  maturity: L3
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
-  owner: null
+  - "M02-T02: contract suite 12/12 checks on the synthetic reference connector, 15/15 broken variants caught; full suite PGlite 108 pass + 4 skipped, PostgreSQL 19.0 112/112 (verification/evidence/M02/connector-contract.txt); locally tested, no live source"
+  owner: CEA
   blockers: []
+  implementation_paths:
+  - packages/core/src/discovery/connector-contract.ts
+  test_ids:
+  - packages/core/test/discovery/connector-contract.test.ts
+  limitations:
+  - The suite tests malformed payloads, pagination boundaries, deleted records, rate limits (429/Retry-After), network failure and schema drift, and refuses checkpoints from another connector version. Bulk snapshots, incremental harvest and a schema-change rollback plan are not implemented.
 - id: AX-039.01
   status: NOT STARTED
   generation: G1

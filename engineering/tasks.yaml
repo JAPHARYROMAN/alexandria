@@ -368,6 +368,14 @@ tasks:
     canonical, checkpoint, health) + reusable contract test suite.
   acceptance:
   - 'The contract suite runs against any connector and covers: schema drift (unknown fields kept), missing fields, deleted record, pagination boundary, malformed payload.'
+  status: VERIFIED WITHIN SCOPE
+  status_notes:
+  - "Connector contract (capabilities, list with typed checkpoints, fetch, pure map to canonical drafts, health) and a framework-free contract suite with 12 checks, including the five the acceptance names: schema drift, missing fields, deleted record, pagination boundary, malformed payload."
+  - The suite passes a synthetic reference connector and catches all 15 deliberately broken variants on their targeted check (contract-matrix).
+  - Exercised only against a SYNTHETIC connector so far; the first real connector (Open Library, M02-T04) must pass the same suite with recorded fixtures.
+  - Content retrieval (AX-038.02 'retrieve permitted content') is declared in capabilities but has no method yet; artifacts are M04. Incremental listing is typed (since marker) but no connector implements it yet.
+  evidence:
+  - verification/evidence/M02/connector-contract.txt
 - id: M02-T03
   milestone: M02
   requirements: [AX-039.02, AX-103]

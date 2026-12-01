@@ -51,3 +51,9 @@ Newest last.
 ## 2026-12-01 — M02-T01 approved by the founder
 - The Open Library envelope was approved as written. The registry entry is APPROVED and M02-T01 is VERIFIED WITHIN SCOPE.
 - B-04 is resolved. B-05 (User-Agent contact and use-case registration) gates live requests.
+
+## 2026-12-01 — M02-T02 connector contract
+- Added the connector interface, a reusable 12-check contract suite and an in-memory fixture transport.
+- The suite is proven against a synthetic reference connector and 15 single-defect variants (all caught).
+- Ledger: AX-038.02 and AX-038.03 are now PARTIALLY IMPLEMENTED (L3).
+- No live requests.
