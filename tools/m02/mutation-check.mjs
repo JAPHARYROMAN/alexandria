@@ -1,0 +1,187 @@
+// M02 mutation checks (Doc IX: a test is evidence only if breaking the invariant makes it fail).
+// Each mutation replaces exactly one occurrence of `find` in `file`, runs `test`, and restores
+// the original bytes in a finally block. Run from the repo root on a committed tree:
+//   node tools/m02/mutation-check.mjs > verification/evidence/M02/mutation-checks.txt
+import { spawnSync } from "node:child_process";
+import { readFileSync, writeFileSync } from "node:fs";
+
+const S = "packages/core/src/discovery";
+const T = "packages/core/test/discovery";
+const HTTP = `${T}/http-transport.test.ts`;
+const SRC = `${T}/source-transport.test.ts`;
+
+const MUTATIONS = [
+  [
+    "address policy check removed",
+    `${S}/http-transport.ts`,
+    "if (!this.#o.addressPolicy(address, port))",
+    "if (false)",
+    HTTP,
+  ],
+  [
+    "host allowlist check removed",
+    `${S}/http-transport.ts`,
+    // biome-ignore lint/suspicious/noTemplateCurlyInString: literal source text the mutation looks for
+    "if (!(this.#allowed.has(`${hostname}:${port}`) || (isDefaultPort && this.#allowed.has(hostname))))",
+    "if (false)",
+    HTTP,
+  ],
+  [
+    "connect to hostname, not the vetted IP (no DNS pinning)",
+    `${S}/http-transport.ts`,
+    "host: t.address,",
+    "host: t.hostname,",
+    HTTP,
+  ],
+  [
+    "scheme check removed",
+    `${S}/http-transport.ts`,
+    "if (!(this.#o.schemes as readonly string[]).includes(scheme))",
+    "if (false)",
+    HTTP,
+  ],
+  [
+    "URL credentials check removed",
+    `${S}/http-transport.ts`,
+    'if (u.username !== "" || u.password !== "")',
+    "if (false)",
+    HTTP,
+  ],
+  [
+    "redirect limit off by one",
+    `${S}/http-transport.ts`,
+    "hop >= this.#o.maxRedirects",
+    "hop >= this.#o.maxRedirects + 1",
+    HTTP,
+  ],
+  [
+    "rate spacing removed",
+    `${S}/http-transport.ts`,
+    "await sleep(Math.ceil(wait));",
+    "break;",
+    HTTP,
+  ],
+  [
+    "concurrency cap removed",
+    `${S}/http-transport.ts`,
+    "if (this.#active >= this.maxConcurrency)",
+    "if (false)",
+    HTTP,
+  ],
+  [
+    "Retry-After ignored (backoff used instead)",
+    `${S}/http-transport.ts`,
+    "retryAfter !== null ? retryAfter * 1000 : this.#backoffMs(attempt)",
+    "this.#backoffMs(attempt)",
+    HTTP,
+  ],
+  [
+    "one retry too many on 5xx",
+    `${S}/http-transport.ts`,
+    "if (!retryable || attempt >= total) return res;",
+    "if (!retryable || attempt >= total + 1) return res;",
+    HTTP,
+  ],
+  [
+    "non-retryable errors retried",
+    `${S}/http-transport.ts`,
+    "if (!err.retryable || attempt >= total) throw err;",
+    "if (attempt >= total) throw err;",
+    HTTP,
+  ],
+  [
+    "deadline 100x longer",
+    `${S}/http-transport.ts`,
+    "        this.#o.timeoutMs,\n",
+    "        this.#o.timeoutMs * 100,\n",
+    HTTP,
+  ],
+  [
+    "body cap disabled",
+    `${S}/http-transport.ts`,
+    "const cap = this.#o.maxBodyBytes;",
+    "const cap = Number.POSITIVE_INFINITY;",
+    HTTP,
+  ],
+  [
+    "decompressed-size check removed (gzip bomb)",
+    `${S}/http-transport.ts`,
+    "if (decoded > cap) {",
+    "if (false) {",
+    HTTP,
+  ],
+  [
+    "IPv4-mapped IPv6 treated as public",
+    `${S}/address-policy.ts`,
+    "if (f === 0 && g === 0) return false; // ::, ::1 and ::0.0.x.y\n    return isPublicIPv4(embeddedV4(g, k));",
+    "if (f === 0 && g === 0) return false; // ::, ::1 and ::0.0.x.y\n    return true;",
+    HTTP,
+  ],
+  [
+    "link-local / metadata range removed",
+    `${S}/address-policy.ts`,
+    "  [169, 254, 0, 0, 16], // link-local, incl. cloud metadata 169.254.169.254\n",
+    "",
+    HTTP,
+  ],
+  ["private 10/8 range removed", `${S}/address-policy.ts`, "  [10, 0, 0, 0, 8], // private\n", "", HTTP],
+  [
+    "User-Agent contact validation removed",
+    `${S}/http-transport.ts`,
+    'if (!ok) throw new Error("User-Agent contact must be an email address or an https URL");',
+    "",
+    HTTP,
+  ],
+  [
+    "registry status gate removed",
+    `${S}/source-transport.ts`,
+    'if (row.status !== "approved")',
+    "if (false)",
+    SRC,
+  ],
+  [
+    "registry rate limit ignored",
+    `${S}/source-transport.ts`,
+    "limiter: sourceLimiter(sourceId, row.rate_limit_per_minute, row.max_concurrency ?? 1),",
+    "limiter: sourceLimiter(sourceId, 600_000, row.max_concurrency ?? 1),",
+    SRC,
+  ],
+];
+
+const status = () =>
+  spawnSync("git", ["status", "--porcelain", "--", "packages", "db"], { encoding: "utf8" }).stdout;
+if (status().trim() !== "") throw new Error("packages/ or db/ has uncommitted changes; commit first");
+const head = spawnSync("git", ["rev-parse", "--short", "HEAD"], { encoding: "utf8" }).stdout.trim();
+console.log(`# M02 mutation checks, ${new Date().toISOString().slice(0, 10)}, commit ${head}.`);
+console.log("# Each invariant is broken in source; the named test file must then FAIL (non-zero exit).");
+console.log(
+  "# Original bytes restored after each run; git status for packages/ and db/ verified clean at the end.",
+);
+console.log(`# Database: ${process.env.DATABASE_URL ? "real PostgreSQL (DATABASE_URL)" : "PGlite"}`);
+let survived = 0;
+for (const [name, file, find, replace, test] of MUTATIONS) {
+  const original = readFileSync(file, "utf8");
+  const count = original.split(find).length - 1;
+  if (count !== 1) {
+    console.log(`${name.padEnd(58)} -> NOT APPLIED (pattern found ${count} times)`);
+    survived++;
+    continue;
+  }
+  let code;
+  try {
+    writeFileSync(file, original.replace(find, replace));
+    code = spawnSync(process.execPath, ["--test", test], { encoding: "utf8", timeout: 180_000 }).status;
+  } finally {
+    writeFileSync(file, original);
+  }
+  const caught = code !== 0;
+  if (!caught) survived++;
+  console.log(
+    `${name.padEnd(58)} -> ${test.replace(`${T}/`, "")} exit ${code}  ${caught ? "CAUGHT" : "SURVIVED"}`,
+  );
+}
+const clean = status().trim() === "";
+console.log(
+  `# restored tree clean: ${clean}; mutations not caught or not applied: ${survived}/${MUTATIONS.length}`,
+);
+process.exitCode = survived === 0 && clean ? 0 : 1;
