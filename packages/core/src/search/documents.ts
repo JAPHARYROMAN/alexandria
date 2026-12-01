@@ -16,13 +16,15 @@
 //   for that);
 // - full: rebuildSearchDocuments drops every document and builds all of them in one transaction.
 import { evaluateRights } from "../admission/rights.ts";
+import { normalizeTitle } from "../catalogue/text.ts";
 import { type Actor, authorize } from "../identity/authz.ts";
 import { recordAudit, sha256Json } from "../platform/audit.ts";
 import { type Database, maybeOne, one, type Sql } from "../platform/db.ts";
 import { drain, type OutboxEvent } from "../platform/outbox.ts";
 
 /** Bumped whenever the document shape or text parts change; a full rebuild applies it. */
-export const SEARCH_INDEX_VERSION = 1;
+/** 2 (M03-T02): adds titles_normalized for trigram matching. */
+export const SEARCH_INDEX_VERSION = 2;
 export const SEARCH_CONSUMER = "search-document";
 export const SEARCH_TOPICS = ["work.changed", "rights.decided", "rights.revoked", "source.changed"] as const;
 
@@ -67,6 +69,23 @@ const LANGUAGE_CONFIG: Readonly<Record<string, string>> = (() => {
   ];
   return Object.fromEntries(groups.flatMap(([cfg, codes]) => codes.map((c) => [c, cfg])));
 })();
+
+/** Every stemming configuration a document can use, sorted. */
+export const STEMMING_CONFIGS: readonly string[] = [...new Set(Object.values(LANGUAGE_CONFIG))].sort();
+
+/**
+ * The stored language codes a filter code stands for: every code of the same language in the
+ * table above ("en" also matches "eng"), or the code alone when the table does not list it.
+ * Norwegian groups no, nb and nn, as its stemmer does.
+ */
+export function equivalentLanguageCodes(code: string): string[] {
+  const c = code.toLowerCase();
+  const cfg = LANGUAGE_CONFIG[c];
+  if (!cfg) return [c];
+  return Object.keys(LANGUAGE_CONFIG)
+    .filter((k) => LANGUAGE_CONFIG[k] === cfg)
+    .sort();
+}
 
 /** The stemming configuration for a language code, or null when there is none. */
 export function languageConfig(code: string | null | undefined): string | null {
@@ -121,6 +140,8 @@ export interface BuiltDocument {
   parts: TextPart[];
   sha256: string;
   titleNormalized: string;
+  /** Every title of the document, each normalised, distinct, work title first, joined by " | ". */
+  titlesNormalized: string;
   creatorsNormalized: string;
 }
 
@@ -349,8 +370,24 @@ export async function buildSearchDocument(sql: Sql, workId: string): Promise<Bui
     parts,
     sha256: sha256Json({ document, parts }),
     titleNormalized: w.title_normalized,
+    titlesNormalized: titlesNormalized(document),
     creatorsNormalized: creatorRows.map((c) => c.normalized).join(" "),
   };
+}
+
+/**
+ * The titles a reader may type, without diacritics or punctuation (normalizeTitle): work title,
+ * original title, then the edition titles in sorted order, each once. A pure function of the
+ * document, so it changes exactly when the document does.
+ */
+export function titlesNormalized(d: SearchDocument): string {
+  const rest = uniqueSorted(
+    [d.originalTitle ?? "", ...d.editions.map((e) => e.title)]
+      .map(normalizeTitle)
+      .filter((t) => t.length > 0),
+  );
+  const first = normalizeTitle(d.title);
+  return [...new Set([first, ...rest])].filter((t) => t.length > 0).join(" | ");
 }
 
 /** Writes, replaces or removes the search document of one work; returns what happened. */
@@ -367,8 +404,8 @@ export async function writeSearchDocument(
   const { rows } = await sql.query(
     `insert into search_document as s (work_id, index_version, title, title_normalized, creators_normalized,
         languages, identifiers, source_ids, form, access_status, created_earliest, created_latest,
-        published_earliest, published_latest, edition_count, document, tsv, doc_sha256)
-     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, search_tsv($17::jsonb), $18)
+        published_earliest, published_latest, edition_count, document, tsv, doc_sha256, titles_normalized)
+     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, search_tsv($17::jsonb), $18, $19)
      on conflict (work_id) do update set
         index_version = excluded.index_version, title = excluded.title,
         title_normalized = excluded.title_normalized, creators_normalized = excluded.creators_normalized,
@@ -377,7 +414,7 @@ export async function writeSearchDocument(
         created_earliest = excluded.created_earliest, created_latest = excluded.created_latest,
         published_earliest = excluded.published_earliest, published_latest = excluded.published_latest,
         edition_count = excluded.edition_count, document = excluded.document, tsv = excluded.tsv,
-        doc_sha256 = excluded.doc_sha256, built_at = now()
+        doc_sha256 = excluded.doc_sha256, titles_normalized = excluded.titles_normalized, built_at = now()
       where s.doc_sha256 is distinct from excluded.doc_sha256 or s.index_version <> excluded.index_version
      returning work_id`,
     [
@@ -399,6 +436,7 @@ export async function writeSearchDocument(
       JSON.stringify(d),
       JSON.stringify(built.parts),
       built.sha256,
+      built.titlesNormalized,
     ],
   );
   return rows.length > 0 ? "written" : "unchanged";

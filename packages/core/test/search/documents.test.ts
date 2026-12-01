@@ -79,8 +79,9 @@ async function documentSet(db: Sql) {
       index_version: number;
       tsv: string;
       document: unknown;
+      titles_normalized: string;
     }>(
-      "select work_id::text, doc_sha256, index_version, tsv::text as tsv, document from search_document order by work_id",
+      "select work_id::text, doc_sha256, index_version, tsv::text as tsv, document, titles_normalized from search_document order by work_id",
     )
   ).rows;
 }

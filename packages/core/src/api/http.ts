@@ -1,0 +1,219 @@
+// M03-T02 versioned JSON API over node:http (ADR-002: the modular monolith serves its own API; the
+// web workspace of M03-T05 is a client of it). Doc IV: versioned paths, opaque cursors, explicit
+// error codes and a correlation id on every response.
+//
+//   GET /api/v1/search?q=…[&limit=][&cursor=][&language=][&published_from=][&published_to=]
+//                       [&form=][&access_status=][&source=]
+//       language, form, access_status and source take several values, repeated or comma-separated.
+//   GET /api/v1/health
+//
+// Every response is JSON with `correlation_id`; errors are {error: {code, message, field?}}. The
+// request log records method, path, status, time and correlation id, never the query string.
+
+import { randomUUID } from "node:crypto";
+import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
+import type { Database } from "../platform/db.ts";
+import { SEARCH_INDEX_VERSION } from "../search/documents.ts";
+import {
+  SEARCH_API_VERSION,
+  SearchError,
+  type SearchFilters,
+  type SearchRequest,
+  search,
+} from "../search/query.ts";
+
+export type ApiErrorCode =
+  | "invalid_query"
+  | "invalid_filter"
+  | "invalid_cursor"
+  | "invalid_parameter"
+  | "not_found"
+  | "method_not_allowed"
+  | "unavailable"
+  | "internal_error";
+
+const STATUS: Record<ApiErrorCode, number> = {
+  invalid_query: 400,
+  invalid_filter: 400,
+  invalid_cursor: 400,
+  invalid_parameter: 400,
+  not_found: 404,
+  method_not_allowed: 405,
+  unavailable: 503,
+  internal_error: 500,
+};
+
+export class ApiError extends Error {
+  readonly code: ApiErrorCode;
+  readonly field: string | undefined;
+  constructor(code: ApiErrorCode, message: string, field?: string) {
+    super(message);
+    this.name = "ApiError";
+    this.code = code;
+    this.field = field;
+  }
+}
+
+export interface RequestLogEntry {
+  correlation_id: string;
+  method: string;
+  path: string;
+  status: number;
+  ms: number;
+  error?: string;
+}
+
+export interface ApiOptions {
+  db: Database;
+  /** One entry per request; defaults to a JSON line on stdout. */
+  log?: (entry: RequestLogEntry) => void;
+}
+
+/** A caller's correlation id is kept when it is a plain token; otherwise a new one is made. */
+const CORRELATION_ID = /^[A-Za-z0-9._:-]{8,128}$/;
+export const CORRELATION_HEADER = "x-correlation-id";
+
+const SCALAR = ["q", "limit", "cursor", "published_from", "published_to"] as const;
+const LIST = ["language", "form", "access_status", "source"] as const;
+const KNOWN = new Set<string>([...SCALAR, ...LIST]);
+
+function integer(params: URLSearchParams, name: string, code: "invalid_parameter" | "invalid_filter") {
+  const v = params.get(name);
+  if (v === null) return undefined;
+  if (!/^-?\d{1,6}$/.test(v)) throw new ApiError(code, `${name} must be a whole number`, name);
+  return Number(v);
+}
+
+/** The search request a query string stands for; every problem is an ApiError naming its parameter. */
+export function parseSearchParams(params: URLSearchParams): SearchRequest {
+  for (const name of new Set(params.keys())) {
+    if (!KNOWN.has(name)) throw new ApiError("invalid_parameter", `unknown parameter "${name}"`, name);
+    if ((SCALAR as readonly string[]).includes(name) && params.getAll(name).length > 1)
+      throw new ApiError("invalid_parameter", `"${name}" may be given once`, name);
+  }
+  const list = (name: string) =>
+    params
+      .getAll(name)
+      .flatMap((v) => v.split(","))
+      .map((v) => v.trim())
+      .filter((v) => v.length > 0);
+  const filters: SearchFilters = {};
+  const languages = list("language");
+  if (languages.length > 0) filters.languages = languages;
+  const forms = list("form");
+  if (forms.length > 0) filters.forms = forms;
+  const access = list("access_status");
+  if (access.length > 0) filters.accessStatuses = access;
+  const sources = list("source");
+  if (sources.length > 0) filters.sources = sources;
+  const from = integer(params, "published_from", "invalid_filter");
+  if (from !== undefined) filters.publishedFrom = from;
+  const to = integer(params, "published_to", "invalid_filter");
+  if (to !== undefined) filters.publishedTo = to;
+  return {
+    q: params.get("q") ?? "",
+    limit: integer(params, "limit", "invalid_parameter"),
+    cursor: params.get("cursor"),
+    filters,
+  };
+}
+
+/** PostgreSQL errors that mean the database is unreachable or the query ran out of time. */
+function unavailable(e: unknown): boolean {
+  const code = (e as { code?: unknown })?.code;
+  if (typeof code === "string" && (code === "57014" || code.startsWith("08") || code === "57P03"))
+    return true;
+  return /ECONNREFUSED|ECONNRESET|Connection terminated|timeout exceeded/i.test(
+    String((e as Error)?.message),
+  );
+}
+
+function send(res: ServerResponse, status: number, body: unknown, extra: Record<string, string> = {}) {
+  const text = JSON.stringify(body);
+  res.writeHead(status, {
+    "content-type": "application/json; charset=utf-8",
+    "content-length": Buffer.byteLength(text),
+    "cache-control": "no-store",
+    "x-content-type-options": "nosniff",
+    ...extra,
+  });
+  res.end(res.req.method === "HEAD" ? undefined : text);
+}
+
+export function createApiHandler(options: ApiOptions) {
+  const log =
+    options.log ?? ((e: RequestLogEntry) => console.log(JSON.stringify({ event: "api.request", ...e })));
+  return async (req: IncomingMessage, res: ServerResponse): Promise<void> => {
+    const t0 = performance.now();
+    const given = req.headers[CORRELATION_HEADER];
+    const correlationId = typeof given === "string" && CORRELATION_ID.test(given) ? given : randomUUID();
+    res.setHeader("X-Correlation-Id", correlationId);
+    const url = new URL(req.url ?? "/", "http://localhost");
+    let status = 500;
+    let errorCode: string | undefined;
+    try {
+      const route = url.pathname.replace(/\/+$/, "");
+      const routes: Record<string, () => Promise<unknown>> = {
+        "/api/v1/search": async () => ({
+          ...(await search(options.db, parseSearchParams(url.searchParams))),
+          correlation_id: correlationId,
+        }),
+        "/api/v1/health": async () => {
+          const r = await options.db.query<{ n: number }>("select count(*)::int as n from search_document");
+          return {
+            status: "ok",
+            api_version: SEARCH_API_VERSION,
+            index_version: SEARCH_INDEX_VERSION,
+            documents: r.rows[0]?.n ?? 0,
+            correlation_id: correlationId,
+          };
+        },
+      };
+      const handler = routes[route];
+      if (!handler) throw new ApiError("not_found", `no resource at ${url.pathname}`);
+      if (req.method !== "GET" && req.method !== "HEAD")
+        throw new ApiError("method_not_allowed", `${req.method} is not allowed; use GET`);
+      const body = await handler();
+      status = 200;
+      send(res, status, body);
+    } catch (e) {
+      let err: ApiError;
+      if (e instanceof ApiError) err = e;
+      else if (e instanceof SearchError) err = new ApiError(e.code, e.message, e.field);
+      else if (unavailable(e))
+        err = new ApiError("unavailable", "the catalogue is unavailable; try again later");
+      else
+        err = new ApiError(
+          "internal_error",
+          "the request failed; quote the correlation id when reporting it",
+        );
+      status = STATUS[err.code];
+      errorCode = err.code;
+      const body = {
+        error: { code: err.code, message: err.message, ...(err.field ? { field: err.field } : {}) },
+        correlation_id: correlationId,
+      };
+      send(res, status, body, err.code === "method_not_allowed" ? { allow: "GET, HEAD" } : {});
+      if (err.code === "internal_error" || err.code === "unavailable")
+        console.error(
+          JSON.stringify({ event: "api.error", correlation_id: correlationId, error: String(e) }),
+        );
+    } finally {
+      log({
+        correlation_id: correlationId,
+        method: req.method ?? "",
+        path: url.pathname,
+        status,
+        ms: Math.round(performance.now() - t0),
+        ...(errorCode ? { error: errorCode } : {}),
+      });
+    }
+  };
+}
+
+export function createApiServer(options: ApiOptions): Server {
+  const handler = createApiHandler(options);
+  return createServer((req, res) => {
+    void handler(req, res);
+  });
+}

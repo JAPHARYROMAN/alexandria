@@ -125,6 +125,17 @@ export function normalizeIdentifier(type: IdentifierType, raw: string): string {
   }
 }
 
+/** ISBN-13 → ISBN-10, or null when there is none (only the 978 prefix has ISBN-10 forms). */
+export function isbn13to10(isbn13: string): string | null {
+  const d = normalizeIdentifier("isbn13", isbn13);
+  if (!d.startsWith("978")) return null;
+  const core = d.slice(3, 12);
+  let sum = 0;
+  for (let i = 0; i < 9; i++) sum += Number(core[i]) * (10 - i);
+  const check = (11 - (sum % 11)) % 11;
+  return core + (check === 10 ? "X" : String(check));
+}
+
 /** ISBN-10 → ISBN-13 (978 prefix), for matching across sources that use either form. */
 export function isbn10to13(isbn10: string): string {
   const core = `978${normalizeIdentifier("isbn10", isbn10).slice(0, 9)}`;

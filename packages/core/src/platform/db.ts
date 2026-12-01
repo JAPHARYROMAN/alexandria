@@ -2,6 +2,7 @@
 // driver. ADR-003: PGlite (in-process PostgreSQL) for unit/contract tests and
 // local development; real PostgreSQL through node-postgres (M01-T12).
 import { PGlite } from "@electric-sql/pglite";
+import { pg_trgm } from "@electric-sql/pglite/contrib/pg_trgm";
 import pg from "pg";
 
 export type Row = Record<string, unknown>;
@@ -52,7 +53,11 @@ export interface OpenOptions {
 }
 
 export async function openPglite(options: OpenOptions = {}): Promise<Database> {
-  const pg = options.dataDir ? await PGlite.create({ dataDir: options.dataDir }) : await PGlite.create();
+  // pg_trgm is the one contrib extension the schema uses (0007); PostgreSQL ships it in contrib.
+  const extensions = { pg_trgm };
+  const pg = options.dataDir
+    ? await PGlite.create({ dataDir: options.dataDir, extensions })
+    : await PGlite.create({ extensions });
   const db: Database = {
     driver: "pglite",
     inTransaction: false,
