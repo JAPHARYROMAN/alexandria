@@ -591,6 +591,119 @@ describe("harvest gates and failures (M02-T05)", () => {
   });
 });
 
+describe("stale plans and pre-filled bounds (M02-T05)", () => {
+  test("another worker commits between a step's plan and its commit: the stale commit writes nothing", async () => {
+    const ref = await setup();
+    const { db } = await setup();
+    try {
+      await harvest(ref.db, "stale", SUBJECT_COHORT);
+      await createCohort(
+        db,
+        HARVESTER,
+        SOURCE,
+        "stale",
+        SUBJECT_COHORT,
+        openLibrarySource(recordedTransport()),
+      );
+      // Every other plan, a second worker commits one step first: the same step, planned from the same state.
+      let plans = 0;
+      let interleaved = 0;
+      const run = await runHarvest(db, {
+        source: openLibrarySource(recordedTransport()),
+        cohortId: "stale",
+        beforeTransaction: async () => {
+          if (plans++ % 2 !== 0) return;
+          const other = await runHarvest(db, {
+            source: openLibrarySource(recordedTransport()),
+            cohortId: "stale",
+            maxTransitions: 1,
+          });
+          interleaved += other.transitions;
+        },
+      });
+      assert.equal(run.status, "completed");
+      assert.ok(interleaved >= 20, `only ${interleaved} interleaved commits`);
+      assert.deepEqual(await snapshot(db), await snapshot(ref.db));
+      await assertAuditChains(db);
+    } finally {
+      await ref.db.close();
+      await db.close();
+    }
+  });
+
+  test("a step planned before the kill switch does not commit after the cohort pauses", async () => {
+    const { db, adminId } = await setup();
+    try {
+      const admin = await loadActor(db, adminId);
+      await createCohort(
+        db,
+        HARVESTER,
+        SOURCE,
+        "late",
+        SUBJECT_COHORT,
+        openLibrarySource(recordedTransport()),
+      );
+      let stale: Transition | null = null;
+      const run = await runHarvest(db, {
+        source: openLibrarySource(recordedTransport()),
+        cohortId: "late",
+        beforeTransaction: async (t) => {
+          if (stale || t.step !== "observe") return;
+          stale = { ...t };
+          // The kill switch lands, and another worker pauses the cohort, while this step is in flight.
+          await disableSource(db, admin, SOURCE, "test: kill switch during a step");
+          const other = await runHarvest(db, {
+            source: openLibrarySource(recordedTransport()),
+            cohortId: "late",
+          });
+          assert.equal(other.status, "paused");
+        },
+      });
+      assert.equal(run.status, "paused");
+      assert.ok(stale, "an observe step was planned");
+      const trail = await db.query<{ action: string; subject: string }>(
+        "select action, details->>'subject' as subject from audit_event where action like 'harvest.%' order by id",
+      );
+      assert.equal(trail.rows.at(-1)?.action, "harvest.pause", "nothing committed after the pause");
+      const item = await db.query<{ status: string }>(
+        "select status from harvest_item where cohort_id = 'late' and external_id = $1",
+        [(stale as Transition).subject],
+      );
+      assert.equal(item.rows[0]?.status, "pending", "the stale observation was not written");
+    } finally {
+      await db.close();
+    }
+  });
+
+  test("a stream whose bound is already filled is closed without a request", async () => {
+    const { db } = await setup();
+    try {
+      // The directed work fills maxWorks before the subject stream is reached.
+      const def: CohortDefinition = {
+        subjects: ["incunabula"],
+        works: ["OL104736W"],
+        maxWorks: 1,
+        maxEditionsPerWork: 0,
+        maxRequests: 10,
+      };
+      const { run, transport } = await harvest(db, "filled", def);
+      assert.equal(run.status, "completed");
+      assert.deepEqual(transport.calls, [
+        "https://openlibrary.org/works/OL104736W.json",
+        "https://openlibrary.org/authors/OL18916A.json",
+      ]);
+      const cursor = await db.query("select stream, pages_committed, done from harvest_cursor");
+      assert.deepEqual(cursor.rows, [{ stream: "subject:incunabula", pages_committed: 0, done: true }]);
+      const audit = await db.query<{ reason: string }>(
+        "select details->>'reason' as reason from audit_event where action = 'harvest.page'",
+      );
+      assert.deepEqual(audit.rows, [{ reason: "cohort bound reached before listing" }]);
+    } finally {
+      await db.close();
+    }
+  });
+});
+
 describe("process kill on PostgreSQL (M02-T05)", { skip: PG_URL ? false : "needs DATABASE_URL" }, () => {
   test("a worker process SIGKILLed inside and after every transition; replay equals an uninterrupted run", async (t) => {
     const def: CohortDefinition = { ...PRINCIPIA_COHORT, maxEditionsPerWork: 3 };

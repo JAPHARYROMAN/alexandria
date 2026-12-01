@@ -85,6 +85,11 @@ export interface HarvestOptions<Scope> {
   source: HarvestSource<Scope>;
   cohortId: string;
   actor?: Actor;
+  /**
+   * Test hook: runs after a step is planned (and its request, if any, made) and before its transaction
+   * opens; lets a test commit another worker's step in between, so this one commits on a stale plan.
+   */
+  beforeTransaction?: (t: Transition) => void | Promise<void>;
   /** Test hook: runs inside each step's transaction just before commit; throwing rolls the step back. */
   beforeCommit?: (t: Transition) => void | Promise<void>;
   /** Test hook: runs after each step commits; throwing simulates a crash after the commit. */
@@ -265,6 +270,7 @@ class Harvest<Scope> {
     write: (tx: Sql, c: CohortRow) => Promise<void>,
     requests = 0,
   ): Promise<StepResult> {
+    await this.#o.beforeTransaction?.(t);
     const applied = await this.#db.transaction(async (tx) => {
       const c = await this.#cohort(tx, true);
       if (c.status !== "running" || !(await guard(tx))) return false;

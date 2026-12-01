@@ -11,6 +11,8 @@ const HTTP = `${T}/http-transport.test.ts`;
 const SRC = `${T}/source-transport.test.ts`;
 const OL = `${S}/connectors/open-library`;
 const OLT = `${T}/open-library.test.ts`;
+const HV = `${S}/harvest.ts`;
+const HVT = `${T}/harvest.test.ts`;
 
 const MUTATIONS = [
   [
@@ -242,6 +244,91 @@ const MUTATIONS = [
     "m = null;",
     "packages/core/test/catalogue/historical-date.test.ts",
   ],
+  // M02-T05: bounded harvest (cursor, guards, gates, rights, bounds, reuse).
+  // Not listed: the completion guard (#complete). The planner proposes completion only when it has
+  // read no open item and no open cursor, and nothing opens work after that; the guard covers only a
+  // concurrent commit landing between those two reads, which no deterministic test can interleave.
+  [
+    "harvest transition guard ignored",
+    HV,
+    'if (c.status !== "running" || !(await guard(tx))) return false;',
+    'if (c.status !== "running") return false;',
+    HVT,
+  ],
+  [
+    "harvest commits while the cohort is paused",
+    HV,
+    'if (c.status !== "running" || !(await guard(tx))) return false;',
+    "if (!(await guard(tx))) return false;",
+    HVT,
+  ],
+  [
+    "harvest cursor checkpoint not persisted",
+    HV,
+    "set checkpoint = $3, done = $4,",
+    "set checkpoint = case when false then $3 else checkpoint end, done = $4,",
+    HVT,
+  ],
+  [
+    "harvest source_record reuse dropped (on conflict)",
+    HV,
+    "on conflict (source_id, external_id) do nothing returning id::text",
+    "returning id::text",
+    HVT,
+  ],
+  [
+    "harvest item admission not idempotent",
+    HV,
+    "on conflict (cohort_id, external_id) do nothing returning seq",
+    "returning seq",
+    HVT,
+  ],
+  [
+    "harvest request budget gate removed",
+    HV,
+    "else if (c.requests_used + 1 > c.definition.maxRequests)",
+    "else if (false)",
+    HVT,
+  ],
+  [
+    "harvest kill switch ignored (source status)",
+    HV,
+    'if (s.status !== "approved") reason',
+    "if (false) reason",
+    HVT,
+  ],
+  [
+    "harvest rights evaluation not recorded",
+    HV,
+    "values ($1, $2, $3, $4, $5, $6) on conflict (source_record_id, action) do nothing",
+    "select $1::uuid, $2::text, $3::boolean, $4::text, $5::uuid[], $6::text where false",
+    HVT,
+  ],
+  ["harvest rights denial ignored", HV, "if (!rights.allowed) {", "if (false) {", HVT],
+  [
+    "harvest acquire rights ignored",
+    HV,
+    't.to = acquire.allowed ? "acquisition_authorized" : "external_only";',
+    't.to = "acquisition_authorized";',
+    HVT,
+  ],
+  [
+    "harvest listing bound removed",
+    HV,
+    "const take = page.refs.slice(0, remaining);",
+    "const take = page.refs;",
+    HVT,
+  ],
+  ["harvest bounded stream not closed before listing", HV, "if (remaining <= 0) {", "if (false) {", HVT],
+  [
+    "harvest job idempotency key not stable",
+    HV,
+    // biome-ignore lint/suspicious/noTemplateCurlyInString: literal source text the mutation looks for
+    "idempotencyKey: `harvest:${c.source_id}:${cohortId}:${c.definition_sha256}`,",
+    // biome-ignore lint/suspicious/noTemplateCurlyInString: literal replacement source text
+    "idempotencyKey: `harvest:${c.source_id}:${cohortId}:${Date.now()}`,",
+    HVT,
+  ],
 ];
 
 const status = () =>
@@ -255,7 +342,9 @@ console.log(
 );
 console.log(`# Database: ${process.env.DATABASE_URL ? "real PostgreSQL (DATABASE_URL)" : "PGlite"}`);
 let survived = 0;
-for (const [name, file, find, replace, test] of MUTATIONS) {
+// Optional argument: run only mutations whose name contains it (for iteration; evidence runs use all).
+const only = process.argv[2];
+for (const [name, file, find, replace, test] of MUTATIONS.filter(([n]) => !only || n.includes(only))) {
   const original = readFileSync(file, "utf8");
   const count = original.split(find).length - 1;
   if (count !== 1) {
