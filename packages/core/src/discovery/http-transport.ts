@@ -39,7 +39,8 @@ export const systemResolver: Resolver = async (hostname) =>
   (await lookup(hostname, { all: true, verbatim: true })).map((a) => a.address);
 
 export type TransportEvent =
-  | { type: "request"; url: string; address: string; port: number; attempt: number; at: number }
+  // at: when the request is handed to the network; slot: the start the rate limiter granted it.
+  | { type: "request"; url: string; address: string; port: number; attempt: number; at: number; slot: number }
   | { type: "response"; url: string; status: number; bytes: number; ms: number }
   | { type: "retry"; url: string; reason: string; delayMs: number }
   | { type: "blocked"; url: string; reason: string };
@@ -92,8 +93,12 @@ export class RateLimiter {
     }
   }
 
-  /** Waits for a concurrency slot and the next start time; returns a release function. */
-  async acquire(): Promise<() => void> {
+  /**
+   * Waits for a concurrency slot and the next start time; returns a release function that also
+   * carries the start it was given (`startedAt`, performance.now()). Starts are at least one interval
+   * apart: each is `>=` the previous start plus the interval.
+   */
+  async acquire(): Promise<LimiterRelease> {
     // A released slot is handed directly to the first waiter (#active is not decremented), so a
     // caller arriving between the release and the waiter's resumption cannot take it as well.
     if (this.#active >= this.#maxConcurrency) await new Promise<void>((r) => this.#waiting.push(r));
@@ -110,10 +115,11 @@ export class RateLimiter {
     // Timers may fire a fraction of a millisecond early; re-check until the slot is reached.
     for (let wait = this.#nextStart - performance.now(); wait > 0; wait = this.#nextStart - performance.now())
       await sleep(Math.ceil(wait));
-    this.#nextStart = performance.now() + this.#intervalMs;
+    const startedAt = performance.now();
+    this.#nextStart = startedAt + this.#intervalMs;
     stamped();
     let released = false;
-    return () => {
+    const release = () => {
       if (released) return;
       released = true;
       // Hand the slot over only while it is within the (possibly lowered) cap.
@@ -121,8 +127,12 @@ export class RateLimiter {
       if (next) next();
       else this.#active--;
     };
+    return Object.assign(release, { startedAt });
   }
 }
+
+/** Gives a limiter slot back; `startedAt` is the start the limiter granted (performance.now()). */
+export type LimiterRelease = (() => void) & { readonly startedAt: number };
 
 const limiters = new Map<string, RateLimiter>();
 
@@ -431,6 +441,7 @@ export class HttpTransport implements SourceTransport {
         port: t.port,
         attempt,
         at: performance.now(),
+        slot: release.startedAt,
       });
       const started = performance.now();
       const raw = await this.#request(u, t);

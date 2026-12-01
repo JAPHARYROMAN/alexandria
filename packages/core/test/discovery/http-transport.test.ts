@@ -417,12 +417,20 @@ describe("per-source rate limiter", () => {
     if (concurrent) await Promise.all(Array.from({ length: 60 }, () => t.get(at("/ok"))));
     else for (let i = 0; i < 60; i++) await t.get(at("/ok"));
     const arrivals = origin.arrivals.slice(before).map((a) => a.at);
-    const sends = events.flatMap((e) => (e.type === "request" ? [e.at] : []));
+    const requests = events.flatMap((e) => (e.type === "request" ? [e] : []));
+    const sends = requests.map((e) => e.at);
+    const slots = requests.map((e) => e.slot);
     assert.equal(arrivals.length, 60);
     assert.equal(sends.length, 60);
     const span = (arrivals.at(-1) ?? 0) - (arrivals[0] ?? 0);
     return {
       ratePerMinute: (59 / span) * 60_000,
+      // Slots granted closer than the interval (compared as next >= previous + interval, as the
+      // limiter computes it, so float rounding of a subtraction cannot hide or invent a violation).
+      earlySlots: slots.slice(1).filter((s, i) => s < (slots[i] ?? 0) + 50).length,
+      // Requests handed to the network more than 5 ms after their slot.
+      lateSends: requests.filter((e) => e.at - e.slot > 5).length,
+      maxSlotToSend: Math.max(...requests.map((e) => e.at - e.slot)),
       minSendGap: Math.min(...gapsOf(sends)),
       minArrivalGap: Math.min(...gapsOf(arrivals)),
       // Shortest span of 11 consecutive arrivals (10 intervals).
@@ -436,15 +444,21 @@ describe("per-source rate limiter", () => {
       const m = await measured(concurrent);
       // Acceptance: the rate the server measured over the run.
       assert.ok(m.ratePerMinute <= 1200, `measured ${m.ratePerMinute.toFixed(1)} requests/min at the server`);
-      // The limiter's own guarantee: no two sends closer than the interval.
-      assert.ok(m.minSendGap >= 50, `minimum send gap ${m.minSendGap.toFixed(2)} ms`);
+      // The limiter's own guarantee, exactly: every start at least one interval after the previous.
+      assert.equal(m.earlySlots, 0, "starts granted closer than the 50 ms interval");
+      // Sends follow their slot with nothing awaited in between, so two sends are never closer than
+      // the interval by more than scheduling noise. (The send stamp is taken after acquire() resumes:
+      // CI measured a send gap of 49.99 ms while the slots held, D-08, so send gaps are not asserted
+      // exactly.) A database round trip between slot and send, the M02 review regression, delays
+      // most sends by the hook's 0-22 ms; a GC pause may delay one or two.
+      assert.ok(m.lateSends <= 2, `${m.lateSends} of 60 sends more than 5 ms after their slot`);
       // Arrival stamps share the test's event loop, so under load one stamp can be delayed by tens of
       // ms and the next single gap look near zero (seen: 1.01 ms under the parallel verify run, while
       // the send gaps held). Ten intervals bound that error: any 11 consecutive arrivals must span at
       // least 400 ms of the 500 ms the limiter spaces them by; unspaced they would arrive within a few ms.
       assert.ok(m.minArrivalSpan10 >= 400, `11 arrivals within ${m.minArrivalSpan10.toFixed(2)} ms`);
       console.log(
-        `# ${label}: ${m.ratePerMinute.toFixed(1)}/min at server; min send gap ${m.minSendGap.toFixed(2)} ms; min arrival gap ${m.minArrivalGap.toFixed(2)} ms; min 10-interval span ${m.minArrivalSpan10.toFixed(2)} ms`,
+        `# ${label}: ${m.ratePerMinute.toFixed(1)}/min at server; min send gap ${m.minSendGap.toFixed(2)} ms; max slot-to-send ${m.maxSlotToSend.toFixed(3)} ms; min arrival gap ${m.minArrivalGap.toFixed(2)} ms; min 10-interval span ${m.minArrivalSpan10.toFixed(2)} ms`,
       );
     });
   }
