@@ -420,13 +420,13 @@ Template: assignment, commit, requirements, changed paths, commands, results, ma
 - **Shared source records.** Source records are shared by every cohort of a source, so per-cohort effects are tracked per cohort (`harvest_item.settled`) and a `settle` step catches up a cohort whose shared work another cohort finalized. Sequential cohorts never need it (tested).
 - **Lock mode.** The step guard locks the source record `FOR NO KEY UPDATE`. `FOR UPDATE` also blocked other cohorts' foreign-key checks and hung the new two-connection test.
 - **Quota order.** The quota unit is reserved before the rate-limiter slot. In between, a database round trip shifted sends closer than the interval (35 ms at 50 ms under load); this was introduced by the first fix and caught by the rate test.
-- **CI (D-08), fixed.** The PostgreSQL job failed on the first two pushes. CI now reports failing tests as public check-run annotations (`2afbb0b`), which named the cause: a rate-limiter test stamped sends after the limiter resumed them and saw 49.99 ms at a 50 ms interval. The limiter was right; the test now checks its granted starts exactly (`7141af4`).
+- **CI (D-08), fixed.** The PostgreSQL job failed on the first two pushes. CI now reports failing tests as public check-run annotations (`2afbb0b`), which named the cause: a rate-limiter test stamped sends after the limiter resumed them and saw 49.99 ms at a 50 ms interval. The limiter was right; the test now checks its granted starts exactly (`7141af4`). Both CI jobs passed on `90507d3`.
 - **Open (D-07, low):** a harvest job dead-lettered by `claim()` leaves its cohort `running` without a job; recover with `pauseCohort` and `resumeCohort`.
 - **Not re-audited:** the corrections in `345acea`.
 - **Maturity:** both auditors and the CEA find L3 the right level; nothing above it is claimed.
 
 **Decisions for the founder**
 1. M02 sign-off.
-2. Approval to push `7141af4` and its records commit, so CI confirms the D-08 fix.
+2. (Done: pushed through `90507d3`; CI green.)
 3. Whether to keep the live catalogue as the M03 working set (M03-T07 needs one).
 4. C-14 and C-15 remain open.
