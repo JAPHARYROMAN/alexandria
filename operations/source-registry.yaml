@@ -15,7 +15,7 @@ sources:
     approval_record: "Founder chat reply \"Approve as written\" to the question \"Approve the proposed Open Library operating envelope?\" (recorded by CEA)"
     live_request_preconditions:
     - "MET 2026-12-01: the founder supplied a project contact for the User-Agent. It is set at run time (ALEXANDRIA_HTTP_CONTACT) and deliberately not stored in the repository"
-    - "OPEN: Open Library use-case registration submitted by or for the founder"
+    - "MET 2026-12-01: the founder reported submitting the Open Library use-case registration (chat: \"Submitted, start M02-T06\"), the Google Form linked from the API page: https://docs.google.com/forms/d/1119CgdEWHtaAy2lOpUmtbe4S-w6xhJUin-nqP7Bl1XQ/edit. Submission is reported, not independently confirmed; Open Library does not review or approve individual cases"
     policy_urls:
     - {url: "https://openlibrary.org/developers/api", page_date: 2026-11-25, retrieved: 2026-12-01T05:19:04Z}
     - {url: "https://openlibrary.org/developers/licensing", page_date: 2021-06-27, retrieved: 2026-12-01T05:19:06Z}

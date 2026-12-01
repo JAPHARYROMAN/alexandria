@@ -17,11 +17,12 @@ import {
   enqueueHarvest,
   HARVEST_JOB_KIND,
   harvestJobHandler,
+  resumeCohort,
   runHarvest,
   type Transition,
 } from "../../src/discovery/harvest.ts";
 import { disableSource } from "../../src/discovery/source-registry.ts";
-import { loadActor, systemActor } from "../../src/identity/authz.ts";
+import { ANONYMOUS, AuthorizationError, loadActor, systemActor } from "../../src/identity/authz.ts";
 import type { Database, Sql } from "../../src/platform/db.ts";
 import { freshDb, freshPostgres, insertPrincipal, PG_URL } from "../helpers.ts";
 import { approveOpenLibrary, openLibrarySource, recordedTransport } from "./fixtures/harvest-fixtures.ts";
@@ -83,6 +84,7 @@ const TABLES = [
   "audit_event",
   "outbox_event",
   "job",
+  "source_request_day",
 ];
 
 async function rowCounts(db: Sql): Promise<Record<string, number>> {
@@ -698,6 +700,125 @@ describe("stale plans and pre-filled bounds (M02-T05)", () => {
         "select details->>'reason' as reason from audit_event where action = 'harvest.page'",
       );
       assert.deepEqual(audit.rows, [{ reason: "cohort bound reached before listing" }]);
+    } finally {
+      await db.close();
+    }
+  });
+});
+
+describe("per-source daily quota and resume (M02-T06)", () => {
+  /** A low ceiling for the test; the approved envelope's is 10,000. */
+  const setCeiling = (db: Sql, n: number) =>
+    db.query("update source set daily_request_budget = $1 where id = 'open-library'", [n]);
+  const usedToday = async (db: Sql) =>
+    (
+      await db.query<{ requests: number }>(
+        "select requests from source_request_day where source_id = 'open-library' and day = (now() at time zone 'utc')::date",
+      )
+    ).rows[0]?.requests ?? 0;
+
+  test("the source's daily quota pauses every cohort of that source at the ceiling, before the request", async () => {
+    const { db } = await setup();
+    try {
+      await setCeiling(db, 6);
+      const a = await harvest(db, "quota-a", { ...SUBJECT_COHORT, maxWorks: 1, maxEditionsPerWork: 0 });
+      assert.equal(a.run.status, "completed");
+      assert.equal(a.transport.calls.length, 4); // subject page, the work, its two authors
+      const b = await harvest(db, "quota-b", PRINCIPIA_COHORT);
+      assert.equal(b.run.status, "paused");
+      assert.equal(b.transport.calls.length, 2, "the quota is shared: 6 - 4 = 2 requests left");
+      assert.equal(await usedToday(db), 6);
+      const c = await db.query<{ paused_reason: string }>(
+        "select paused_reason from harvest_cohort where id = 'quota-b'",
+      );
+      assert.match(
+        c.rows[0]?.paused_reason ?? "",
+        /^daily request budget reached for source open-library \(6 of 6 on \d{4}-\d{2}-\d{2} UTC\)$/,
+      );
+    } finally {
+      await db.close();
+    }
+  });
+
+  test("resumed while the quota still holds, the cohort pauses again without a request; on the next UTC day it completes", async () => {
+    const ref = await setup();
+    const { db } = await setup();
+    try {
+      await harvest(ref.db, "next-day", SUBJECT_COHORT);
+      await setCeiling(db, 4);
+      const t = recordedTransport();
+      const source = openLibrarySource(t);
+      const first = await harvest(db, "next-day", SUBJECT_COHORT, t);
+      assert.equal(first.run.status, "paused");
+      const admin = HARVESTER;
+      assert.deepEqual(await resumeCohort(db, admin, "next-day"), { resumed: true });
+      assert.equal((await runHarvest(db, { source, cohortId: "next-day" })).status, "paused");
+      assert.equal(t.calls.length, 4, "no request while the quota holds");
+      // The next UTC day: today's counter becomes yesterday's.
+      await db.query("update source_request_day set day = day - 1");
+      await setCeiling(db, 10_000);
+      assert.deepEqual(await resumeCohort(db, admin, "next-day"), { resumed: true });
+      assert.equal((await runHarvest(db, { source, cohortId: "next-day" })).status, "completed");
+      assert.deepEqual(
+        await resumeCohort(db, admin, "next-day"),
+        { resumed: false },
+        "a completed cohort is not resumed",
+      );
+      const [got, want] = [await snapshot(db), await snapshot(ref.db)];
+      for (const k of ["records", "items", "cursors", "rights"] as const)
+        assert.deepEqual(got[k], want[k], k);
+      assert.equal(got.cohort[0]?.requests_used, want.cohort[0]?.requests_used);
+      const trail = got.trail.filter((e) => e.action === "harvest.pause").length;
+      assert.equal(trail, 2);
+      assert.equal(
+        (await db.query("select 1 from audit_event where action = 'harvest.resume'")).rows.length,
+        2,
+      );
+    } finally {
+      await ref.db.close();
+      await db.close();
+    }
+  });
+
+  test("a request whose step rolls back still counts against the quota", async () => {
+    const { db } = await setup();
+    try {
+      const source = openLibrarySource(recordedTransport());
+      await createCohort(db, HARVESTER, SOURCE, "rollback", PRINCIPIA_COHORT, source);
+      let thrown = false;
+      await assert.rejects(
+        runHarvest(db, {
+          source,
+          cohortId: "rollback",
+          beforeCommit: () => {
+            if (thrown) return;
+            thrown = true;
+            throw new Error("crash inside the first transaction");
+          },
+        }),
+        /crash inside/,
+      );
+      const run = await runHarvest(db, { source, cohortId: "rollback" });
+      assert.equal(run.status, "completed");
+      const c = await db.query<{ requests_used: number }>("select requests_used from harvest_cohort");
+      assert.equal(c.rows[0]?.requests_used, 5);
+      assert.equal(await usedToday(db), 6, "5 committed + 1 sent and rolled back");
+    } finally {
+      await db.close();
+    }
+  });
+
+  test("only an actor allowed to enqueue jobs may create or resume a cohort", async () => {
+    const { db } = await setup();
+    try {
+      const source = openLibrarySource(recordedTransport());
+      await assert.rejects(
+        createCohort(db, ANONYMOUS, SOURCE, "anon", PRINCIPIA_COHORT, source),
+        AuthorizationError,
+      );
+      await createCohort(db, HARVESTER, SOURCE, "anon", PRINCIPIA_COHORT, source);
+      await assert.rejects(resumeCohort(db, ANONYMOUS, "anon"), AuthorizationError);
+      assert.equal((await db.query("select 1 from harvest_cohort")).rows.length, 1);
     } finally {
       await db.close();
     }

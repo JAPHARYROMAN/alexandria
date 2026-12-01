@@ -23,7 +23,7 @@ import { evaluateRights, type RightsAction } from "../admission/rights.ts";
 import { proposeMergeCandidate, resolveWork } from "../catalogue/identity-resolution.ts";
 import { attachIdentifier, createAgent, createEdition, createWork } from "../catalogue/works.ts";
 import { type JobHandler, PermanentJobError } from "../compute/jobs.ts";
-import { type Actor, systemActor } from "../identity/authz.ts";
+import { type Actor, authorize, systemActor } from "../identity/authz.ts";
 import { recordAudit, sha256Json } from "../platform/audit.ts";
 import { maybeOne, one, type Sql } from "../platform/db.ts";
 import {
@@ -135,6 +135,7 @@ export async function createCohort<Scope>(
   definition: CohortDefinition,
   source: HarvestSource<Scope>,
 ): Promise<{ created: boolean }> {
+  authorize(actor, "job.enqueue");
   validateDefinition(definition);
   const caps = source.connector.capabilities;
   if (caps.sourceId !== sourceId)
@@ -180,6 +181,37 @@ export async function createCohort<Scope>(
       details: { sourceId, definitionSha256: sha, connectorVersion: caps.connectorVersion },
     });
     return { created: true };
+  });
+}
+
+/**
+ * Sets a paused cohort running again (e.g. on the next UTC day after its source's daily quota was
+ * reached). The pause reason is not re-checked here: if it still holds, the next step pauses the
+ * cohort again before making any request.
+ */
+export async function resumeCohort(db: Sql, actor: Actor, cohortId: string): Promise<{ resumed: boolean }> {
+  authorize(actor, "job.enqueue");
+  return db.transaction(async (tx) => {
+    const c = await maybeOne<{ status: string; paused_reason: string | null; correlation_id: string }>(
+      tx,
+      "select status, paused_reason, correlation_id::text from harvest_cohort where id = $1 for update",
+      [cohortId],
+    );
+    if (!c) throw new HarvestError(`unknown cohort ${cohortId}`);
+    if (c.status !== "paused") return { resumed: false };
+    await tx.query(
+      "update harvest_cohort set status = 'running', paused_reason = null, updated_at = now() where id = $1",
+      [cohortId],
+    );
+    await recordAudit(tx, {
+      actor,
+      action: "harvest.resume",
+      objectKind: "harvest_cohort",
+      objectId: cohortId,
+      correlationId: c.correlation_id,
+      details: { cohortId, from: "paused", to: "running", pausedReason: c.paused_reason },
+    });
+    return { resumed: true };
   });
 }
 
@@ -351,7 +383,35 @@ class Harvest<Scope> {
       reason = `source ${c.source_id} policy does not permit ${operation}`;
     else if (c.requests_used + 1 > c.definition.maxRequests)
       reason = `request budget reached (${c.requests_used} of ${c.definition.maxRequests})`;
+    else reason = await this.#reserveDailyRequest(c.source_id);
     return reason === null ? null : this.#pause(c, reason);
+  }
+
+  /**
+   * Reserves one unit of the source's daily request quota (UTC day) before a request is sent, in
+   * its own statement so a rolled-back step still counts the request it made. Returns a pause
+   * reason when the approved ceiling is reached. A source without a ceiling is counted only.
+   */
+  async #reserveDailyRequest(sourceId: string): Promise<string | null> {
+    const reserved = await maybeOne<{ requests: number }>(
+      this.#db,
+      `insert into source_request_day as d (source_id, day, requests)
+       select s.id, (now() at time zone 'utc')::date, 1 from source s
+        where s.id = $1 and (s.daily_request_budget is null or s.daily_request_budget >= 1)
+       on conflict (source_id, day) do update set requests = d.requests + 1, updated_at = now()
+        where d.requests < coalesce((select daily_request_budget from source where id = $1), 2147483647)
+       returning requests`,
+      [sourceId],
+    );
+    if (reserved) return null;
+    const q = await one<{ used: number | null; budget: number; day: string }>(
+      this.#db,
+      `select (select requests from source_request_day where source_id = s.id and day = (now() at time zone 'utc')::date) as used,
+              s.daily_request_budget as budget, to_char((now() at time zone 'utc')::date, 'YYYY-MM-DD') as day
+         from source s where s.id = $1`,
+      [sourceId],
+    );
+    return `daily request budget reached for source ${sourceId} (${q.used ?? 0} of ${q.budget} on ${q.day} UTC)`;
   }
 
   async #pause(c: CohortRow, reason: string): Promise<StepResult> {

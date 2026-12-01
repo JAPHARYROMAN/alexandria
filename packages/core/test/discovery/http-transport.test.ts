@@ -351,6 +351,8 @@ describe("per-source rate limiter", () => {
       ratePerMinute: (59 / span) * 60_000,
       minSendGap: Math.min(...gapsOf(sends)),
       minArrivalGap: Math.min(...gapsOf(arrivals)),
+      // Shortest span of 11 consecutive arrivals (10 intervals).
+      minArrivalSpan10: Math.min(...arrivals.slice(10).map((x, i) => x - (arrivals[i] ?? 0))),
     };
   }
 
@@ -362,11 +364,13 @@ describe("per-source rate limiter", () => {
       assert.ok(m.ratePerMinute <= 1200, `measured ${m.ratePerMinute.toFixed(1)} requests/min at the server`);
       // The limiter's own guarantee: no two sends closer than the interval.
       assert.ok(m.minSendGap >= 50, `minimum send gap ${m.minSendGap.toFixed(2)} ms`);
-      // Arrival stamps share the test's event loop, so under load one can be delayed and the
-      // next gap look shorter; this bound only catches gross violations.
-      assert.ok(m.minArrivalGap >= 40, `minimum arrival gap ${m.minArrivalGap.toFixed(2)} ms`);
+      // Arrival stamps share the test's event loop, so under load one stamp can be delayed by tens of
+      // ms and the next single gap look near zero (seen: 1.01 ms under the parallel verify run, while
+      // the send gaps held). Ten intervals bound that error: any 11 consecutive arrivals must span at
+      // least 400 ms of the 500 ms the limiter spaces them by; unspaced they would arrive within a few ms.
+      assert.ok(m.minArrivalSpan10 >= 400, `11 arrivals within ${m.minArrivalSpan10.toFixed(2)} ms`);
       console.log(
-        `# ${label}: ${m.ratePerMinute.toFixed(1)}/min at server; min send gap ${m.minSendGap.toFixed(2)} ms; min arrival gap ${m.minArrivalGap.toFixed(2)} ms`,
+        `# ${label}: ${m.ratePerMinute.toFixed(1)}/min at server; min send gap ${m.minSendGap.toFixed(2)} ms; min arrival gap ${m.minArrivalGap.toFixed(2)} ms; min 10-interval span ${m.minArrivalSpan10.toFixed(2)} ms`,
       );
     });
   }
