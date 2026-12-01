@@ -351,6 +351,14 @@ tasks:
   acceptance:
   - The source registry entry has policy URLs, the retrieval date, permitted operations and limits, and status APPROVED signed by the founder.
   - Until it is approved, the connector code path refuses to run (tested via M01-T11).
+  status: BLOCKED
+  status_notes:
+  - Policy review prepared 2026-12-01 (eight policy URLs, retrieval times, hashes, limits, risks, proposed envelope).
+  - Blocked on B-04, the founder decision. The acceptance needs status APPROVED signed by the founder; CEA cannot approve it.
+  - The connector refusal before approval is already tested (M01-T11, source-registry.test.ts).
+  evidence:
+  - operations/policy-reviews/open-library-2026-12-01.md
+  - verification/evidence/M02/open-library-policy-retrieval-2026-12-01.txt
 - id: M02-T02
   milestone: M02
   requirements: [AX-038.02]

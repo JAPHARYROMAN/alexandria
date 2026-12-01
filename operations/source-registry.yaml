@@ -1,8 +1,43 @@
-# Status remains UNVERIFIED for all sources: no terms-of-use review or founder approval yet (M02-T01).
+# Status is UNVERIFIED for every source without a policy review. Open Library has a review prepared
+# (M02-T01) and is PENDING_FOUNDER_APPROVAL. No source is approved and no connector may run.
 sources:
 - name: Open Library
-  status: UNVERIFIED
-  policy_review: null
+  status: PENDING_FOUNDER_APPROVAL
+  policy_review:
+    document: operations/policy-reviews/open-library-2026-12-01.md
+    evidence: verification/evidence/M02/open-library-policy-retrieval-2026-12-01.txt
+    reviewed_on: 2026-12-01
+    prepared_by: CEA
+    approved_by: null
+    approved_on: null
+    policy_urls:
+    - {url: "https://openlibrary.org/developers/api", page_date: 2026-11-25, retrieved: 2026-12-01T05:19:04Z}
+    - {url: "https://openlibrary.org/developers/licensing", page_date: 2021-06-27, retrieved: 2026-12-01T05:19:06Z}
+    - {url: "https://openlibrary.org/developers/dumps", page_date: 2025-06-10, retrieved: 2026-12-01T05:19:09Z}
+    - {url: "https://openlibrary.org/dev/docs/api/covers", page_date: 2024-08-13, retrieved: 2026-12-01T05:19:11Z}
+    - {url: "https://openlibrary.org/dev/docs/api/search", page_date: 2025-05-07, retrieved: 2026-12-01T05:19:13Z}
+    - {url: "https://openlibrary.org/help/faq/using", page_date: 2021-07-23, retrieved: 2026-12-01T05:19:16Z}
+    - {url: "https://openlibrary.org/robots.txt", page_date: null, retrieved: 2026-12-01T05:19:17Z}
+    - {url: "https://archive.org/about/terms", page_date: 2014-12-31, retrieved: 2026-12-01T05:18:32Z}
+    metadata_licence: none declared; IA asserts no new rights (licensing page); catalogue derived from public-domain library data (FAQ)
+    cover_rights: none stated; display hotlinking only, no bulk download or crawling; excluded from the proposed envelope
+    bulk: monthly dumps (works ~2.9G, editions ~9.2G); APIs are not a bulk backend
+    published_limits: {default: 1 req/s, identified: 3 req/s, covers_by_isbn_oclc_lccn: 100 per IP per 5 min}
+    identification: "User-Agent: <app name> (<contact email or phone>)"
+    open_risks:
+    - IA Terms of Use grant access for scholarship and research purposes only (scope question for production use)
+    - IA Terms forbid collecting personal data; author records need minimisation
+    - robots.txt disallows /search and /api for crawlers, while the docs invite identified API use
+    - no explicit licence; terms may change without notice
+    proposed_envelope:
+      permitted_operations: [discover, index_metadata]
+      allowed_hosts: [openlibrary.org]
+      rate_limit_per_minute: 60
+      max_concurrency: 1
+      daily_request_budget: 10000
+      endpoints: ["/subjects/{s}.json", "/works/{id}.json", "/works/{id}/editions.json", "/authors/{id}.json", "/books/{id}.json", "/isbn/{n}.json"]
+      excluded: ["/search*", "/api/*", HTML pages, covers, full text, dumps]
+      contact: null  # founder to supply a project contact for the User-Agent
   proposed_role: M02 first metadata connector (ADR-004, pending founder approval)
   reachability_probe:
     at: 2026-11-30T14:40Z

@@ -1,6 +1,6 @@
 # CURRENT_STATE
 
-As of 2026-11-30, end of M01 (code at `ab7563f`). Earlier state: `engineering/M00_AUDIT_REPORT.md`.
+As of 2026-12-01: M01 complete (code at `ab7563f`); M02-T01 policy review awaiting the founder. Earlier state: `engineering/M00_AUDIT_REPORT.md`.
 
 ## Implementation
 `packages/core` is a TypeScript modular-monolith core. It runs on PGlite (PostgreSQL 19.0 in WASM) and on real PostgreSQL through node-postgres, and is tested on both. It holds:
@@ -14,7 +14,7 @@ As of 2026-11-30, end of M01 (code at `ab7563f`). Earlier state: `engineering/M0
 - **Authorization:** role-based, with fail-closed signed session tokens. No authentication method exists yet (ADR-005).
 - **Source registry:** import as candidates only, admin approval requiring a complete policy review, and disable as a kill switch.
 
-**Not yet built:** any user interface, HTTP API, search, source connector or harvested data. **No source is active.**
+**Not yet built:** any user interface, HTTP API, search, source connector or harvested data. **No source is active.** Open Library is PENDING_FOUNDER_APPROVAL (`operations/policy-reviews/open-library-2026-12-01.md`).
 
 ## Requirements
 - 20 Doc III paragraphs are **PARTIALLY IMPLEMENTED (L3)**: locally tested, not integrated, not field-validated. See `engineering/ledger.yaml`.
@@ -35,7 +35,7 @@ As of 2026-11-30, end of M01 (code at `ab7563f`). Earlier state: `engineering/M0
 |---|---|
 | M00 | Approved by founder 2026-11-30 |
 | M01 | All 12 tasks VERIFIED WITHIN SCOPE. B-01 was resolved when Docker was started. CI has not run (no remote) |
-| M02 | NOT STARTED. M02-T01 (Open Library policy review) needs founder approval before any harvest |
+| M02 | IN DEVELOPMENT. M02-T01 policy review prepared 2026-12-01 and BLOCKED on the founder decision (B-04). No harvest has run |
 | M03–M13 | NOT STARTED |
 
 ## Not validated
@@ -43,7 +43,7 @@ As of 2026-11-30, end of M01 (code at `ab7563f`). Earlier state: `engineering/M0
 - Next.js
 - Object storage
 - Any hosting provider
-- Any source's terms of use
+- Any source's terms of use as legally reviewed. Open Library's published policies were read on 2026-12-01 (engineering reading, not legal advice); the IA scholarship-and-research scope is open for the founder
 
 ## Prior prototypes
 - Two prototypes outside this repository were audited read-only and not imported.

@@ -40,3 +40,10 @@ Newest last.
 - M01-T07 contention acceptance met: 4 workers x 1,000 jobs, 0 double-claims, 0 lost jobs. A kill test runs on PostgreSQL too.
 - Outbox reordering under concurrent publishers is tested: delivery is late, never lost.
 - CI `verify-postgres` job committed but UNVERIFIED, because there is no remote.
+
+## 2026-12-01 — M02-T01 Open Library policy review (pending founder approval)
+- Review: operations/policy-reviews/open-library-2026-12-01.md.
+- Retrieval evidence: verification/evidence/M02/.
+- Source registry: Open Library set to PENDING_FOUNDER_APPROVAL, with policy URLs, dates, limits, risks and a proposed envelope (discover and index_metadata only; 60 requests/min; openlibrary.org only).
+- Blocker B-04 recorded.
+- No harvest and no application code change.

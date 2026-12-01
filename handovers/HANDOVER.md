@@ -146,3 +146,31 @@ Template: assignment, commit, requirements, changed paths, commands, results, ma
 - C-14: jurisdiction semantics.
 - C-15: whether a disabled source stays searchable.
 - M02-T01: Open Library terms approval before any harvest.
+
+## 2026-12-01 — M02-T01 Open Library policy review (Chief Engineering Agent)
+
+**Assignment**
+- Founder: "Yes, start M02-T01". Scope: review the policies only. Approval is the founder's.
+
+**What was done**
+- Read eight policy sources: seven Open Library pages plus the Internet Archive Terms of Use, which the openlibrary.org footer links to. Each read is recorded with its retrieval time, page date and SHA-256.
+- Made one header probe of a single work record. No rate-limit headers were returned. Nothing was harvested.
+- Wrote the review with risks and a proposed operating envelope: operations/policy-reviews/open-library-2026-12-01.md.
+- Updated the registry entry: status PENDING_FOUNDER_APPROVAL; contact null.
+- Recorded blocker B-04. M02-T01 is BLOCKED on the founder decision.
+
+**Key findings**
+- **Limits:** 1 req/s by default; 3 req/s with an identified User-Agent (app name plus contact).
+- **Bulk:** use the monthly dumps; the APIs are not a bulk backend.
+- **Metadata:** no licence is declared; IA asserts no new rights.
+- **Covers:** display only, with no rights statement. They are excluded from the envelope.
+- **robots.txt:** disallows /search and /api. The proposal therefore selects the cohort through /subjects/{s}.json.
+- **IA Terms (2014):** access is for scholarship and research purposes only, and collecting personal data is forbidden. This is a scope question escalated under Doc II Art. 68.
+
+**Next**
+- The founder approves, amends or rejects the envelope, supplies a User-Agent contact, and decides who submits the use-case form.
+- Meanwhile M02-T02 to T05 (contract, HTTP client, mapper, bounded harvest) can proceed against recorded fixtures, with no live requests.
+
+**Do not assume**
+- That this review is legal advice.
+- That approval would extend to covers, dumps, full text or public display.

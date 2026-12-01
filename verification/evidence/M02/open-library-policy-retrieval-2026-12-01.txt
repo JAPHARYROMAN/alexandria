@@ -1,0 +1,93 @@
+M02-T01 Open Library policy review: retrieval log
+==================================================
+Retrieved by: CEA (Chief Engineering Agent), 2026-12-01 (UTC).
+User-Agent on every automated request: "Alexandria-policy-review/0.1 (policy review; contact pending)".
+No personal contact details were sent. No harvest was run; only the pages below and one record were requested.
+
+Page bodies are not committed (third-party copyrighted text). Hashes identify the exact
+retrieved bytes. Server-rendered pages embed per-request content, so a later fetch may hash
+differently even when the policy text is unchanged; the "page date" is what to compare.
+
+1. Open Library pages (curl, sequential, ~2 s apart)
+---------------------------------------------------
+retrieved_at          url                                            http  bytes  page date (as shown)  sha256
+2026-12-01T05:19:04Z  https://openlibrary.org/developers/api         200   56185  November 25, 2026     14a0946379d8ffd1ed1cf7319080801305ee7c80be1e0704370b7739346376bf
+2026-12-01T05:19:06Z  https://openlibrary.org/developers/licensing   200   40792  June 27, 2021         e4552a5b8d6a72daa6df6ef8172f67984a1680c63705f6afb1ee123f06ca1c4f
+2026-12-01T05:19:09Z  https://openlibrary.org/developers/dumps       200   46580  June 10, 2025         66d6c49d0e7fb96534f0f295956e172adadafe95b085e41cc6080ab3dc1516fe
+2026-12-01T05:19:11Z  https://openlibrary.org/dev/docs/api/covers    200   47414  August 13, 2024       583737950023ce0c21be8e1139ec8890e0cdbe7bbf8b5a7a2e9ab77c2f7b4f0f
+2026-12-01T05:19:13Z  https://openlibrary.org/dev/docs/api/search    200   51787  May 7, 2025           2e9b78cc4bdfaab8b529c529c92cc7c063f7dfee2e60090c45fd9430662cb548
+2026-12-01T05:19:16Z  https://openlibrary.org/help/faq/using         200   44455  July 23, 2021         e50f6eeebb93657f043f06f3f8d7e637bed84a11d83cde9b844f8a7d1665413b
+2026-12-01T05:19:17Z  https://openlibrary.org/robots.txt             200     870  (none)                754a184c81223be4ae26a0f36e84c865e5e42971e884f921f887ecff1da5411e
+
+Statements located in the retrieved text (grep of tag-stripped bodies; paraphrased):
+- developers/api: default limit 1 request per second; 3 requests per second for identified
+  requests. Identification is a User-Agent naming the application plus a contact email or
+  phone, e.g. "MyLibraryApp (contact@example.org)".
+- developers/api: the APIs are not a bulk-data backend or high-traffic commercial
+  infrastructure. For bulk access use the monthly dumps or contact openlibrary@archive.org.
+  Do not scrape or bulk-harvest HTML. A use-case registration form is linked (Google Form).
+- developers/licensing: the Internet Archive asserts no new copyright or proprietary rights
+  over material in the Open Library database. Existing rights issues may affect some
+  contributions in some jurisdictions. No licence is named and no attribution is required.
+- help/faq/using: the catalogue derives from library data dedicated to the public domain.
+  Bulk download is available through the Internet Archive.
+- dev/docs/api/covers: covers are for display on public-facing sites, not bulk download.
+  Do not crawl the covers API. Lookups by ISBN, OCLC or LCCN (any key other than CoverID or
+  OLID) are limited to 100 requests per IP per 5 minutes. Bulk covers are on archive.org.
+  No rights statement is given for cover images.
+- dev/docs/api/search: requesting fields=* is expensive. Response fields are not
+  guaranteed stable, though the most common fields should be safe to depend on.
+- developers/dumps: monthly dumps, mostly tab-separated (type, key, revision, last_modified,
+  JSON). Sizes confirmed in this text: editions ~9.2G, works ~2.9G. Sizes from a web-fetch
+  reading on the same date: authors ~0.5G, all ~12.4G, complete ~29.6G. No licence is stated
+  on the page.
+
+robots.txt (verbatim; machine-directive file):
+User-agent: *
+Disallow: /api
+Disallow: /edit
+Disallow: /account
+Disallow: /merges
+Disallow: /search
+Disallow: /search/publishers
+Disallow: /search/authors
+Disallow: /search/inside
+Disallow: /search/subjects
+Disallow: /search/lists
+Disallow: /advancedsearch
+Disallow: /publishers
+Disallow: /books/add
+Disallow: /qrcode
+Disallow: */borrow*
+Disallow: /*.rdf$
+Sitemap: https://openlibrary.org/static/sitemaps/siteindex.xml.gz
+User-agent groups with "Crawl-delay: 10": Baiduspider, Googlebot (also Disallow /*.rdf$),
+AhrefsBot, meta-externalagent, anthropic-ai, ClaudeBot, openai, ChatGPT, bingbot, Yandex, *bot.
+Observation: the "*" group disallows the /search prefix, which also matches /search.json.
+/works/, /authors/, /books/, /isbn/ and /subjects/ are not disallowed.
+
+2. Internet Archive Terms of Use (linked from the openlibrary.org footer)
+-----------------------------------------------------------------------
+Footer link found 2026-12-01T05:18:34Z on https://openlibrary.org/ -> https://archive.org/about/terms.php
+Page: https://archive.org/about/terms (client-rendered; read in a browser, 2026-12-01T05:18:32Z)
+Section "Terms of Use", dated 31 Dec 2014: 7,935 characters (whitespace-normalised text).
+sha256 of that text = 79de0671fb4480fae81063f7452b4f85957b5aff76da6b5f436687be1c29632c
+Provisions relevant to Alexandria (paraphrased):
+- Access to the Collections is free and is granted for scholarship and research purposes only.
+- Users must not interfere with other users, staff, servers or resources.
+- Use must stay within non-infringing or fair use. Declared licences apply where trusted.
+- Users must not collect or store personal data about anyone, or infringe proprietary rights.
+- Users are asked to cite the Archive in research publications (an academic courtesy request).
+- Material may be removed at rights-holders' request without notice.
+- The Archive may terminate access at its discretion and may modify the terms at any time.
+  Continued use means acceptance of the changes.
+- No warranty of accuracy or availability. Users indemnify the Archive. California law,
+  San Francisco venue, optional arbitration.
+
+3. Response-header probe (one request, no harvest)
+--------------------------------------------------
+2026-12-01T05:18:40Z GET https://openlibrary.org/works/OL104736W.json -> HTTP/1.1 200 OK
+Headers: Server nginx/1.30.8; Content-Type application/json; access-control-allow-origin *;
+access-control-max-age 86400; x-ol-stats "MC 2 0.001 TT 0 0.004"; vary Accept-Encoding.
+No RateLimit-*, X-RateLimit-*, Retry-After or Cache-Control headers were returned.
+The client therefore cannot read its remaining quota and must self-limit.

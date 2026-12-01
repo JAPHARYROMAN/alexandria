@@ -156,6 +156,15 @@ tests:
   evidence: verification/evidence/M01/mutation-checks.txt
   reviewer: null
   limitations: Mutations target the invariants the review found weak; this is not a full mutation-testing sweep.
+- id: M02-V01
+  requirement_ids: [AX-034.01, AX-034.02]
+  fixture: operations/source-registry.yaml with the Open Library review recorded as PENDING_FOUNDER_APPROVAL
+  command: npm run verify
+  expected: The real registry still imports as candidates only; no source becomes approved from file contents; unapproved sources get 0 jobs
+  actual: Exit 0; 87 pass, 4 skipped (real-PostgreSQL tests, DATABASE_URL unset); source-registry.test.ts passes on the updated file (parent 52fa38d)
+  evidence: operations/policy-reviews/open-library-2026-12-01.md; verification/evidence/M02/open-library-policy-retrieval-2026-12-01.txt
+  reviewer: null
+  limitations: Verifies the gate, not the policy reading. The review itself awaits the founder (B-04) and is not legal advice.
 required_fields:
 - id
 - requirement_ids
