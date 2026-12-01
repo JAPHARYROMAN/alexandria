@@ -39,6 +39,7 @@ import { type JobHandler, PermanentJobError } from "../compute/jobs.ts";
 import { type Actor, authorize, systemActor } from "../identity/authz.ts";
 import { recordAudit, sha256Json } from "../platform/audit.ts";
 import { maybeOne, one, type Sql } from "../platform/db.ts";
+import { publish } from "../platform/outbox.ts";
 import {
   type AgentDraft,
   type CanonicalDraft,
@@ -55,6 +56,9 @@ import {
 } from "./connector.ts";
 import { dailyQuotaExhausted } from "./request-quota.ts";
 import { enqueueSourceJob } from "./source-registry.ts";
+
+/** Record states that withhold a record from indexing (as evaluateRights reads them). */
+const WITHHELD: ReadonlySet<string> = new Set(["withdrawn", "restricted", "quarantined"]);
 
 export interface CohortDefinition {
   /** Listing streams of works (source subjects), harvested in order. */
@@ -846,6 +850,26 @@ class Harvest<Scope> {
     if (rows.length !== 1)
       throw new HarvestError(`${t.subject}: source record ${id} is no longer in state ${t.from}`);
     await this.#audit(tx, c, t, "source_record", id, details);
+    // Search documents (M03-T01) are derived from the catalogue: a record newly linked to a work or
+    // edition, or moved into or out of a state that withholds it from indexing, changes its work's
+    // document, so the work is announced in the same transaction.
+    if (col === "work_id" || col === "edition_id" || WITHHELD.has(t.from ?? "") !== WITHHELD.has(t.to)) {
+      const w = await maybeOne<{ id: string | null }>(
+        tx,
+        `select coalesce(sr.work_id, e.work_id)::text as id
+           from source_record sr left join edition e on e.id = sr.edition_id where sr.id = $1`,
+        [id],
+      );
+      if (w?.id)
+        await publish(
+          tx,
+          "work.changed",
+          "work",
+          w.id,
+          { change: "observed", sourceRecordId: id },
+          c.correlation_id,
+        );
+    }
   }
 
   /** Admits a mapped work's creators to the cohort; returns how many were not there yet. */

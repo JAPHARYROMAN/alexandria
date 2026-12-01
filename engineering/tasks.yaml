@@ -500,6 +500,21 @@ tasks:
   acceptance:
   - Drop and rebuild gives a document set identical to the incremental set (hash compare).
   - A rights revocation purges prohibited fields from search_document within one consumer cycle (test).
+  status: VERIFIED WITHIN SCOPE
+  status_notes:
+  - "Migration 0006: search_document (one row per indexable work: query columns, a denormalized jsonb document, a weighted tsvector built by the immutable SQL function search_tsv, and a document hash), search_index_build and search_consumer_state. ADR-006 (accepted within delegated authority)."
+  - "Builder (search/documents.ts): reads only canonical tables and rights evaluations. A work gets a document only while active and indexable (index_metadata, no jurisdiction: any country's denial applies, C-14). Field-level rights: an edition's fields appear only while that edition is indexable; a source record is listed only while it is indexable. Text is indexed once with 'simple' and, for titles, with the stemming configuration of each edition language (ISO 639-1/2 codes mapped to PostgreSQL's built-in configurations; none guessed)."
+  - "Incremental path: outbox consumer search-document on work.changed, rights.decided, rights.revoked and source.changed, delivered in batches (receipts and each affected work rebuilt once, in one transaction; a failing batch falls back to drain, which dead-letters a poison event). Each cycle also re-evaluates works whose rights decisions expired or became effective since the last cycle. Full path: rebuildSearchDocuments (permission search.rebuild) deletes and rebuilds every document in one transaction and records search_index_build and an audit event. tools/m03/search-index.ts runs rebuild, cycle and hash."
+  - The harvest now publishes work.changed ('observed') in a transition's transaction when a record is linked to a work or edition, or enters or leaves withdrawn, restricted or quarantined. Without it, a record linked to an existing work changed no event and the incremental set drifted from a rebuild (shown by a test and a mutation check).
+  - "Acceptance 1 (drop and rebuild = incremental, hash compare): compared after two harvested cohorts with cycles interleaved, after a merge and split, and after edition, record and source-disable rights changes; the stored document equals a fresh build after every commit of a harvest that links to an existing work. On the working set: incremental over 27,257 events = rebuild = second rebuild (997 documents); a rebuild takes 51 s there."
+  - "Acceptance 2 (revocation purges within one consumer cycle): an edition denial removes its title, ISBN and record in one cycle and revoking it restores them; a revoked grant removes a grant-only work; a record denied while its edition is granted leaves on its own; a denial of the work's only work record removes the document; delivered by events alone (time-pass watermark ahead). An expired grant is purged by the next cycle with no event."
+  - Mutation checks 13/13 caught. Earlier runs found four survivors, each closed by a new or sharper test, and one defect (search_index_build.finished_at took the transaction start; fixed).
+  - "Limitations: no query API or ranking yet (M03-T02); pg_trgm not yet enabled (T02). The record state 'indexed' is not used: the presence of a document is the index state. Access status is metadata_only or unknown (access is M04). Snippets and caches do not exist yet, so the purge covers search_document only. The working set is a replay of the M02 live capture (the live database was lost with the test container's tmpfs). Mutation checks were ad hoc on PGlite."
+  evidence:
+  - verification/evidence/M03/search-documents-tests.txt
+  - verification/evidence/M03/search-documents-working-set.txt
+  - verification/evidence/M03/mutation-checks.txt
+  - architecture/decisions/ADR-006-search-documents.md
 - id: M03-T02
   milestone: M03
   requirements: [AX-043, AX-091]

@@ -228,6 +228,15 @@ tests:
   evidence: verification/evidence/M02/review-findings.md; verification/evidence/M02/mutation-checks.txt
   reviewer: independent agent review (6d0a4e3) and re-audit (fc7c43b) + mutation checks; the corrections in 345acea are not re-audited
   limitations: Reviewers are agents of the same model family as the author, not humans. One low remainder is open (D-07). The completion guard is not mutation-tested. The CI PostgreSQL failure (D-08) is not yet explained.
+- id: M03-V01
+  requirement_ids: [AX-091.02, AX-043.02, AX-041.01, AX-100.03]
+  fixture: RECORDED Open Library responses (M02) harvested through the real M02 harvest from the approved registry envelope; catalogue and rights changes made through the real APIs. Working set alexandria_m03_working, an offline replay of the M02-T06 live capture (var/live/m02-t06, 3,311 captured responses)
+  command: npm run verify; DATABASE_URL=postgres://postgres@127.0.0.1:55432/postgres npm run test:pg; node tools/m03/search-index.ts cycle|rebuild on the working set; ad-hoc mutation checks (13)
+  expected: Drop and rebuild gives a document set identical to the incremental set (hash compare); a rights revocation purges prohibited fields from search_document within one consumer cycle
+  actual: "Exit 0. Search tests 6/6 on PGlite and PostgreSQL 19.0; full suite PGlite 218 pass + 5 skipped, PostgreSQL 19.0 224/224. Rebuild = incremental after harvests, a merge and split, and rights and source changes; a harvest linking to an existing work leaves no stale document after any commit; an edition denial removes its title, ISBN and record in one cycle, delivered by events alone. Working set: incremental over 27,257 events = rebuild = second rebuild (997 documents, set sha256 0e50578a…); rebuild 51 s. Mutations 13/13 caught (4 earlier survivors closed by tests)."
+  evidence: verification/evidence/M03/search-documents-tests.txt; verification/evidence/M03/search-documents-working-set.txt; verification/evidence/M03/mutation-checks.txt
+  reviewer: mutation checks (author-chosen, ad hoc)
+  limitations: No independent review yet. Mutation checks on PGlite only and not in the M02 runner. No query side (T02). The working set is a replay of the live capture, not the original live database (lost with the test container's tmpfs). Timings are single runs on one machine.
 required_fields:
 - id
 - requirement_ids

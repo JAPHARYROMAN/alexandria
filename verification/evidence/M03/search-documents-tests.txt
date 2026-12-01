@@ -1,0 +1,40 @@
+M03-T01 acceptance tests — packages/core/test/search/documents.test.ts
+Date: 2026-12-01. Fixtures: RECORDED Open Library responses (M02) harvested through the real M02 harvest;
+catalogue and rights changes made through the real APIs. Tree: HEAD 72645e8 plus the T01 work (committed next, no source change).
+
+PGlite (PostgreSQL 19.0 in WASM): npm run verify
+✔ drop and rebuild gives the incremental document set, through a harvest, a merge, a split, rights changes and a disabled source (35497.9491ms)
+✔ a harvested record that links to an existing work updates that work's document in the next cycle (2818.1349ms)
+✔ a rights revocation purges what it no longer permits within one consumer cycle (8505.2254ms)
+✔ a grant that expires is purged by the next cycle, without any event (3909.8703ms)
+✔ text is tokenized without stemming and, per edition language, with it (5944.5015ms)
+✔ a full rebuild needs search.rebuild and is recorded (2092.4117ms)
+ℹ tests 223
+ℹ pass 218
+ℹ fail 0
+ℹ skipped 5
+verify ec=0
+
+PostgreSQL 19.0 (docker-compose.test.yml): DATABASE_URL=postgres://postgres@127.0.0.1:55432/postgres npm run test:pg
+✔ drop and rebuild gives the incremental document set, through a harvest, a merge, a split, rights changes and a disabled source (21287.3134ms)
+✔ a harvested record that links to an existing work updates that work's document in the next cycle (551.5047ms)
+✔ a rights revocation purges what it no longer permits within one consumer cycle (6399.1408ms)
+✔ a grant that expires is purged by the next cycle, without any event (1986.9296ms)
+✔ text is tokenized without stemming and, per edition language, with it (4799.3669ms)
+✔ a full rebuild needs search.rebuild and is recorded (257.5259ms)
+ℹ tests 224
+ℹ pass 224
+ℹ fail 0
+ℹ skipped 0
+pg ec=0
+
+Acceptance mapping
+- Drop and rebuild = incremental (hash compare): test 1 compares three times: after two harvested cohorts
+  (consumer cycles interleaved every 7th and 3rd commit), after a merge and its split, and after an edition
+  denial, a source-record denial and the source disabled; test 2 compares the stored document with a fresh build after every
+  harvest commit. Also on the working set: search-documents-working-set.txt.
+- Revocation purges prohibited fields within one consumer cycle: test 3 (an edition denial removes its
+  title, ISBN (document and identifier column) and record; revoking it restores them; a grant-only work loses its document
+  when the grant is revoked; a record denied while its edition is granted leaves on its own; a denial on the
+  work's only work record removes the document) with the time-pass watermark ahead, so only events deliver;
+  test 4 (an expired grant is purged by the next cycle with no event).

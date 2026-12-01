@@ -1,0 +1,47 @@
+M03-T01 on the M03 working set — incremental build vs full rebuild
+Date: 2026-12-01. PostgreSQL 19.0 (docker-compose.test.yml, tmpfs), one local machine.
+
+Working set
+- alexandria_m02t06_live (the live M02-T06 database) no longer exists: the test container keeps its
+  data on tmpfs, and the container was stopped (fast shutdown, 16:36 UTC; not by the CEA). Every
+  database in it was lost.
+- The working set was rebuilt offline from the capture of the live run (var/live/m02-t06, outside
+  the repository; no network):
+    node tools/m02/live-cohort.ts replay --db postgres://postgres@127.0.0.1:55432/alexandria_m03_working --capture var/live/m02-t06
+  m02t06-philosophy: completed (17617 transitions, 846 requests)
+  m02t06-mathematics: completed (17150 transitions, 866 requests)
+  m02t06-african-literature: completed (5367 transitions, 810 requests)
+  m02t06-medieval-literature: completed (7957 transitions, 789 requests)
+  replay served 3311 requests from the capture
+- This replay runs the current harvest code (with the M02-end review fixes and the T01 harvest
+  events). The M02-end review recorded that such a replay differs from the live database only by two
+  creators the live run had missed (B-H1); it is the corrected form of the same catalogue.
+- Catalogue: 997 active works, 12,631 editions, 1,647 agents, 14,923 source records; 27,257 outbox
+  events, of which 13,628 are the harvest's work.changed "observed" events added in T01.
+
+Commands and results (DATABASE_URL=postgres://postgres@127.0.0.1:55432/alexandria_m03_working)
+1. node tools/m03/search-index.ts cycle      (incremental: every event of the harvest, batches of 500)
+   {"event":"search.cycle","driver":"postgres","events":27257,"expiryWorks":0,"documents":997,"sha256":"0e50578a48f7343804878c41bb92078b862121e95e5e66a9445c3aa89070a7ff","ms":176173}
+2. node tools/m03/search-index.ts rebuild    (drop and rebuild, one transaction)
+   {"event":"search.rebuild","driver":"postgres","works":997,"editions":12631,"source_records":14923,"documents":997,"sha256":"0e50578a48f7343804878c41bb92078b862121e95e5e66a9445c3aa89070a7ff","ms":51089}
+3. node tools/m03/search-index.ts rebuild    (again)
+   {"event":"search.rebuild","driver":"postgres","works":997,"editions":12631,"source_records":14923,"documents":997,"sha256":"0e50578a48f7343804878c41bb92078b862121e95e5e66a9445c3aa89070a7ff","ms":51985}
+4. node tools/m03/search-index.ts cycle      (nothing pending)
+   {"event":"search.cycle","driver":"postgres","events":0,"expiryWorks":0,"documents":997,"sha256":"0e50578a48f7343804878c41bb92078b862121e95e5e66a9445c3aa89070a7ff","ms":33}
+RESULT: incremental set = rebuilt set = second rebuild (997 documents, set sha256 0e50578a…a7ff).
+
+Documents
+- 997 documents covering 12,631 editions; 997 have at least one identifier; access status
+  metadata_only 997, unknown 0 (no artifacts).
+- Edition languages (works with at least one edition in the language): eng 884, fre 171, ger 138,
+  spa 85, ita 42, por 33, lat 32, und 28; 12 works have no edition language.
+- tsvector length: mean 30.7 lexemes, max 141. Table with indexes: 20 MB.
+- search_index_build: 2 rows, finished_at > started_at in both.
+
+Cost (one machine, not a benchmark): a full rebuild takes about 51 ms per work here, mostly rights
+evaluations (one per work, edition and source record: about 28,500 per rebuild). The incremental
+path took 176 s for the whole harvest history because a work is rebuilt once per batch in which
+it appears.
+
+Limitations: a single run of each command on one machine; the working set is a replay of the live
+capture, not the live database itself.

@@ -451,3 +451,52 @@ Template: assignment, commit, requirements, changed paths, commands, results, ma
 - **T07:** checking that an outbound link answers 200 means one HTML page request to openlibrary.org, which the envelope excludes.
 - **Working set:** whether the live M02 catalogue is M03's working set.
 - **C-14 and C-15:** still open; the conservative readings stay in force.
+
+## 2026-12-01 — M03-T01 derived search documents (Chief Engineering Agent)
+
+**Assignment**
+- M03-T01, first task of M03 after the founder's "M02 approved, start M03" and the four M03 decisions.
+
+**Commits**
+- One commit: migration 0006, `search/documents.ts`, the harvest event, `search.rebuild` permission, tests, `tools/m03/`, ADR-006 and the records. Local only; `4aa4032`, `471f5a0`, `72645e8` and this commit await the founder's push approval.
+
+**What was built**
+- **Migration 0006 and ADR-006:** `search_document`, `search_index_build`, `search_consumer_state`, and the immutable SQL function `search_tsv`.
+- **Builder:** canonical tables and rights evaluations only.
+  - A work is indexed only while it is active and `index_metadata` is allowed, with no jurisdiction, so any country's denial applies (C-14).
+  - Edition fields and source records appear only while each of them is indexable.
+- **Consumer and rebuild:**
+  - The consumer delivers work, rights and source events in batches. A failing batch falls back to `drain` with dead-lettering.
+  - Each cycle also runs a time pass for decisions that expired or became effective.
+  - The rebuild runs in one transaction, is recorded and is audited.
+- **Harvest:** links and withheld-state changes now publish `work.changed` (`observed`).
+
+**Interpretations the founder should know**
+- **The `indexed` record state is not used.** The presence of a work's document is its index state, so the derived index never writes canonical state.
+- **"Prohibited fields"** is read field by field:
+  - an edition's title, language, publisher, dates, identifiers and contributors;
+  - a source record's listing.
+  A denial of the work removes the whole document. Snippets and caches do not exist yet, so `search_document` is the only thing purged.
+- **Rights are evaluated without a jurisdiction** (any country's denial applies). A per-country index is a T02 or later question, if wanted.
+
+**Results**
+- **Tests:** search 6/6 on PGlite and PostgreSQL 19.0. Full suite: PGlite 218 pass + 5 skipped; PostgreSQL 19.0 224/224.
+- **Working set:**
+  - Incremental delivery of 27,257 events equals a rebuild and a second rebuild (997 documents, one set hash).
+  - A rebuild takes 51 s; incremental delivery of the whole history took 176 s.
+- **Mutation checks:** 13/13 caught.
+  - Four earlier survivors showed test gaps: a record linked to an existing work, field-level record rights, events vs the time pass, and a stale split survivor. Each now has a test.
+  - One defect was found: `finished_at` took the transaction start.
+
+**Know this**
+- **The M02 live database is gone.**
+  - The test container keeps its data on tmpfs. It was stopped at 16:36 UTC by a fast shutdown, not by the CEA, and every database in it was lost.
+  - The CEA restarted the container and replayed the capture offline into `alexandria_m03_working`: the same 3,311 responses, the current code, no network.
+  - This replay includes the two creators the live run had missed (B-H1), so the T03 gold set will be labelled against this replay, not the original live database.
+  - Anything stored only in that container is lost whenever it stops. The capture under `var/live/` is the durable source.
+- The search tests' cohort recordings are unchanged.
+- **Harvest event volume:** the harvest now publishes about one `observed` event per linked record, which doubles a harvest's outbox volume.
+
+**Next**
+- M03-T03: commit the gold query set, labelled against `alexandria_m03_working`, before any evaluation.
+- M03-T02: search API, with `pg_trgm` and ranking.

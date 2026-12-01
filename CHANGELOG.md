@@ -98,3 +98,11 @@ Newest last.
 
 ## 2026-12-01 — M02 approved; M03 started
 - The founder approved M02 ("M02 approved, start M03"). M03 (search and work pages, M03-T01 to T07) is in development.
+
+## 2026-12-01 — M03-T01 derived search documents
+- Migration 0006: `search_document` (one derived row per indexable work: query columns, jsonb document, weighted tsvector, hash), `search_index_build`, `search_consumer_state`; SQL function `search_tsv`. ADR-006.
+- `search/documents.ts`: builder with field-level rights (editions and source records appear only while indexable), `simple` plus per-edition-language stemming; outbox consumer `search-document` with batched delivery and a time pass for expiring decisions; full rebuild in one transaction (`search.rebuild`, recorded and audited); `tools/m03/search-index.ts`.
+- Harvest: a transition that links a record to a work or edition, or moves it into or out of a withheld state, publishes `work.changed` (`observed`), so an incremental index cannot drift from a rebuild.
+- Acceptance: drop and rebuild equals the incremental set (tests on PGlite and PostgreSQL 19.0, and on the working set: 997 works, 27,257 events, one set hash); a revocation purges the affected fields within one consumer cycle. 13/13 mutation checks caught; four earlier survivors closed by tests; `search_index_build.finished_at` fixed.
+- The test container's tmpfs lost the M02 live database when the container was stopped; the M03 working set (`alexandria_m03_working`) was rebuilt offline from the live capture.
+- Ledger: AX-091.02 and AX-043.02 are PARTIALLY IMPLEMENTED (L3); AX-041.01 and AX-100.03 are extended.

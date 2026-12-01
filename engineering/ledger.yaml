@@ -1221,13 +1221,14 @@ entries:
 - id: AX-041.01
   status: PARTIALLY IMPLEMENTED
   generation: G1
-  milestones: [M01, M02]
+  milestones: [M01, M02, M03]
   maturity: L3
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   - "M01 ab7563f: suite passes on PGlite and on PostgreSQL 19.0 + 16.16; 16/16 mutation checks caught (verification/evidence/M01/); locally tested, not field-validated"
   - "M02-T05: bounded harvest on RECORDED Open Library data (verification/evidence/M02/harvest-tests.txt, 18/18 on PostgreSQL 19.0; 38 real worker SIGKILLs); 48/48 mutation checks caught (verification/evidence/M02/mutation-checks.txt); full suite PGlite 171 pass + 4 skipped, PostgreSQL 19.0 176/176; no live harvest has run"
   - "M02-end review: two independent read-only agent auditors and a re-audit (verification/evidence/M02/review-findings.md); confirmed findings in scope fixed with regression tests at fc7c43b, 345acea and 0c63a22; 91/93 mutation checks caught on PostgreSQL 19.0 at 345acea (the 2 survivors equivalent mutants; quota mutations 6/6 at 0c63a22) (verification/evidence/M02/mutation-checks.txt); full suite at 0c63a22 PGlite 212 pass + 5 skipped, PostgreSQL 19.0 218/218; maturity stays L3 (no level above it justified)"
+  - "M03-T01: derived search documents (migration 0006, search/documents.ts, ADR-006): incremental consumer and full rebuild give identical document sets in tests (PGlite and PostgreSQL 19.0, full suite PGlite 218 pass + 5 skipped, PostgreSQL 19.0 224/224) and on the M03 working set (997 works, 27,257 events; incremental = rebuild = second rebuild, set sha256 0e50578a…); 13/13 mutation checks caught (verification/evidence/M03/); not yet queried by any API or UI"
   owner: CEA
   blockers: []
   implementation_paths:
@@ -1237,8 +1238,9 @@ entries:
   - db/migrations/0005_m02_review_fixes.sql
   test_ids:
   - packages/core/test/discovery/harvest.test.ts
+  - packages/core/test/search/documents.test.ts
   limitations:
-  - Transactional, audited transitions implemented for candidate → metadata_accepted → identity_resolved | identity_unresolved → external_only | acquisition_authorized, and to quarantined and restricted; rights evaluations are recorded separately (observation_rights) and no state publishes anything. Policy review, fetch in progress, processed, indexed, published, deferred, withdrawn and superseded have no transitions yet (M03/M04). Tested on recorded Open Library data only.
+  - Transactional, audited transitions implemented for candidate → metadata_accepted → identity_resolved | identity_unresolved → external_only | acquisition_authorized, and to quarantined and restricted; rights evaluations are recorded separately (observation_rights). Since M03-T01 a transition that links a record to a work or edition, or moves it into or out of withdrawn, restricted or quarantined, publishes work.changed ('observed') for the search index. The 'indexed' state is not used (a search document's presence is the index state, ADR-006). Policy review, fetch in progress, processed, published, deferred, withdrawn and superseded have no transitions yet (M04). Tested on recorded Open Library data and a replay of the live capture.
 - id: AX-041.02
   status: PARTIALLY IMPLEMENTED
   generation: G1
@@ -1307,14 +1309,22 @@ entries:
   owner: null
   blockers: []
 - id: AX-043.02
-  status: NOT STARTED
+  status: PARTIALLY IMPLEMENTED
   generation: G1
   milestones: [M03]
-  maturity: L0
+  maturity: L3
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
-  owner: null
+  - "M03-T01: derived search documents (migration 0006, search/documents.ts, ADR-006): incremental consumer and full rebuild give identical document sets in tests (PGlite and PostgreSQL 19.0, full suite PGlite 218 pass + 5 skipped, PostgreSQL 19.0 224/224) and on the M03 working set (997 works, 27,257 events; incremental = rebuild = second rebuild, set sha256 0e50578a…); 13/13 mutation checks caught (verification/evidence/M03/); not yet queried by any API or UI"
+  owner: CEA
   blockers: []
+  implementation_paths:
+  - packages/core/src/search/documents.ts
+  - db/migrations/0006_search_document.sql
+  test_ids:
+  - packages/core/test/search/documents.test.ts
+  limitations:
+  - "The CPU-first index side exists: PostgreSQL full-text vectors (weighted title, creators, editions, publishers) and metadata indexes (identifiers, languages, sources, publication range) over deduplicated works. Trigram matching, ranking, filters and the query API are M03-T02; no semantic search."
 - id: AX-043.03
   status: NOT STARTED
   generation: G1
@@ -2644,14 +2654,23 @@ entries:
   owner: null
   blockers: []
 - id: AX-091.02
-  status: NOT STARTED
+  status: PARTIALLY IMPLEMENTED
   generation: G1–G2
   milestones: [M03]
-  maturity: L0
+  maturity: L3
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
-  owner: null
+  - "M03-T01: derived search documents (migration 0006, search/documents.ts, ADR-006): incremental consumer and full rebuild give identical document sets in tests (PGlite and PostgreSQL 19.0, full suite PGlite 218 pass + 5 skipped, PostgreSQL 19.0 224/224) and on the M03 working set (997 works, 27,257 events; incremental = rebuild = second rebuild, set sha256 0e50578a…); 13/13 mutation checks caught (verification/evidence/M03/); not yet queried by any API or UI"
+  owner: CEA
   blockers: []
+  implementation_paths:
+  - packages/core/src/search/documents.ts
+  - db/migrations/0006_search_document.sql
+  - tools/m03/search-index.ts
+  test_ids:
+  - packages/core/test/search/documents.test.ts
+  limitations:
+  - "Implemented: field normalization, tokenization by language (simple plus per-edition-language stemming), permitted-field extraction with field-level rights, derived search documents with an index version, atomic full rebuilds and incremental updates from outbox events, and purge of prohibited fields on rights change within one consumer cycle. Not yet: extracted full text (no artifacts until M04), snippets and caches (none exist), publication to a separate index (PostgreSQL only, ADR-002), query side (M03-T02)."
 - id: AX-091.03
   status: NOT STARTED
   generation: G1–G2
@@ -2937,20 +2956,23 @@ entries:
 - id: AX-100.03
   status: PARTIALLY IMPLEMENTED
   generation: G1–G4
-  milestones: [M01, M04]
+  milestones: [M01, M04, M03]
   maturity: L3
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   - "M01 ab7563f: suite passes on PGlite and on PostgreSQL 19.0 + 16.16; 16/16 mutation checks caught (verification/evidence/M01/); locally tested, not field-validated"
+  - "M03-T01: derived search documents (migration 0006, search/documents.ts, ADR-006): incremental consumer and full rebuild give identical document sets in tests (PGlite and PostgreSQL 19.0, full suite PGlite 218 pass + 5 skipped, PostgreSQL 19.0 224/224) and on the M03 working set (997 works, 27,257 events; incremental = rebuild = second rebuild, set sha256 0e50578a…); 13/13 mutation checks caught (verification/evidence/M03/); not yet queried by any API or UI"
   owner: CEA
   blockers: []
   implementation_paths:
   - packages/core/src/admission/rights.ts
   - packages/core/src/platform/outbox.ts
+  - packages/core/src/search/documents.ts
   test_ids:
   - packages/core/test/admission/rights.test.ts
+  - packages/core/test/search/documents.test.ts
   limitations:
-  - rights.revoked event emitted atomically; downstream purge consumers (search, caches, exports) are M03+.
+  - "rights.decided and rights.revoked are emitted atomically (M01). Since M03-T01 the search index consumes them: a rights change removes or restores the affected fields of search documents within one consumer cycle, and expiring decisions are picked up by time. Previews, downloads, exports and mirrors do not exist yet (M04+); no reporting or contact route yet."
 - id: AX-101.01
   status: NOT STARTED
   generation: G1–G4

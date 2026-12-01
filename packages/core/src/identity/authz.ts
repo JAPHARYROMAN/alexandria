@@ -30,6 +30,7 @@ export const PERMISSIONS = {
   "source.disable": ["admin"],
   "job.enqueue": ["admin"],
   "queue.pause": ["admin"],
+  "search.rebuild": ["admin"],
   "role.grant": ["admin"],
 } as const satisfies Record<string, readonly Role[]>;
 
@@ -40,6 +41,7 @@ export const SYSTEM_PERMISSIONS: ReadonlySet<Permission> = new Set<Permission>([
   "catalogue.contribute",
   "job.enqueue",
   "queue.pause",
+  "search.rebuild",
 ]);
 
 export class AuthorizationError extends Error {
