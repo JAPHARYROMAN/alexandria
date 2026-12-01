@@ -37,6 +37,7 @@ import {
   runHarvest,
 } from "../../packages/core/src/discovery/harvest.ts";
 import type { TransportEvent } from "../../packages/core/src/discovery/http-transport.ts";
+import { dailyQuotaHook } from "../../packages/core/src/discovery/request-quota.ts";
 import {
   approveSource,
   disableSource,
@@ -329,7 +330,8 @@ async function replay(): Promise<void> {
   const dir = need("capture");
   const db = await openDb(need("db"));
   await setUp(db);
-  const t = new FixtureTransport();
+  // Replayed requests count against the replay database's daily quota, as live ones do.
+  const t = new FixtureTransport(undefined, dailyQuotaHook(db, SOURCE));
   for (const r of readJsonl<Captured>(`${dir}/requests.jsonl`)) {
     if (r.status === undefined || !r.sha256) continue; // failed requests were retried and captured later
     t.set(r.url, {
@@ -411,7 +413,9 @@ async function snapshot(db: Sql) {
       `select e.action, e.details->>'cohortId' as cohort, e.details->>'subject' as subject, e.details->>'from' as "from",
               e.details->>'to' as "to" from audit_event e where e.action like 'harvest.%' order by e.id`,
     ),
-    cohorts: await q("select id, status, requests_used, paused_reason from harvest_cohort order by id"),
+    // requests_used is compared separately: since the M02 review it counts calls reserved before they
+    // are made, so a run restarted inside a transaction counts the repeated call (B-L1/B-L2).
+    cohorts: await q("select id, status, paused_reason from harvest_cohort order by id"),
   };
 }
 
@@ -430,6 +434,18 @@ async function compare(): Promise<void> {
       console.log(`${k.padEnd(8)} ${same ? "EQUAL" : "DIFFERENT"} ${size}`);
     }
     console.log(`counts: ${JSON.stringify(x.counts)}`);
+    for (const [label, db] of [
+      ["db", a],
+      ["against", b],
+    ] as const) {
+      const r = await db.query<{ calls: number; units: number }>(
+        `select (select coalesce(sum(requests_used), 0)::int from harvest_cohort) as calls,
+                (select coalesce(sum(requests), 0)::int from source_request_day) as units`,
+      );
+      console.log(
+        `${label}: connector calls reserved ${r.rows[0]?.calls}; daily quota units ${r.rows[0]?.units} (not compared)`,
+      );
+    }
     const dupes = await a.query<{ n: number }>(
       "select count(*)::int as n from (select 1 from source_record group by source_id, external_id having count(*) > 1) d",
     );
@@ -608,7 +624,18 @@ async function report(): Promise<void> {
       `listing entries admitted: ${p?.admitted ?? 0} of ${p?.listed ?? 0} listed over ${p?.n ?? 0} pages; the other ${(p?.listed ?? 0) - (p?.admitted ?? 0)} were beyond a cohort bound or already admitted (the page audit does not separate the two)`,
     );
     say(
-      `observations reused from an earlier cohort (no request, no new source_record): ${await one("select count(*)::int as n from audit_event where action = 'harvest.observe' and details->>'reused' = 'true'")} of ${await one("select count(*)::int as n from harvest_item where status = 'observed'")} observed items`,
+      `observations reused from an earlier cohort by fetch step (no request, no new source_record): ${await one("select count(*)::int as n from audit_event where action = 'harvest.observe' and details->>'reused' = 'true'")} of ${await one("select count(*)::int as n from harvest_item where status = 'observed'")} observed items`,
+    );
+    // Editions carried by a listing page are deduplicated at insert, without a "reused" audit, so the
+    // line above undercounts sharing (M02 review B-L7). This counts it from the data.
+    const shared = await db.query<{ record_kind: string; n: number }>(
+      `select record_kind, count(*)::int as n from (
+         select sr.record_kind, sr.id from source_record sr join harvest_item i on i.source_record_id = sr.id
+          group by sr.record_kind, sr.id having count(distinct i.cohort_id) > 1) s
+        group by record_kind order by record_kind`,
+    );
+    say(
+      `source records shared by two or more cohorts (one row each): ${shared.rows.reduce((n, r) => n + r.n, 0)} (${shared.rows.map((r) => `${r.record_kind} ${r.n}`).join(", ") || "none"})`,
     );
     say(
       `resolutions matched to an existing canonical entity (no new row): ${outcomes.rows.filter((r) => r.outcome === "matched").reduce((n, r) => n + r.n, 0)} of ${outcomes.rows.reduce((n, r) => n + r.n, 0)}`,

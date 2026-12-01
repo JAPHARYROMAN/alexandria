@@ -1,7 +1,8 @@
 // Open Library endpoints permitted by the founder-approved policy envelope
 // (operations/policy-reviews/open-library-2026-12-01.md §4, approved 2026-12-01).
 // Anything else (/search*, /api/*, HTML pages, covers) is refused before a
-// request is made, by the connector and by the fixture recorder.
+// request is made, by the connector and by the fixture recorder; the transport
+// applies the same check to every redirect hop before following it.
 
 export const OL_ORIGIN = "https://openlibrary.org";
 

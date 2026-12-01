@@ -308,7 +308,7 @@ function checks<S>(): Record<ContractCheck, Check<S>> {
             );
             for (const [i, p] of page.payloads.entries())
               f.expect(
-                isDeepStrictEqual(p.ref, page.refs[i]),
+                p === null || isDeepStrictEqual(p.ref, page.refs[i]),
                 `total ${total}: page ${pages} payload ${i} is not for ref ${i}`,
               );
           }
@@ -449,6 +449,17 @@ function checks<S>(): Record<ContractCheck, Check<S>> {
       await expectConnectorError(f, "transport policy refusal", () => c.fetch(ref), "policy");
       t.failNext({ status: 500, body: "error" });
       await expectConnectorError(f, "list on 500", () => c.list(h.scope, null), "transient");
+      // A network failure in the transport (no response at all) stays a retryable ConnectorError
+      // (M02 review: a connector rethrowing it raw passed every earlier check).
+      for (const [label, call] of [
+        ["fetch on a network failure", () => c.fetch(ref)],
+        ["list on a network failure", () => c.list(h.scope, null)],
+      ] as const) {
+        t.failNext(new ConnectorError("transient", "connection reset (contract probe)"));
+        await expectConnectorError(f, label, call, "transient", (e) =>
+          f.expect(e.retryable, `${label} must be retryable`),
+        );
+      }
       // The connector recovers after faults.
       f.expect((await c.fetch(ref)).status === "ok", "fetch did not recover after faults");
     },
@@ -470,10 +481,14 @@ function checks<S>(): Record<ContractCheck, Check<S>> {
       t.failNext({ status: 503, body: "unavailable" });
       const bad = await run("503");
       f.expect(bad !== null && bad.status !== "ok", "503 reported as ok");
+      // A 4xx probe is not healthy either (M02 review: "ok on 4xx" passed every earlier check).
+      t.failNext({ status: 404, body: "not found" });
+      const missing = await run("404");
+      f.expect(missing !== null && missing.status !== "ok", "404 reported as ok");
       t.failNext(new ConnectorError("transient", "connection refused"));
       const down = await run("network failure");
       f.expect(down !== null && down.status !== "ok", "network failure reported as ok");
-      for (const r of [ok, bad, down])
+      for (const r of [ok, bad, missing, down])
         f.expect(r === null || r.detail.trim().length > 0, "health report without detail");
     },
   };

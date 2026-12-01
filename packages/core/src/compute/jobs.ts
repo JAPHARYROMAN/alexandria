@@ -287,7 +287,12 @@ export interface HandlerOutcome {
   effects?: (tx: Sql) => Promise<void>;
 }
 
-export type JobHandler = (job: Job) => Promise<HandlerOutcome>;
+export interface HandlerContext {
+  /** Aborted when a heartbeat finds the lease lost: the handler should stop before its next effect. */
+  signal: AbortSignal;
+}
+
+export type JobHandler = (job: Job, context?: HandlerContext) => Promise<HandlerOutcome>;
 
 export class PermanentJobError extends Error {}
 
@@ -316,21 +321,24 @@ export async function runOnce(db: Sql, o: RunOnceOptions): Promise<RunOnceOutcom
     return { status: "failed", jobId: job.id, next };
   }
   let lost = false;
+  const abort = new AbortController();
+  const loseLease = () => {
+    lost = true;
+    abort.abort();
+  };
   const timer = setInterval(
     () => {
       heartbeat(db, job.id, lease, o.leaseSeconds).then(
         (ok) => {
-          if (!ok) lost = true;
+          if (!ok) loseLease();
         },
-        () => {
-          lost = true;
-        },
+        () => loseLease(),
       );
     },
     o.heartbeatEveryMs ?? Math.max(50, (o.leaseSeconds * 1000) / 3),
   );
   try {
-    const outcome = await handler(job);
+    const outcome = await handler(job, { signal: abort.signal });
     if (lost) return { status: "lease_lost", jobId: job.id };
     const ok = await complete(db, job.id, lease, outcome.result, outcome.effects);
     return ok ? { status: "succeeded", jobId: job.id } : { status: "lease_lost", jobId: job.id };

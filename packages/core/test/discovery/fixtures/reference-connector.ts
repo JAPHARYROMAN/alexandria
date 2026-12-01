@@ -22,6 +22,7 @@ import {
   type SourcePayload,
   type SourceTransport,
   sha256Hex,
+  type TransportResponse,
   type WorkDraft,
 } from "../../../src/discovery/connector.ts";
 import type { ContractHarness } from "../../../src/discovery/connector-contract.ts";
@@ -47,6 +48,9 @@ export const MUTANTS = {
   health_throws: "health",
   isbn_on_work: "draft_wellformed",
   bad_capabilities: "capabilities",
+  // Added after the M02-end review found both passing every check.
+  raw_error_on_network_failure: "error_classes",
+  health_ok_on_4xx: "health",
 } as const;
 export type Mutant = keyof typeof MUTANTS;
 
@@ -120,7 +124,14 @@ export class ReferenceConnector implements Connector<ReferenceScope> {
   }
 
   async fetch(ref: RecordRef): Promise<FetchResult> {
-    const res = await this.#t.get(`${BASE}/api/works/${encodeURIComponent(ref.externalId)}.json`);
+    let res: TransportResponse;
+    try {
+      res = await this.#t.get(`${BASE}/api/works/${encodeURIComponent(ref.externalId)}.json`);
+    } catch (e) {
+      if (this.#mutant === "raw_error_on_network_failure")
+        throw new Error(`network: ${(e as Error).message}`);
+      throw e;
+    }
     const observedAt = res.retrievedAt;
     if (res.status === 404 || res.status === 410)
       return {
@@ -265,7 +276,8 @@ export class ReferenceConnector implements Connector<ReferenceScope> {
     const probe = async (): Promise<HealthReport> => {
       const res = await this.#t.get(`${BASE}/status`);
       const latencyMs = Math.round(performance.now() - started);
-      if (res.status === 200) return { status: "ok", checkedAt, latencyMs, detail: "status endpoint 200" };
+      if (res.status === 200 || (this.#mutant === "health_ok_on_4xx" && res.status < 500))
+        return { status: "ok", checkedAt, latencyMs, detail: `status endpoint ${res.status}` };
       return {
         status: res.status >= 500 ? "down" : "degraded",
         checkedAt,

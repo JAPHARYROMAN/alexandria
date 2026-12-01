@@ -1,17 +1,19 @@
 // M02-T03 outbound HTTP client (AX-039.02, AX-103): the only way connectors
 // reach the network. For every hop of every request it:
-//   1. checks the scheme, refuses credentials in URLs, and checks host[:port]
-//      against the source's allowlist (exact match, no wildcards);
+//   1. checks the scheme, refuses credentials in URLs, checks host[:port]
+//      against the source's allowlist (exact match, no wildcards), and applies
+//      the connector's endpoint policy (GetOptions.permit) to the URL;
 //   2. resolves the name itself and checks EVERY returned address against the
 //      address policy (public unicast only), refusing the host if any answer
 //      is private, loopback, link-local or otherwise special;
 //   3. connects to the vetted IP literal (TLS still verifies the hostname), so a
 //      second DNS answer cannot swap in a private address (rebinding);
 //   4. sends an identifying User-Agent and no cookies or credentials;
-//   5. enforces a whole-attempt deadline and a body-size cap (compressed and
-//      decompressed);
+//   5. enforces a deadline on DNS resolution and another on the request (until
+//      the response is complete), and a body-size cap (compressed and
+//      decompressed); a redirect's body is never read;
 //   6. takes a slot from the per-source rate limiter (redirects and retries
-//      included).
+//      included), then calls beforeRequest (the source's daily quota).
 // Redirects are followed manually up to a limit. 429 honours Retry-After when
 // it is short enough to wait; 5xx, timeouts and network errors are retried with
 // jittered exponential backoff a bounded number of times. When retries run out,
@@ -23,7 +25,13 @@ import { isIP } from "node:net";
 import { setTimeout as sleep } from "node:timers/promises";
 import zlib from "node:zlib";
 import { type AddressPolicy, PUBLIC_ONLY } from "./address-policy.ts";
-import { ConnectorError, type SourceTransport, type TransportResponse } from "./connector.ts";
+import {
+  ConnectorError,
+  type GetOptions,
+  parseRetryAfter,
+  type SourceTransport,
+  type TransportResponse,
+} from "./connector.ts";
 
 export type Resolver = (hostname: string) => Promise<string[]>;
 
@@ -44,27 +52,52 @@ export type TransportEvent =
  * so timer lateness never lets two requests start closer than the interval.
  */
 export class RateLimiter {
-  readonly ratePerMinute: number;
-  readonly maxConcurrency: number;
-  readonly intervalMs: number;
+  #ratePerMinute = 0;
+  #maxConcurrency = 1;
+  #intervalMs = 0;
   #nextStart = 0;
   #active = 0;
   readonly #waiting: Array<() => void> = [];
   #reservation: Promise<void> = Promise.resolve();
 
   constructor(ratePerMinute: number, maxConcurrency = 1) {
+    this.reconfigure(ratePerMinute, maxConcurrency);
+  }
+
+  get ratePerMinute(): number {
+    return this.#ratePerMinute;
+  }
+  get maxConcurrency(): number {
+    return this.#maxConcurrency;
+  }
+  get intervalMs(): number {
+    return this.#intervalMs;
+  }
+
+  /**
+   * Applies new approved limits to this limiter in place, so every transport sharing it (built
+   * before or after the change) runs under the same limits. Takes effect from the next start.
+   */
+  reconfigure(ratePerMinute: number, maxConcurrency = 1): void {
     if (!(ratePerMinute > 0) || !Number.isFinite(ratePerMinute)) throw new Error("ratePerMinute must be > 0");
     if (!Number.isSafeInteger(maxConcurrency) || maxConcurrency < 1)
       throw new Error("maxConcurrency must be >= 1");
-    this.ratePerMinute = ratePerMinute;
-    this.maxConcurrency = maxConcurrency;
-    this.intervalMs = 60_000 / ratePerMinute;
+    this.#ratePerMinute = ratePerMinute;
+    this.#maxConcurrency = maxConcurrency;
+    this.#intervalMs = 60_000 / ratePerMinute;
+    // A raised cap admits waiters at once.
+    while (this.#active < this.#maxConcurrency && this.#waiting.length > 0) {
+      this.#active++;
+      this.#waiting.shift()?.();
+    }
   }
 
   /** Waits for a concurrency slot and the next start time; returns a release function. */
   async acquire(): Promise<() => void> {
-    if (this.#active >= this.maxConcurrency) await new Promise<void>((r) => this.#waiting.push(r));
-    this.#active++;
+    // A released slot is handed directly to the first waiter (#active is not decremented), so a
+    // caller arriving between the release and the waiter's resumption cannot take it as well.
+    if (this.#active >= this.#maxConcurrency) await new Promise<void>((r) => this.#waiting.push(r));
+    else this.#active++;
     // Starts are serialized: each caller waits until the previous one has stamped its own
     // start (in its own continuation), so a delayed resumption can never let the next
     // caller start less than one interval after it.
@@ -77,25 +110,30 @@ export class RateLimiter {
     // Timers may fire a fraction of a millisecond early; re-check until the slot is reached.
     for (let wait = this.#nextStart - performance.now(); wait > 0; wait = this.#nextStart - performance.now())
       await sleep(Math.ceil(wait));
-    this.#nextStart = performance.now() + this.intervalMs;
+    this.#nextStart = performance.now() + this.#intervalMs;
     stamped();
     let released = false;
     return () => {
       if (released) return;
       released = true;
-      this.#active--;
-      this.#waiting.shift()?.();
+      // Hand the slot over only while it is within the (possibly lowered) cap.
+      const next = this.#active <= this.#maxConcurrency ? this.#waiting.shift() : undefined;
+      if (next) next();
+      else this.#active--;
     };
   }
 }
 
 const limiters = new Map<string, RateLimiter>();
 
-/** One limiter per source per process, replaced if the approved limits change. */
+/** One limiter per source per process; changed approved limits are applied to it in place. */
 export function sourceLimiter(sourceId: string, ratePerMinute: number, maxConcurrency = 1): RateLimiter {
   const existing = limiters.get(sourceId);
-  if (existing && existing.ratePerMinute === ratePerMinute && existing.maxConcurrency === maxConcurrency)
+  if (existing) {
+    if (existing.ratePerMinute !== ratePerMinute || existing.maxConcurrency !== maxConcurrency)
+      existing.reconfigure(ratePerMinute, maxConcurrency);
     return existing;
+  }
   const created = new RateLimiter(ratePerMinute, maxConcurrency);
   limiters.set(sourceId, created);
   return created;
@@ -109,8 +147,9 @@ const EMAIL = /^[^\s@()<>;,]+@[^\s@()<>;,]+\.[^\s@()<>;,]+$/;
 export function buildUserAgent(version: string, contact: string): string {
   if (!/^\d+\.\d+(\.\d+)?$/.test(version)) throw new Error(`bad User-Agent version "${version}"`);
   const c = contact.trim();
-  let ok = EMAIL.test(c);
-  if (!ok && /^https:\/\//.test(c)) {
+  // Visible ASCII only: a control or non-ASCII character would make Node refuse the header.
+  let ok = /^[\x21-\x7e]+$/.test(c) && EMAIL.test(c);
+  if (!ok && /^https:\/\/[\x21-\x7e]+$/.test(c)) {
     try {
       ok = new URL(c).protocol === "https:" && !/[\s()]/.test(c);
     } catch {
@@ -159,6 +198,12 @@ export interface HttpTransportOptions {
   /** Defaults to PUBLIC_ONLY. Tests may widen it to reach a local fault server; production never does. */
   addressPolicy?: AddressPolicy;
   observer?: (e: TransportEvent) => void;
+  /**
+   * Called before every HTTP request (each attempt and each redirect hop), after the rate-limiter
+   * slot is taken and before anything is sent. Throwing stops the request: transportForSource uses
+   * it to reserve one unit of the source's daily request quota per request actually sent.
+   */
+  beforeRequest?: (url: string) => Promise<void>;
 }
 
 interface Vetted {
@@ -181,13 +226,19 @@ const DEFAULT_PORT: Record<string, number> = { "https:": 443, "http:": 80 };
 class AttemptTimeout extends Error {}
 class BodyTooLarge extends Error {}
 
-export function parseRetryAfter(value: string | null, now: Date = new Date()): number | null {
-  if (value === null) return null;
-  const t = value.trim();
-  if (/^\d+$/.test(t)) return Number(t);
-  const at = Date.parse(t);
-  if (Number.isNaN(at)) return null;
-  return Math.max(0, (at - now.getTime()) / 1000);
+export { parseRetryAfter };
+
+/** Resolves `p`, or rejects with AttemptTimeout after `ms` (the losing promise stays handled). */
+async function within<T>(p: Promise<T>, ms: number, message: string): Promise<T> {
+  let timer: NodeJS.Timeout | undefined;
+  const deadline = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new AttemptTimeout(message)), ms);
+  });
+  try {
+    return await Promise.race([p, deadline]);
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 function header(v: string | string[] | undefined): string | null {
@@ -201,6 +252,13 @@ function classify(e: unknown): ConnectorError {
   if (e instanceof BodyTooLarge) return new ConnectorError("policy", e.message);
   const code = (e as { code?: string })?.code ?? "";
   const message = `${code ? `${code}: ` : ""}${(e as Error)?.message ?? String(e)}`;
+  // A header Node refuses to send (e.g. a control character in the User-Agent) fails every retry alike.
+  if (
+    code === "ERR_INVALID_CHAR" ||
+    code === "ERR_HTTP_INVALID_HEADER_VALUE" ||
+    code === "ERR_INVALID_HTTP_TOKEN"
+  )
+    return new ConnectorError("policy", `request refused before sending: ${message}`);
   if (/CERT|TLS|SSL|SELF_SIGNED|UNABLE_TO_VERIFY|HOSTNAME|ALTNAME/.test(code))
     return new ConnectorError("policy", `TLS verification failed: ${message}`);
   if (code.startsWith("Z_") || code === "ERR_ZLIB")
@@ -210,7 +268,8 @@ function classify(e: unknown): ConnectorError {
 
 export class HttpTransport implements SourceTransport {
   readonly sourceId: string;
-  readonly #o: Required<Omit<HttpTransportOptions, "observer">> & Pick<HttpTransportOptions, "observer">;
+  readonly #o: Required<Omit<HttpTransportOptions, "observer" | "beforeRequest">> &
+    Pick<HttpTransportOptions, "observer" | "beforeRequest">;
   readonly #allowed: Set<string>;
   readonly #agents = {
     http: new http.Agent({ keepAlive: true }),
@@ -258,12 +317,12 @@ export class HttpTransport implements SourceTransport {
     return Math.min(this.#o.backoffMaxMs, raw);
   }
 
-  async get(url: string): Promise<TransportResponse> {
+  async get(url: string, options: GetOptions = {}): Promise<TransportResponse> {
     const total = this.#o.maxRetries + 1;
     for (let attempt = 1; ; attempt++) {
       let res: TransportResponse;
       try {
-        res = await this.#follow(url, attempt);
+        res = await this.#follow(url, attempt, options.permit);
       } catch (e) {
         const err = classify(e);
         if (!err.retryable || attempt >= total) throw err;
@@ -282,7 +341,7 @@ export class HttpTransport implements SourceTransport {
     }
   }
 
-  async #follow(url: string, attempt: number): Promise<TransportResponse> {
+  async #follow(url: string, attempt: number, permit: GetOptions["permit"]): Promise<TransportResponse> {
     let current: URL;
     try {
       current = new URL(url);
@@ -290,6 +349,9 @@ export class HttpTransport implements SourceTransport {
       throw new ConnectorError("policy", `not a valid URL: ${url}`);
     }
     for (let hop = 0; ; hop++) {
+      // The connector's endpoint policy applies to every hop, before the hop is requested.
+      if (permit && !permit(current.href))
+        this.#block(current, "not permitted by the connector's endpoint policy");
       const target = await this.#vet(current);
       const raw = await this.#once(current, target, attempt);
       if (REDIRECTS.has(raw.status) && raw.location !== null) {
@@ -337,7 +399,12 @@ export class HttpTransport implements SourceTransport {
       if (bare === "localhost" || bare.endsWith(".localhost"))
         this.#block(u, "localhost names are not allowed");
       try {
-        addresses = await this.#o.resolver(bare);
+        // DNS has its own deadline: a resolver that never answers must not stall the request.
+        addresses = await within(
+          this.#o.resolver(bare),
+          this.#o.timeoutMs,
+          `no DNS answer within ${this.#o.timeoutMs} ms`,
+        );
       } catch (e) {
         throw new ConnectorError("transient", `DNS lookup failed for ${bare}: ${(e as Error).message}`);
       }
@@ -353,6 +420,7 @@ export class HttpTransport implements SourceTransport {
   async #once(u: URL, t: Vetted, attempt: number): Promise<RawResponse> {
     const release = await this.#o.limiter.acquire();
     try {
+      await this.#o.beforeRequest?.(u.href);
       this.#emit({
         type: "request",
         url: u.href,
@@ -420,9 +488,9 @@ export class HttpTransport implements SourceTransport {
           location: header(res.headers.location),
         };
         if (REDIRECTS.has(status) && base.location !== null) {
-          res.resume();
-          res.on("end", () => finish(null, { ...base, body: Buffer.alloc(0) }));
-          res.on("error", (e) => finish(e));
+          // A redirect's body is never read: the connection is dropped, whatever the body's size.
+          finish(null, { ...base, body: Buffer.alloc(0) });
+          res.destroy();
           return;
         }
         const declared = Number(header(res.headers["content-length"]) ?? Number.NaN);

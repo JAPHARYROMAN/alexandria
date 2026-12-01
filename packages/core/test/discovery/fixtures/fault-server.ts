@@ -47,6 +47,10 @@ export function defaultRoutes(): Record<string, Route> {
       res.writeHead(429, { "retry-after": "3600" });
       res.end("come back in an hour");
     },
+    "/503-bad-retry-after": (_q, res) => {
+      res.writeHead(503, { "retry-after": "1.5" });
+      res.end("unavailable");
+    },
     "/always-500": (_q, res) => {
       res.writeHead(500);
       res.end("error");
@@ -92,6 +96,16 @@ export function defaultRoutes(): Record<string, Route> {
       // ~10 KB on the wire, 10 MB decompressed.
       res.writeHead(200, { "content-encoding": "gzip" });
       res.end(zlib.gzipSync(Buffer.alloc(10 * 1024 * 1024, 0)));
+    },
+    "/redirect-trickle": (_q, res) => {
+      // A redirect whose body never ends: a client that reads redirect bodies waits forever.
+      res.writeHead(302, { location: "/ok", "content-type": "text/plain" });
+      res.on("error", () => {});
+      const t = setInterval(() => {
+        if (res.writableEnded || res.destroyed) return clearInterval(t);
+        res.write(Buffer.alloc(1024, 0x7a));
+      }, 20);
+      res.on("close", () => clearInterval(t));
     },
     "/loop": (_q, res) => {
       res.writeHead(302, { location: "/loop" });

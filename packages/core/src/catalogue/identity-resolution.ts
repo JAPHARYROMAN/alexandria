@@ -49,6 +49,14 @@ export type Resolution =
   | { outcome: "unmatched"; candidates: Candidate[] };
 
 export const CANDIDATE_THRESHOLD = 0.75;
+/**
+ * The least title similarity with which a work can still score CANDIDATE_THRESHOLD: creators and
+ * date contribute at most 0.5, so 0.5·title ≥ threshold − 0.5. Less a margin for the score's
+ * rounding to 4 decimals, so the SQL filter never excludes a work scoreCandidate would accept.
+ */
+export const MIN_TITLE_SIMILARITY = (CANDIDATE_THRESHOLD - 0.5) / 0.5 - 0.001;
+/** Safety cap on works scored per observation (never reached in tests or the M02-T06 live run). */
+const POOL_CAP = 1000;
 
 /** Follows merged_into to the survivor; returns null unless that survivor is active. */
 async function activeSurvivorOf(sql: Sql, workId: string): Promise<string | null> {
@@ -112,11 +120,15 @@ export async function resolveWork(sql: Sql, obs: Observation): Promise<Resolutio
   if (workIds.size === 1) return { outcome: "matched", workId: [...workIds][0] as string, via };
   if (workIds.size > 1) return { outcome: "conflict", workIds: [...workIds].sort(), via };
 
-  // No identifier match: look for similarity candidates among active works. The pool is capped at
-  // 50; it is ranked by how many of the observation's title words a work shares, then by title, so
-  // the cut is deterministic and keeps the most similar works. (Before M02-T06 the cap had no
-  // order: with more than 50 works containing the longest word, an arbitrary 50 were scored, and a
-  // live run and its replay proposed different candidates.)
+  // No identifier match: look for similarity candidates among active works that contain the
+  // observation's longest title word. The score is 0.5·title + 0.35·creators + 0.15·date, so a
+  // work can reach CANDIDATE_THRESHOLD only if its title similarity (Jaccard of title words) is at
+  // least MIN_TITLE_SIMILARITY. That bound is computed in SQL exactly as scoreCandidate computes
+  // it, and EVERY work meeting it is scored: no work that could become a candidate is cut. A
+  // safety cap (POOL_CAP) remains; it is ordered by title similarity, then by title and creation
+  // time, so if it is ever reached the cut is deterministic and keeps the most similar titles.
+  // (M02-T06 ranked a pool of 50 by shared-word count; the M02-end review showed 50 decoys sharing
+  // more words could still push out a work scoring 0.825. Before M02-T06 the 50 were arbitrary.)
   const norm = normalizeTitle(obs.title);
   const words = [...tokens(obs.title)];
   const longest = [...words].sort((a, b) => b.length - a.length)[0] ?? norm;
@@ -126,19 +138,27 @@ export async function resolveWork(sql: Sql, obs: Observation): Promise<Resolutio
     year: string | null;
     creators: string[] | null;
   }>(
-    `select w.id, w.title, (w.created_earliest / 10000)::text as year,
+    `with pool as (
+       select w.id, w.title, w.title_normalized, w.created_at, w.created_earliest,
+              (select count(*) from (select unnest(string_to_array(w.title_normalized, ' '))
+                                     intersect select unnest($3::text[])) i)::float8 /
+              nullif((select count(*) from (select unnest(string_to_array(w.title_normalized, ' '))
+                                            union select unnest($3::text[])) u), 0) as title_similarity
+         from work w
+        where w.lifecycle = 'active' and (w.title_normalized = $1 or w.title_normalized like '%' || $2 || '%')
+     ), scored as (
+       select * from pool where coalesce(title_similarity, 0) >= $4
+        order by title_similarity desc, title_normalized, created_at, id
+        limit ${POOL_CAP}
+     )
+     select s.id, s.title, (s.created_earliest / 10000)::text as year,
             array_remove(array_agg(a.display_name), null) as creators
-       from work w
-       left join work_agent wa on wa.work_id = w.id
+       from scored s
+       left join work_agent wa on wa.work_id = s.id
        left join agent a on a.id = wa.agent_id
-      where w.lifecycle = 'active' and (w.title_normalized = $1 or w.title_normalized like '%' || $2 || '%')
-      group by w.id
-      order by (w.title_normalized = $1) desc,
-               cardinality(array(select unnest(string_to_array(w.title_normalized, ' '))
-                                 intersect select unnest($3::text[]))) desc,
-               w.title_normalized, w.id
-      limit 50`,
-    [norm, longest, words],
+      group by s.id, s.title, s.created_earliest, s.title_similarity, s.title_normalized, s.created_at
+      order by s.title_similarity desc, s.title_normalized, s.created_at, s.id`,
+    [norm, longest, words, MIN_TITLE_SIMILARITY],
   );
   const candidates: Candidate[] = [];
   if (obs.contentSha256) {

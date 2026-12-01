@@ -8,7 +8,7 @@ import { describe, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { recordRightsDecision } from "../../src/admission/rights.ts";
 import { runOnce } from "../../src/compute/jobs.ts";
-import { sha256Hex } from "../../src/discovery/connector.ts";
+import { ConnectorError, sha256Hex } from "../../src/discovery/connector.ts";
 import { olRef } from "../../src/discovery/connectors/open-library/mapper.ts";
 import type { FixtureTransport } from "../../src/discovery/fixture-transport.ts";
 import {
@@ -16,6 +16,7 @@ import {
   createCohort,
   enqueueHarvest,
   HARVEST_JOB_KIND,
+  HarvestError,
   harvestJobHandler,
   resumeCohort,
   runHarvest,
@@ -59,7 +60,7 @@ async function harvest(
   db: Sql,
   cohortId: string,
   def: CohortDefinition,
-  t: FixtureTransport = recordedTransport(),
+  t: FixtureTransport = recordedTransport(db),
 ) {
   const source = openLibrarySource(t);
   await createCohort(db, HARVESTER, SOURCE, cohortId, def, source);
@@ -120,6 +121,19 @@ async function snapshot(db: Sql) {
     cohort: await q("select id, status, requests_used, paused_reason from harvest_cohort order by id"),
   };
 }
+
+/**
+ * The snapshot without requests_used: a rolled-back step's call is reserved, and so counted, before
+ * it is made (M02 review B-L1/B-L2), so a run with rollbacks legitimately counts more calls than an
+ * uninterrupted one. Callers assert requests_used against the calls actually made instead.
+ */
+function catalogueState(s: Awaited<ReturnType<typeof snapshot>>) {
+  return { ...s, cohort: s.cohort.map(({ requests_used: _, ...rest }) => rest) };
+}
+
+const requestsUsed = async (db: Sql, cohortId: string) =>
+  (await db.query<{ n: number }>("select requests_used as n from harvest_cohort where id = $1", [cohortId]))
+    .rows[0]?.n;
 
 /** Every observation's audit trail is an unbroken chain ending in its current state. */
 async function assertAuditChains(db: Sql): Promise<void> {
@@ -270,7 +284,7 @@ describe("bounded harvest on recorded Open Library data (M02-T05)", () => {
     const { db, adminId } = await setup();
     try {
       const admin = await loadActor(db, adminId);
-      const t = recordedTransport();
+      const t = recordedTransport(db);
       const source = openLibrarySource(t);
       await createCohort(db, HARVESTER, SOURCE, "incunabula-3", SUBJECT_COHORT, source);
       const job = await enqueueHarvest(db, admin, "incunabula-3");
@@ -346,11 +360,11 @@ async function crashLoop(db: Sql, cohortId: string, def: CohortDefinition, mode:
   const calls: string[] = [];
   const committed: Transition[] = [];
   let attempts = 0;
-  await createCohort(db, HARVESTER, SOURCE, cohortId, def, openLibrarySource(recordedTransport()));
+  await createCohort(db, HARVESTER, SOURCE, cohortId, def, openLibrarySource(recordedTransport(db)));
   for (;;) {
     attempts++;
     assert.ok(attempts < 2000, "crash loop did not converge");
-    const t = recordedTransport();
+    const t = recordedTransport(db);
     const killBefore = mode === "both" && attempts % 2 === 1;
     try {
       const r = await runHarvest(db, {
@@ -410,7 +424,9 @@ describe("crash and replay (M02-T05)", () => {
       try {
         await harvest(ref.db, "c1", def);
         const r = await crashLoop(crashed.db, "c1", def, "both");
-        assert.deepEqual(await snapshot(crashed.db), await snapshot(ref.db));
+        assert.deepEqual(catalogueState(await snapshot(crashed.db)), catalogueState(await snapshot(ref.db)));
+        // Every call made, committed or rolled back, was reserved against the cohort's budget.
+        assert.equal(await requestsUsed(crashed.db, "c1"), r.calls.length);
         await assertAuditChains(crashed.db);
         // Rolled-back steps repeat their request; each listing page is still committed exactly once.
         const pages = await crashed.db.query<{ pages: number }>(
@@ -431,7 +447,7 @@ describe("crash and replay (M02-T05)", () => {
   test("the cursor resumes from its last committed page", async () => {
     const { db } = await setup();
     try {
-      const source = openLibrarySource(recordedTransport());
+      const source = openLibrarySource(recordedTransport(db));
       await createCohort(db, HARVESTER, SOURCE, "resume", PRINCIPIA_COHORT, source);
       // Stop right after the first editions page commits.
       let stopNext = false;
@@ -451,7 +467,7 @@ describe("crash and replay (M02-T05)", () => {
       );
       assert.equal(cursor.rows[0]?.pages_committed, 1);
       assert.equal(JSON.parse(cursor.rows[0]?.checkpoint ?? "{}").page, "50");
-      const t = recordedTransport();
+      const t = recordedTransport(db);
       const run = await runHarvest(db, { source: openLibrarySource(t), cohortId: "resume" });
       assert.equal(run.status, "completed");
       assert.deepEqual(
@@ -485,7 +501,7 @@ describe("harvest gates and failures (M02-T05)", () => {
     const { db, adminId } = await setup();
     try {
       const admin = await loadActor(db, adminId);
-      const t = recordedTransport();
+      const t = recordedTransport(db);
       const source = openLibrarySource(t);
       await createCohort(db, HARVESTER, SOURCE, "kill-switch", SUBJECT_COHORT, source);
       let n = 0;
@@ -511,7 +527,7 @@ describe("harvest gates and failures (M02-T05)", () => {
     const { db, adminId } = await setup();
     try {
       const reviewer = await loadActor(db, adminId);
-      const source = openLibrarySource(recordedTransport());
+      const source = openLibrarySource(recordedTransport(db));
       await createCohort(db, HARVESTER, SOURCE, "rights", PRINCIPIA_COHORT, source);
       await runHarvest(db, { source, cohortId: "rights", maxTransitions: 1 }); // the work is observed
       const sr = await db.query<{ id: string }>(
@@ -543,7 +559,7 @@ describe("harvest gates and failures (M02-T05)", () => {
     const { db } = await setup();
     try {
       // SYNTHETIC responses for ids the recorded data does not cover.
-      const t = recordedTransport();
+      const t = recordedTransport(db);
       t.set("https://openlibrary.org/works/OL1W.json", { status: 404, body: "not found" });
       t.set("https://openlibrary.org/works/OL2W.json", {
         body: '{"key": "/works/OL2W", "title": ',
@@ -605,27 +621,32 @@ describe("stale plans and pre-filled bounds (M02-T05)", () => {
         SOURCE,
         "stale",
         SUBJECT_COHORT,
-        openLibrarySource(recordedTransport()),
+        openLibrarySource(recordedTransport(db)),
       );
       // Every other plan, a second worker commits one step first: the same step, planned from the same state.
       let plans = 0;
       let interleaved = 0;
+      let calls = 0;
       const run = await runHarvest(db, {
-        source: openLibrarySource(recordedTransport()),
+        source: openLibrarySource(recordedTransport(db)),
         cohortId: "stale",
         beforeTransaction: async () => {
           if (plans++ % 2 !== 0) return;
+          const t = recordedTransport(db);
           const other = await runHarvest(db, {
-            source: openLibrarySource(recordedTransport()),
+            source: openLibrarySource(t),
             cohortId: "stale",
             maxTransitions: 1,
           });
+          calls += t.calls.length;
           interleaved += other.transitions;
         },
       });
       assert.equal(run.status, "completed");
       assert.ok(interleaved >= 20, `only ${interleaved} interleaved commits`);
-      assert.deepEqual(await snapshot(db), await snapshot(ref.db));
+      assert.deepEqual(catalogueState(await snapshot(db)), catalogueState(await snapshot(ref.db)));
+      // Stale steps made their call before finding the plan stale: each call is counted once.
+      assert.equal(await requestsUsed(db, "stale"), run.requests + calls);
       await assertAuditChains(db);
     } finally {
       await ref.db.close();
@@ -643,11 +664,11 @@ describe("stale plans and pre-filled bounds (M02-T05)", () => {
         SOURCE,
         "late",
         SUBJECT_COHORT,
-        openLibrarySource(recordedTransport()),
+        openLibrarySource(recordedTransport(db)),
       );
       let stale: Transition | null = null;
       const run = await runHarvest(db, {
-        source: openLibrarySource(recordedTransport()),
+        source: openLibrarySource(recordedTransport(db)),
         cohortId: "late",
         beforeTransaction: async (t) => {
           if (stale || t.step !== "observe") return;
@@ -655,7 +676,7 @@ describe("stale plans and pre-filled bounds (M02-T05)", () => {
           // The kill switch lands, and another worker pauses the cohort, while this step is in flight.
           await disableSource(db, admin, SOURCE, "test: kill switch during a step");
           const other = await runHarvest(db, {
-            source: openLibrarySource(recordedTransport()),
+            source: openLibrarySource(recordedTransport(db)),
             cohortId: "late",
           });
           assert.equal(other.status, "paused");
@@ -746,22 +767,22 @@ describe("per-source daily quota and resume (M02-T06)", () => {
     try {
       await harvest(ref.db, "next-day", SUBJECT_COHORT);
       await setCeiling(db, 4);
-      const t = recordedTransport();
+      const t = recordedTransport(db);
       const source = openLibrarySource(t);
       const first = await harvest(db, "next-day", SUBJECT_COHORT, t);
       assert.equal(first.run.status, "paused");
       const admin = HARVESTER;
-      assert.deepEqual(await resumeCohort(db, admin, "next-day"), { resumed: true });
+      assert.deepEqual(await resumeCohort(db, admin, "next-day"), { resumed: true, run: 2 });
       assert.equal((await runHarvest(db, { source, cohortId: "next-day" })).status, "paused");
       assert.equal(t.calls.length, 4, "no request while the quota holds");
       // The next UTC day: today's counter becomes yesterday's.
       await db.query("update source_request_day set day = day - 1");
       await setCeiling(db, 10_000);
-      assert.deepEqual(await resumeCohort(db, admin, "next-day"), { resumed: true });
+      assert.deepEqual(await resumeCohort(db, admin, "next-day"), { resumed: true, run: 3 });
       assert.equal((await runHarvest(db, { source, cohortId: "next-day" })).status, "completed");
       assert.deepEqual(
         await resumeCohort(db, admin, "next-day"),
-        { resumed: false },
+        { resumed: false, run: 3 },
         "a completed cohort is not resumed",
       );
       const [got, want] = [await snapshot(db), await snapshot(ref.db)];
@@ -783,7 +804,7 @@ describe("per-source daily quota and resume (M02-T06)", () => {
   test("a request whose step rolls back still counts against the quota", async () => {
     const { db } = await setup();
     try {
-      const source = openLibrarySource(recordedTransport());
+      const source = openLibrarySource(recordedTransport(db));
       await createCohort(db, HARVESTER, SOURCE, "rollback", PRINCIPIA_COHORT, source);
       let thrown = false;
       await assert.rejects(
@@ -801,7 +822,7 @@ describe("per-source daily quota and resume (M02-T06)", () => {
       const run = await runHarvest(db, { source, cohortId: "rollback" });
       assert.equal(run.status, "completed");
       const c = await db.query<{ requests_used: number }>("select requests_used from harvest_cohort");
-      assert.equal(c.rows[0]?.requests_used, 5);
+      assert.equal(c.rows[0]?.requests_used, 6, "the rolled-back call was reserved before it was made");
       assert.equal(await usedToday(db), 6, "5 committed + 1 sent and rolled back");
     } finally {
       await db.close();
@@ -811,7 +832,7 @@ describe("per-source daily quota and resume (M02-T06)", () => {
   test("only an actor allowed to enqueue jobs may create or resume a cohort", async () => {
     const { db } = await setup();
     try {
-      const source = openLibrarySource(recordedTransport());
+      const source = openLibrarySource(recordedTransport(db));
       await assert.rejects(
         createCohort(db, ANONYMOUS, SOURCE, "anon", PRINCIPIA_COHORT, source),
         AuthorizationError,
@@ -819,6 +840,338 @@ describe("per-source daily quota and resume (M02-T06)", () => {
       await createCohort(db, HARVESTER, SOURCE, "anon", PRINCIPIA_COHORT, source);
       await assert.rejects(resumeCohort(db, ANONYMOUS, "anon"), AuthorizationError);
       assert.equal((await db.query("select 1 from harvest_cohort")).rows.length, 1);
+    } finally {
+      await db.close();
+    }
+  });
+});
+
+// ───────────── M02-end independent review (verification/evidence/M02/review-findings.md) ─────────────
+
+/** One work with its author; A lists 2 of its editions, B none. Both share the work's records. */
+const SHARED_A: CohortDefinition = {
+  subjects: [],
+  works: ["OL16247898W"],
+  maxWorks: 1,
+  maxEditionsPerWork: 2,
+  maxRequests: 30,
+};
+const SHARED_B: CohortDefinition = { ...SHARED_A, maxEditionsPerWork: 0 };
+
+const CATALOGUE = [
+  "source_record",
+  "work",
+  "edition",
+  "agent",
+  "identifier",
+  "work_agent",
+  "merge_candidate",
+];
+
+async function cohortView(db: Sql, cohortId: string) {
+  const q = async (text: string) => (await db.query(text, [cohortId])).rows;
+  return {
+    items: await q(
+      "select record_kind, external_id, status from harvest_item where cohort_id = $1 order by external_id",
+    ),
+    cursors: await q(
+      "select stream, admitted, done from harvest_cursor where cohort_id = $1 order by stream",
+    ),
+    status: await q("select status from harvest_cohort where id = $1"),
+  };
+}
+
+describe("cohorts sharing records (M02 review B-H1, B-H2)", () => {
+  test("B run in full at every point of A's run: A keeps its editions and the work keeps its creator", async () => {
+    const ref = await setup();
+    let total: number;
+    try {
+      const a = await harvest(ref.db, "share-a", SHARED_A);
+      await harvest(ref.db, "share-b", SHARED_B);
+      total = a.run.transitions;
+      const want = {
+        counts: await rowCounts(ref.db),
+        a: await cohortView(ref.db, "share-a"),
+        b: await cohortView(ref.db, "share-b"),
+      };
+      assert.equal(want.counts.work_agent, 1);
+      assert.equal(want.counts.edition, 2);
+      for (let k = 1; k < total; k++) {
+        const { db } = await setup();
+        try {
+          const sourceA = openLibrarySource(recordedTransport(db));
+          await createCohort(db, HARVESTER, SOURCE, "share-a", SHARED_A, sourceA);
+          await runHarvest(db, { source: sourceA, cohortId: "share-a", maxTransitions: k });
+          await harvest(db, "share-b", SHARED_B);
+          assert.equal((await runHarvest(db, { source: sourceA, cohortId: "share-a" })).status, "completed");
+          const got = await rowCounts(db);
+          for (const t of CATALOGUE) assert.equal(got[t], want.counts[t], `after ${k} of A's steps: ${t}`);
+          assert.deepEqual(await cohortView(db, "share-a"), want.a, `after ${k} of A's steps: cohort A`);
+          assert.deepEqual(await cohortView(db, "share-b"), want.b, `after ${k} of A's steps: cohort B`);
+          await assertAuditChains(db);
+        } finally {
+          await db.close();
+        }
+      }
+    } finally {
+      await ref.db.close();
+    }
+  });
+
+  test("two connections resolving one shared work: one canonical work, the second step writes nothing", {
+    skip: PG_URL ? false : "needs DATABASE_URL (two connections)",
+    // A lock that makes B wait for A while A's hook waits for B fails here instead of hanging.
+    timeout: 60_000,
+  }, async () => {
+    const { db } = await setup();
+    try {
+      const sourceA = openLibrarySource(recordedTransport(db));
+      const sourceB = openLibrarySource(recordedTransport(db));
+      await createCohort(db, HARVESTER, SOURCE, "race-a", SHARED_B, sourceA);
+      await createCohort(db, HARVESTER, SOURCE, "race-b", SHARED_B, sourceB);
+      let bAtResolve!: () => void;
+      const bReady = new Promise<void>((r) => {
+        bAtResolve = r;
+      });
+      let b: Promise<unknown> | null = null;
+      const work = "OL16247898W";
+      // A holds its resolve transaction open until B has planned its own step on the same record:
+      // its resolve, or the admit step a resolve plans first when B's creators are not yet admitted.
+      // B's step then waits on the record's row lock and, once A commits, finds it resolved.
+      const a = await runHarvest(db, {
+        source: sourceA,
+        cohortId: "race-a",
+        beforeCommit: async (t) => {
+          if (t.step !== "resolve" || t.subject !== work || b) return;
+          b = runHarvest(db, {
+            source: sourceB,
+            cohortId: "race-b",
+            beforeTransaction: (bt) => {
+              if ((bt.step === "resolve" || bt.step === "admit") && bt.subject === work) bAtResolve();
+            },
+          });
+          await bReady;
+          await new Promise((r) => setTimeout(r, 300));
+        },
+      });
+      assert.ok(b, "B was started inside A's resolve");
+      await b;
+      assert.equal(a.status, "completed");
+      assert.equal((await runHarvest(db, { source: sourceB, cohortId: "race-b" })).status, "completed");
+      const works = await db.query<{ n: number }>(
+        "select count(*)::int as n from identifier where type = 'olid_work' and value = $1",
+        [work],
+      );
+      assert.equal(works.rows[0]?.n, 1, "one canonical work carries the work's identifier");
+      assert.equal((await rowCounts(db)).work, 1);
+      const resolves = await db.query(
+        "select 1 from audit_event where action = 'harvest.resolve' and details->>'subject' = $1",
+        [work],
+      );
+      assert.equal(resolves.rows.length, 1, "the shared record was resolved once");
+      await assertAuditChains(db);
+    } finally {
+      await db.close();
+    }
+  });
+});
+
+describe("harvest gates: M02 review fixes", () => {
+  test("a disabled source stops catalogue writes, not only requests (B-L3)", async () => {
+    const { db, adminId } = await setup();
+    try {
+      const admin = await loadActor(db, adminId);
+      const source = openLibrarySource(recordedTransport(db));
+      await createCohort(db, HARVESTER, SOURCE, "kill-writes", SUBJECT_COHORT, source);
+      // Listing page, then the first work observed: candidates now wait for steps that need no request.
+      await runHarvest(db, { source, cohortId: "kill-writes", maxTransitions: 2 });
+      const before = await rowCounts(db);
+      let disabled = false;
+      const r = await runHarvest(db, {
+        source,
+        cohortId: "kill-writes",
+        // The kill switch arrives between a step's plan and its commit.
+        beforeTransaction: async () => {
+          if (disabled) return;
+          disabled = true;
+          await disableSource(db, admin, SOURCE, "kill switch (test)");
+        },
+      });
+      assert.equal(r.status, "paused");
+      assert.equal(r.transitions, 0);
+      const after = await rowCounts(db);
+      for (const t of CATALOGUE) assert.equal(after[t], before[t], t);
+      const c = await db.query<{ paused_reason: string }>("select paused_reason from harvest_cohort");
+      assert.equal(c.rows[0]?.paused_reason, "source open-library is disabled");
+    } finally {
+      await db.close();
+    }
+  });
+
+  test("runHarvest is authorized and refuses a connector for another source (B-L4)", async () => {
+    const { db } = await setup();
+    try {
+      const t = recordedTransport(db);
+      const source = openLibrarySource(t);
+      await createCohort(db, HARVESTER, SOURCE, "authz", PRINCIPIA_COHORT, source);
+      await assert.rejects(
+        runHarvest(db, { source, cohortId: "authz", actor: ANONYMOUS }),
+        AuthorizationError,
+      );
+      const other = {
+        ...source,
+        connector: Object.create(source.connector, {
+          capabilities: { value: { ...source.connector.capabilities, sourceId: "other-source" } },
+        }),
+      };
+      await assert.rejects(runHarvest(db, { source: other, cohortId: "authz" }), HarvestError);
+      assert.equal(t.calls.length, 0);
+      assert.equal((await rowCounts(db)).source_record, 0);
+    } finally {
+      await db.close();
+    }
+  });
+
+  test("two workers on one cohort never exceed maxRequests (B-L2)", async () => {
+    const { db } = await setup();
+    try {
+      const def = { ...SUBJECT_COHORT, maxRequests: 1 };
+      const [t1, t2] = [recordedTransport(db), recordedTransport(db)];
+      await createCohort(db, HARVESTER, SOURCE, "race-budget", def, openLibrarySource(t1));
+      await Promise.allSettled([
+        runHarvest(db, { source: openLibrarySource(t1), cohortId: "race-budget" }),
+        runHarvest(db, { source: openLibrarySource(t2), cohortId: "race-budget" }),
+      ]);
+      assert.equal(t1.calls.length + t2.calls.length, 1, "one request in total");
+      assert.equal(await requestsUsed(db, "race-budget"), 1);
+    } finally {
+      await db.close();
+    }
+  });
+
+  test("a call that fails and is retried counts against maxRequests each time (B-L1)", async () => {
+    const { db } = await setup();
+    try {
+      const def = { ...PRINCIPIA_COHORT, maxRequests: 2 };
+      const t = recordedTransport(db);
+      const source = openLibrarySource(t);
+      await createCohort(db, HARVESTER, SOURCE, "retry-budget", def, source);
+      for (let i = 0; i < 4; i++) {
+        t.failNext({ status: 503, body: "unavailable", contentType: "text/plain" });
+        await runHarvest(db, { source, cohortId: "retry-budget" }).catch(() => {});
+      }
+      assert.equal(t.calls.length, 2, "the budget of 2 calls holds across failed attempts");
+      assert.equal(await requestsUsed(db, "retry-budget"), 2);
+      const c = await db.query<{ status: string }>("select status from harvest_cohort");
+      assert.equal(c.rows[0]?.status, "paused");
+    } finally {
+      await db.close();
+    }
+  });
+
+  test("records already in the cohort do not close a stream before its bound (B-L5)", async () => {
+    const { db } = await setup();
+    try {
+      // OL16247898W is admitted from the definition and listed second on the subject page.
+      const def: CohortDefinition = {
+        subjects: ["incunabula"],
+        works: ["OL16247898W"],
+        maxWorks: 3,
+        maxEditionsPerWork: 0,
+        maxRequests: 30,
+      };
+      const r = await harvest(db, "underfill", def);
+      assert.equal(r.run.status, "completed");
+      const works = await db.query<{ external_id: string }>(
+        "select external_id from harvest_item where cohort_id = 'underfill' and record_kind = 'work' order by seq",
+      );
+      assert.deepEqual(
+        works.rows.map((w) => w.external_id),
+        ["OL16247898W", "OL15314568W", "OL158334W"],
+      );
+    } finally {
+      await db.close();
+    }
+  });
+
+  test("a run stops before its next step when told to (a job's lease was lost)", async () => {
+    const { db } = await setup();
+    try {
+      const t = recordedTransport(db);
+      const source = openLibrarySource(t);
+      await createCohort(db, HARVESTER, SOURCE, "stop", PRINCIPIA_COHORT, source);
+      const r = await runHarvest(db, { source, cohortId: "stop", shouldStop: () => true });
+      assert.deepEqual([r.status, r.transitions, t.calls.length], ["stopped", 0, 0]);
+    } finally {
+      await db.close();
+    }
+  });
+});
+
+describe("harvest jobs: pause, resume and failure (M02 review B-M1)", () => {
+  const queueOpts = (handlers: Parameters<typeof runOnce>[1]["handlers"]) => ({
+    queue: `source:${SOURCE}`,
+    workerId: "w1",
+    leaseSeconds: 60,
+    handlers,
+  });
+
+  test("a cohort paused by the daily quota is resumed through the job queue as a new run", async () => {
+    const { db } = await setup();
+    try {
+      await db.query("update source set daily_request_budget = 4 where id = 'open-library'");
+      const t = recordedTransport(db);
+      const source = openLibrarySource(t);
+      await createCohort(db, HARVESTER, SOURCE, "queued", SUBJECT_COHORT, source);
+      const opts = queueOpts({ [HARVEST_JOB_KIND]: harvestJobHandler(db, () => source) });
+      assert.equal((await enqueueHarvest(db, HARVESTER, "queued")).created, true);
+      assert.equal((await runOnce(db, opts)).status, "succeeded");
+      const status = async () =>
+        (await db.query<{ status: string }>("select status from harvest_cohort where id = 'queued'")).rows[0]
+          ?.status;
+      assert.equal(await status(), "paused");
+      // The next UTC day.
+      await db.query("update source_request_day set day = day - 1");
+      await db.query("update source set daily_request_budget = 10000 where id = 'open-library'");
+      assert.equal((await enqueueHarvest(db, HARVESTER, "queued")).created, false, "same run: same job");
+      assert.equal((await runOnce(db, opts)).status, "idle");
+      assert.deepEqual(await resumeCohort(db, HARVESTER, "queued"), { resumed: true, run: 2 });
+      assert.equal(
+        (await enqueueHarvest(db, HARVESTER, "queued")).created,
+        true,
+        "a resumed run is a new job",
+      );
+      assert.equal((await runOnce(db, opts)).status, "succeeded");
+      assert.equal(await status(), "completed");
+    } finally {
+      await db.close();
+    }
+  });
+
+  test("a job failing on its last attempt pauses its cohort, which can then be resumed", async () => {
+    const { db } = await setup();
+    try {
+      const t = recordedTransport(db);
+      const down = async () => {
+        throw new ConnectorError("transient", "network down (test)");
+      };
+      t.beforeRequest = down;
+      const source = openLibrarySource(t);
+      await createCohort(db, HARVESTER, SOURCE, "flaky", PRINCIPIA_COHORT, source);
+      await enqueueHarvest(db, HARVESTER, "flaky");
+      await db.query("update job set max_attempts = 1");
+      const opts = queueOpts({ [HARVEST_JOB_KIND]: harvestJobHandler(db, () => source) });
+      const r = await runOnce(db, opts);
+      assert.deepEqual(r.status === "failed" && r.next, "dead_letter");
+      const c = await db.query<{ status: string; paused_reason: string }>(
+        "select status, paused_reason from harvest_cohort",
+      );
+      assert.equal(c.rows[0]?.status, "paused");
+      assert.match(c.rows[0]?.paused_reason ?? "", /failed on its last attempt: network down \(test\)/);
+      t.beforeRequest = undefined;
+      await resumeCohort(db, HARVESTER, "flaky");
+      assert.equal((await enqueueHarvest(db, HARVESTER, "flaky")).created, true);
+      assert.equal((await runOnce(db, opts)).status, "succeeded");
     } finally {
       await db.close();
     }
@@ -834,7 +1187,7 @@ describe("process kill on PostgreSQL (M02-T05)", { skip: PG_URL ? false : "needs
       await harvest(ref.db, "c1", def);
       const adminId = await insertPrincipal(db, ["admin", "reviewer"], "founder (test)");
       await approveOpenLibrary(db, adminId);
-      await createCohort(db, HARVESTER, SOURCE, "c1", def, openLibrarySource(recordedTransport()));
+      await createCohort(db, HARVESTER, SOURCE, "c1", def, openLibrarySource(recordedTransport(db)));
       const child = new URL("./fixtures/harvest-child.ts", import.meta.url);
       const exits: string[] = [];
       for (let i = 0; i < 200; i++) {
@@ -857,7 +1210,12 @@ describe("process kill on PostgreSQL (M02-T05)", { skip: PG_URL ? false : "needs
       const afterCommit = exits.length - inTx;
       t.diagnostic(`kills: ${inTx} inside a transaction, ${afterCommit} after a commit`);
       assert.ok(inTx >= 15 && afterCommit >= 15, `only ${inTx} + ${afterCommit} kills`);
-      assert.deepEqual(await snapshot(db), await snapshot(ref.db));
+      assert.deepEqual(catalogueState(await snapshot(db)), catalogueState(await snapshot(ref.db)));
+      // requests_used counts connector calls reserved before they are made (M02 review B-L5): a child
+      // killed after reserving but before its step committed spent a unit the replay spends again.
+      const used = (await requestsUsed(db, "c1")) as number;
+      const usedRef = (await requestsUsed(ref.db, "c1")) as number;
+      assert.ok(used >= usedRef && used <= usedRef + exits.length, `requests_used ${used} vs ${usedRef}`);
       await assertAuditChains(db);
     } finally {
       await ref.db.close();

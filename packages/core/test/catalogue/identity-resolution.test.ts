@@ -438,6 +438,69 @@ describe("identity resolution (M01-T05)", () => {
     }
   });
 
+  test("decoys that share more words, or sort first, never push a candidate out of the pool (M02 review B-M2)", async () => {
+    for (const [label, decoys] of [
+      // 60 longer titles containing all five observation words (title similarity 5/7).
+      [
+        "share every word",
+        "'The literature of medieval Britain volume ' || g, 'the literature of medieval britain volume ' || g",
+      ],
+      // 60 titles sharing four words whose titles sort before the target's.
+      ["sort first", "'Aa literature of medieval Britain ' || g, 'aa literature of medieval britain ' || g"],
+    ] as const) {
+      const db = await freshDb();
+      try {
+        const reviewer = await loadActor(
+          db,
+          await insertPrincipal(db, ["contributor", "reviewer"], "reviewer"),
+        );
+        const target = await createWork(db, reviewer, {
+          title: "Literature of Medieval Britain",
+          creators: [{ name: "Amanda Hopkins", kind: "person" }],
+        });
+        await db.query(
+          `insert into work(title, title_normalized) select ${decoys} from generate_series(1, 60) g`,
+        );
+        const r = await resolveWork(db, {
+          title: "The literature of medieval Britain",
+          creators: ["Amanda Hopkins"],
+          identifiers: [],
+        });
+        assert.equal(r.outcome, "unmatched", label);
+        const got = r.outcome === "unmatched" ? r.candidates.map((c) => [c.workId, c.score]) : [];
+        assert.deepEqual(got, [[target, 0.825]], label);
+      } finally {
+        await db.close();
+      }
+    }
+  });
+
+  test("a work at exactly the least title similarity that can reach the threshold is scored (M02 review B-M2)", async () => {
+    const db = await freshDb();
+    try {
+      const reviewer = await loadActor(
+        db,
+        await insertPrincipal(db, ["contributor", "reviewer"], "reviewer"),
+      );
+      // Title similarity 4/8 = 0.5; creators 1; same year: 0.25 + 0.35 + 0.15 = 0.75, the threshold.
+      const target = await createWork(db, reviewer, {
+        title: "Alpha Beta Gamma Delta Epsilon Zeta Eta Theta",
+        creators: [{ name: "Ada Lovelace", kind: "person" }],
+        created: parseHistoricalDate("1843"),
+      });
+      const r = await resolveWork(db, {
+        title: "Alpha Beta Gamma Delta",
+        creators: ["Ada Lovelace"],
+        year: 1843,
+        identifiers: [],
+      });
+      const got = r.outcome === "unmatched" ? r.candidates.map((c) => [c.workId, c.score]) : [];
+      assert.deepEqual(got, [[target, 0.75]]);
+    } finally {
+      await db.close();
+    }
+  });
+
   test("contributors cannot merge; merging into self or a merged work is refused", async () => {
     const db = await freshDb();
     const s = await seed(db);

@@ -423,3 +423,127 @@ describe("Open Library connector contract (M02-T04)", () => {
     );
   });
 });
+
+describe("Open Library connector: M02 review fixes", () => {
+  test("every request carries the endpoint policy, so the transport can vet redirect hops (A-M1)", async () => {
+    const seen: Array<((u: string) => boolean) | undefined> = [];
+    const t = new FixtureTransport();
+    const get = t.get.bind(t);
+    t.get = (url, options) => {
+      seen.push(options?.permit);
+      return get(url, options);
+    };
+    t.json(recordUrl(olRef("work", "OL1W")), { key: "/works/OL1W", type: { key: "/type/work" }, title: "x" });
+    await new OpenLibraryConnector(t).fetch(olRef("work", "OL1W"));
+    await new OpenLibraryConnector(t).list({ editionsOf: "OL1W" }, null).catch(() => {});
+    assert.equal(seen.length, 2);
+    for (const p of seen) {
+      assert.ok(p, "permit passed");
+      assert.equal(p("https://openlibrary.org/search.json?q=x"), false);
+      assert.equal(p("https://openlibrary.org/works/OL3W/Some_Title"), false);
+      assert.equal(p("https://openlibrary.org/works/OL9W.json"), true);
+    }
+  });
+
+  test("a redirect to another record that answers 404 is a move to that record, not a deletion (A-M1)", async () => {
+    const t = new FixtureTransport();
+    t.set(recordUrl(olRef("work", "OL1W")), {
+      status: 404,
+      finalUrl: "https://openlibrary.org/works/OL9W.json",
+      body: "not found",
+      contentType: "text/plain",
+    });
+    const r = await new OpenLibraryConnector(t).fetch(olRef("work", "OL1W"));
+    assert.equal(r.status, "deleted");
+    if (r.status !== "deleted") return;
+    assert.equal(r.redirectTo?.externalId, "OL9W");
+    assert.match(r.reason, /redirect to .*OL9W\.json \(which answered 404\)/);
+    assert.equal(r.rawSha256, null);
+  });
+
+  test("text PostgreSQL cannot store is malformed at fetch and not carried by a listing (A-M2)", async () => {
+    const t = new FixtureTransport();
+    t.set(recordUrl(olRef("work", "OL1W")), {
+      body: '{"key":"/works/OL1W","type":{"key":"/type/work"},"title":"Nul\\u0000here"}',
+      contentType: "application/json",
+    });
+    t.set(recordUrl(olRef("work", "OL2W")), {
+      body: '{"key":"/works/OL2W","type":{"key":"/type/work"},"title":"lone \\ud800"}',
+      contentType: "application/json",
+    });
+    t.set(recordUrl(olRef("work", "OL3W")), {
+      body: '{"key":"/works/OL3W","type":{"key":"/type/work"},"title":"t","x\\u0000":1}',
+      contentType: "application/json",
+    });
+    const c = new OpenLibraryConnector(t);
+    for (const id of ["OL1W", "OL2W", "OL3W"]) {
+      const r = await c.fetch(olRef("work", id));
+      assert.equal(r.status, "malformed", id);
+      if (r.status === "malformed") assert.match(r.detail, /U\+0000 or an unpaired surrogate/);
+    }
+    const good = {
+      key: "/books/OL1M",
+      type: { key: "/type/edition" },
+      title: "fine",
+      works: [{ key: "/works/OL1W" }],
+    };
+    const bad = { ...good, key: "/books/OL2M", title: "bad\u0000" };
+    t.json(listingUrl({ editionsOf: "OL1W" }, 0, 50), { entries: [good, bad] });
+    const page = await c.list({ editionsOf: "OL1W" }, null);
+    assert.deepEqual(
+      page.refs.map((r) => r.externalId),
+      ["OL1M", "OL2M"],
+    );
+    assert.equal(page.payloads?.[0]?.ref.externalId, "OL1M");
+    assert.equal(page.payloads?.[1], null, "the unstorable record is fetched, not carried");
+  });
+
+  test("a work author with a non-author role is not stated as an author (A-L7)", () => {
+    const payload = payloadOf("work", {
+      key: "/works/OL5W",
+      type: { key: "/type/work" },
+      title: "Illustrated",
+      authors: [
+        { author: { key: "/authors/OL7A" }, type: { key: "/type/illustrator_role" } },
+        { author: { key: "/authors/OL8A" }, type: { key: "/type/author_role" } },
+      ],
+    });
+    const m = mapOpenLibrary(payload);
+    assert.equal(m.status, "mapped");
+    if (m.status !== "mapped" || m.draft.kind !== "work") return;
+    assert.deepEqual(
+      m.draft.creators.map((c) => c.ref.externalId),
+      ["OL8A"],
+    );
+    assert.ok("authors" in m.unmapped, "the whole field stays in unmapped");
+  });
+
+  test("an ISBN failing its checksum is not mapped; the issue is reported and the field kept (contract gap)", () => {
+    const m = mapOpenLibrary(
+      payloadOf("edition", {
+        key: "/books/OL9M",
+        type: { key: "/type/edition" },
+        title: "Checksum",
+        works: [{ key: "/works/OL1W" }],
+        isbn_13: ["9780520009289", "9780520009288"],
+      }),
+    );
+    assert.equal(m.status, "mapped");
+    if (m.status !== "mapped") return;
+    const isbns = m.draft.identifiers.filter((i) => i.type === "isbn13").map((i) => i.value);
+    assert.deepEqual(isbns, ["9780520009288"], "only the valid ISBN is mapped");
+    assert.ok(m.issues.some((i) => i.code === "invalid_identifier" && i.field === "isbn_13"));
+    assert.ok("isbn_13" in m.unmapped, "the source field stays in unmapped");
+  });
+
+  test("a source key named __proto__ is kept in unmapped as data (A-L8)", () => {
+    const body = JSON.parse(
+      '{"key":"/works/OL6W","type":{"key":"/type/work"},"title":"t","__proto__":{"polluted":"yes"}}',
+    );
+    const m = mapOpenLibrary(payloadOf("work", body));
+    assert.equal(m.status, "mapped");
+    assert.deepEqual(Object.keys(m.unmapped), ["__proto__"]);
+    assert.equal(JSON.stringify(m.unmapped), '{"__proto__":{"polluted":"yes"}}');
+    assert.equal((m.unmapped as { polluted?: string }).polluted, undefined);
+  });
+});

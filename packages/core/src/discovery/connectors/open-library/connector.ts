@@ -27,6 +27,7 @@ import {
   type SourceTransport,
   sha256Hex,
   type TransportResponse,
+  unstorableText,
 } from "../../connector.ts";
 import { isPermittedOpenLibraryUrl, OL_ORIGIN } from "./endpoints.ts";
 import { KEY_PREFIX, mapOpenLibrary, minimiseAuthor, OLID, olidFromKey, olRef, typeKey } from "./mapper.ts";
@@ -102,7 +103,7 @@ export class OpenLibraryConnector implements Connector<OpenLibraryScope> {
   #get(url: string): Promise<TransportResponse> {
     if (!isPermittedOpenLibraryUrl(url))
       return Promise.reject(new ConnectorError("policy", `not an approved Open Library endpoint: ${url}`));
-    return this.#t.get(url);
+    return this.#t.get(url, { permit: isPermittedOpenLibraryUrl });
   }
 
   async list(scope: OpenLibraryScope, from: Checkpoint | null): Promise<ListPage> {
@@ -116,10 +117,11 @@ export class OpenLibraryConnector implements Connector<OpenLibraryScope> {
     const limit = this.#pageSize;
     const url = listingUrl(scope, offset, limit);
     const res = await this.#get(url);
-    if (res.status !== 200) raiseForStatus(res);
     if (res.url !== url)
       throw new ConnectorError("unexpected_status", `listing ${url} redirected to ${res.url}`);
-    const decoded = decodeJson(res.body);
+    if (res.status !== 200) raiseForStatus(res);
+    // Storability is judged per carried record below, not for the whole page.
+    const decoded = decodeJson(res.body, { storable: false });
     const field = "subject" in scope ? "works" : "entries";
     const kind: RecordKind = "subject" in scope ? "work" : "edition";
     const items = decoded.ok ? (decoded.value as Record<string, unknown> | null)?.[field] : undefined;
@@ -139,9 +141,12 @@ export class OpenLibraryConnector implements Connector<OpenLibraryScope> {
     }
     // An editions page carries each edition's full record (identical to /books/{id}.json in recorded
     // data), so the harvest need not fetch them one by one. Subject pages carry only summaries.
-    const payloads: SourcePayload[] | undefined =
+    // A carried record with text PostgreSQL cannot store is not carried (null): the harvest fetches it,
+    // and the fetch reports it malformed, so it is quarantined by its raw hash.
+    const payloads: Array<SourcePayload | null> | undefined =
       kind === "edition"
         ? items.map((item, i) => {
+            if (unstorableText(item) !== null) return null;
             const canonical = new TextEncoder().encode(canonicalJson(item));
             return {
               ref: refs[i] as RecordRef,
@@ -173,19 +178,10 @@ export class OpenLibraryConnector implements Connector<OpenLibraryScope> {
     const url = recordUrl(ref);
     const res = await this.#get(url);
     const observedAt = res.retrievedAt;
-    if (res.status === 404 || res.status === 410)
-      return {
-        status: "deleted",
-        ref,
-        observedAt,
-        reason: `HTTP ${res.status}`,
-        redirectTo: null,
-        rawSha256: null,
-      };
-    if (res.status !== 200) raiseForStatus(res);
-    const rawSha256 = sha256Hex(res.body);
     if (res.url !== url) {
-      // The transport followed an HTTP redirect (Open Library uses them, e.g. /isbn/ → /books/).
+      // The transport followed an HTTP redirect (Open Library uses them, e.g. /isbn/ → /books/); every
+      // hop was checked against the endpoint policy before it was requested. Where the redirect led is
+      // judged before the final status: a 404 at the target says nothing about this record.
       const target = refFromRecordUrl(res.url);
       if (target === null || target.kind !== ref.kind)
         throw new ConnectorError(
@@ -197,11 +193,22 @@ export class OpenLibraryConnector implements Connector<OpenLibraryScope> {
           status: "deleted",
           ref,
           observedAt,
-          reason: `HTTP redirect to ${res.url}`,
+          reason: `HTTP redirect to ${res.url} (which answered ${res.status})`,
           redirectTo: target,
-          rawSha256,
+          rawSha256: res.status === 200 ? sha256Hex(res.body) : null,
         };
     }
+    if (res.status === 404 || res.status === 410)
+      return {
+        status: "deleted",
+        ref,
+        observedAt,
+        reason: `HTTP ${res.status}`,
+        redirectTo: null,
+        rawSha256: null,
+      };
+    if (res.status !== 200) raiseForStatus(res);
+    const rawSha256 = sha256Hex(res.body);
     const decoded = decodeJson(res.body);
     if (!decoded.ok) return { status: "malformed", ref, observedAt, rawSha256, detail: decoded.detail };
     const body = decoded.value;

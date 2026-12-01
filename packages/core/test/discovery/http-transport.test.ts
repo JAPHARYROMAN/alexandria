@@ -154,6 +154,22 @@ describe("identification and decoding", () => {
     assert.throws(() => make({ userAgent: "Mozilla/5.0" }), /userAgent must identify/);
     assert.throws(() => make({ allowedHosts: [] }), /allowedHosts/);
   });
+
+  test("a contact with control or non-ASCII characters is refused; a header Node refuses is not retried (M02 review A-L5)", async () => {
+    for (const bad of [
+      "ops\u0001@example.org",
+      "ops@exa\u0000mple.org",
+      "opé@example.org",
+      "https://example.org/\u0007",
+    ])
+      assert.throws(() => buildUserAgent("0.1", bad), /contact must be/);
+    // Built around buildUserAgent: Node refuses the header; that is policy, not a transient failure.
+    const { t, events } = make({ userAgent: "Alexandria/0.1 (ops\u0001@example.org)" });
+    const before = origin.arrivals.length;
+    await rejectsWith(t.get(at("/ok")), "policy", /refused before sending/);
+    assert.equal(events.filter((e) => e.type === "retry").length, 0);
+    assert.equal(origin.arrivals.length, before);
+  });
 });
 
 describe("429, 5xx and retries", () => {
@@ -209,6 +225,19 @@ describe("429, 5xx and retries", () => {
     assert.equal(parseRetryAfter("Mon, 30 Nov 2026 00:00:00 GMT", now), 0);
     assert.equal(parseRetryAfter("soon", now), null);
     assert.equal(parseRetryAfter(null, now), null);
+    // RFC 9110's obsolete forms are accepted; anything else is not a date (M02 review A-L4).
+    assert.equal(parseRetryAfter("Tuesday, 01-Dec-26 00:00:30 GMT", now), 30);
+    assert.equal(parseRetryAfter("Tue Dec  1 00:00:30 2026", now), 30);
+    for (const bad of ["1.5", "-1", "+5", "Tue, 01 Dec 2026 00:00:30", "2026-12-01T00:00:30Z", "Dec 1 2026"])
+      assert.equal(parseRetryAfter(bad, now), null, bad);
+  });
+
+  test("a malformed Retry-After falls back to backoff, not an immediate retry (M02 review A-L4)", async () => {
+    const { t, events } = make({ backoffBaseMs: 40, backoffMaxMs: 40, maxRetries: 1 });
+    const res = await t.get(at("/503-bad-retry-after"));
+    assert.equal(res.status, 503);
+    const retry = events.find((e) => e.type === "retry");
+    assert.ok(retry && retry.type === "retry" && retry.delayMs === 40, JSON.stringify(retry));
   });
 });
 
@@ -228,6 +257,28 @@ describe("deadline and size cap", () => {
     const before = origin.hits("/slow-body");
     await rejectsWith(t.get(at("/slow-body")), "transient");
     assert.equal(origin.hits("/slow-body") - before, 2);
+  });
+
+  test("a resolver that never answers is aborted at the deadline (M02 review A-L2)", {
+    timeout: 5000,
+  }, async () => {
+    const { t, events } = make({ timeoutMs: 300, maxRetries: 0, resolver: () => new Promise(() => {}) });
+    const started = performance.now();
+    await rejectsWith(t.get(at("/ok")), "transient", /no DNS answer within 300 ms/);
+    const took = performance.now() - started;
+    assert.ok(took >= 290 && took < 1000, `took ${took.toFixed(0)} ms`);
+    assert.equal(events.filter((e) => e.type === "request").length, 0);
+  });
+
+  test("a redirect's body is never read, so an endless one does not hold the request (M02 review A-L3)", {
+    timeout: 5000,
+  }, async () => {
+    const { t } = make({ timeoutMs: 1000, maxRetries: 0, maxBodyBytes: 64 * 1024 });
+    const started = performance.now();
+    const res = await t.get(at("/redirect-trickle"));
+    assert.equal(res.status, 200);
+    assert.equal(res.url, at("/ok"));
+    assert.ok(performance.now() - started < 900, "followed without waiting for the redirect body");
   });
 
   test("bodies over the cap are aborted and not retried: declared, streamed, and decompressed", async () => {
@@ -331,6 +382,19 @@ describe("SSRF: blocked targets are refused before any connection", () => {
     assert.equal(res.status, 200);
     assert.equal(res.url, at("/ok"));
   });
+
+  test("the connector's endpoint policy applies to every hop before it is requested (M02 review A-M1)", async () => {
+    const { t, events } = make();
+    const permit = (u: string) => new URL(u).pathname === "/redirect";
+    const [redirects, oks] = [origin.hits("/redirect"), origin.hits("/ok")];
+    await rejectsWith(t.get(via(at("/ok")), { permit }), "policy", /endpoint policy/);
+    assert.equal(origin.hits("/redirect") - redirects, 1, "the permitted first hop was requested");
+    assert.equal(origin.hits("/ok"), oks, "the refused redirect target was never requested");
+    assert.ok(events.some((e) => e.type === "blocked" && /endpoint policy/.test(e.reason)));
+    // A refused first URL sends nothing at all.
+    await rejectsWith(t.get(at("/ok"), { permit }), "policy", /endpoint policy/);
+    assert.equal(origin.hits("/ok"), oks);
+  });
 });
 
 describe("per-source rate limiter", () => {
@@ -392,12 +456,59 @@ describe("per-source rate limiter", () => {
     assert.equal(peak, 2);
   });
 
-  test("one limiter per source, replaced when approved limits change", () => {
+  test("a released slot goes to the waiter, not to a caller arriving in the same tick (M02 review A-L1)", async () => {
+    const limiter = new RateLimiter(600_000, 1);
+    let active = 0;
+    let peak = 0;
+    const hold = async (release: () => void) => {
+      active++;
+      peak = Math.max(peak, active);
+      await new Promise((r) => setTimeout(r, 5));
+      active--;
+      release();
+    };
+    const releaseA = await limiter.acquire();
+    active++;
+    peak = 1;
+    const b = limiter.acquire().then(hold); // waits for A's slot
+    active--;
+    releaseA();
+    const c = limiter.acquire().then(hold); // arrives between the release and B's resumption
+    await Promise.all([b, c]);
+    assert.equal(peak, 1, "B and C never hold slots at once");
+  });
+
+  test("one limiter per source; changed approved limits apply to it in place (M02 review A-L1)", async () => {
     const a = sourceLimiter("rate-test", 60, 1);
     assert.equal(sourceLimiter("rate-test", 60, 1), a);
     const b = sourceLimiter("rate-test", 30, 1);
-    assert.notEqual(b, a);
-    assert.equal(b.intervalMs, 2000);
+    assert.equal(b, a, "transports built before and after the change share one limiter");
+    assert.equal(a.intervalMs, 2000);
+    // Raising the cap admits a waiter at once; lowering it never hands out a slot above the cap.
+    const l = new RateLimiter(600_000, 1);
+    const r1 = await l.acquire();
+    let second = false;
+    const p = l.acquire().then((r) => {
+      second = true;
+      return r;
+    });
+    await new Promise((r) => setTimeout(r, 10));
+    assert.equal(second, false);
+    l.reconfigure(600_000, 2);
+    const r2 = await p;
+    assert.equal(second, true);
+    l.reconfigure(600_000, 1);
+    let third = false;
+    const q = l.acquire().then((r) => {
+      third = true;
+      return r;
+    });
+    r1();
+    await new Promise((r) => setTimeout(r, 10));
+    assert.equal(third, false, "2 held, cap lowered to 1: releasing one leaves 1 held, no hand-over");
+    r2();
+    (await q)();
+    assert.equal(third, true);
     assert.throws(() => new RateLimiter(0), /ratePerMinute/);
     assert.throws(() => new RateLimiter(60, 0), /maxConcurrency/);
   });

@@ -33,9 +33,17 @@ export interface TransportResponse {
   body: Uint8Array;
 }
 
+export interface GetOptions {
+  /**
+   * The connector's endpoint policy. The transport applies it to the first URL and to every
+   * redirect target BEFORE requesting it; a URL it refuses is a `policy` error and is never sent.
+   */
+  permit?: (url: string) => boolean;
+}
+
 /** Outbound HTTP as a connector sees it. */
 export interface SourceTransport {
-  get(url: string): Promise<TransportResponse>;
+  get(url: string, options?: GetOptions): Promise<TransportResponse>;
 }
 
 export type ConnectorErrorClass =
@@ -219,8 +227,9 @@ export interface ListPage {
   /**
    * Full records the listing page itself carried, aligned with `refs` (same length and order), when
    * the source returns them. A harvest may use them instead of fetching each record (fewer requests).
+   * A null entry is a record the page carried in a form that cannot be stored: it must be fetched.
    */
-  payloads?: SourcePayload[];
+  payloads?: Array<SourcePayload | null>;
   /** Checkpoint after this page; null when the listing is complete. */
   next: Checkpoint | null;
 }
@@ -305,13 +314,56 @@ export function sha256Hex(bytes: Uint8Array): string {
   return createHash("sha256").update(bytes).digest("hex");
 }
 
-function retryAfterSeconds(header: string | null, now: Date): number | null {
-  if (header === null) return null;
-  const t = header.trim();
+const WKDAY = "(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)";
+const WEEKDAY = "(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)";
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const MONTH = `(${MONTHS.join("|")})`;
+const TIME = "(\\d{2}):(\\d{2}):(\\d{2})";
+/** RFC 9110 §5.6.7 HTTP-date: IMF-fixdate, then the obsolete RFC 850 and asctime forms. */
+const HTTP_DATES: Array<{ re: RegExp; order: [day: number, month: number, year: number, h: number] }> = [
+  { re: new RegExp(`^${WKDAY}, (\\d{2}) ${MONTH} (\\d{4}) ${TIME} GMT$`), order: [1, 2, 3, 4] },
+  { re: new RegExp(`^${WEEKDAY}, (\\d{2})-${MONTH}-(\\d{2}) ${TIME} GMT$`), order: [1, 2, 3, 4] },
+  { re: new RegExp(`^${WKDAY} ${MONTH} ( \\d|\\d{2}) ${TIME} (\\d{4})$`), order: [2, 1, 6, 3] },
+];
+
+function parseHttpDate(text: string): number | null {
+  for (const { re, order } of HTTP_DATES) {
+    const m = re.exec(text);
+    if (!m) continue;
+    const [d, mo, y, h] = order;
+    let year = Number(m[y]);
+    // RFC 850 two-digit years (RFC 9110: interpret as within 50 years of now; this is enough here).
+    if (year < 100) year += year < 70 ? 2000 : 1900;
+    const t = Date.UTC(
+      year,
+      MONTHS.indexOf(m[mo] as string),
+      Number(m[d]),
+      Number(m[h]),
+      Number(m[h + 1]),
+      Number(m[h + 2]),
+    );
+    return Number.isNaN(t) ? null : t;
+  }
+  return null;
+}
+
+/**
+ * Retry-After (RFC 9110 §10.2.3): delay-seconds or an HTTP-date, as seconds from `now` (never
+ * negative). Anything else is null, so a malformed header falls back to backoff, never to an
+ * immediate retry.
+ */
+export function parseRetryAfter(value: string | null, now: Date = new Date()): number | null {
+  if (value === null) return null;
+  const t = value.trim();
   if (/^\d+$/.test(t)) return Number(t);
-  const at = Date.parse(t);
-  if (Number.isNaN(at)) return null;
-  return Math.max(0, Math.ceil((at - now.getTime()) / 1000));
+  const at = parseHttpDate(t);
+  if (at === null) return null;
+  return Math.max(0, (at - now.getTime()) / 1000);
+}
+
+function retryAfterSeconds(header: string | null, now: Date): number | null {
+  const s = parseRetryAfter(header, now);
+  return s === null ? null : Math.ceil(s);
 }
 
 /** Throws the ConnectorError a non-success status implies (429, 5xx, other). */
@@ -328,19 +380,53 @@ export function raiseForStatus(res: TransportResponse): never {
 
 export type JsonDecode = { ok: true; value: unknown } | { ok: false; detail: string };
 
-/** Strict UTF-8 + JSON decode; never throws. */
-export function decodeJson(body: Uint8Array): JsonDecode {
+/**
+ * The path of the first string (value or key) PostgreSQL cannot store as text or jsonb: one with
+ * U+0000, or with an unpaired UTF-16 surrogate (a JSON "\ud800" escape); null when all are storable.
+ */
+export function unstorableText(value: unknown, path = "$"): string | null {
+  const bad = (s: string) => s.includes("\u0000") || !s.isWellFormed();
+  if (typeof value === "string") return bad(value) ? path : null;
+  if (Array.isArray(value)) {
+    for (const [i, x] of value.entries()) {
+      const p = unstorableText(x, `${path}[${i}]`);
+      if (p) return p;
+    }
+    return null;
+  }
+  if (value && typeof value === "object") {
+    for (const [k, x] of Object.entries(value)) {
+      if (bad(k)) return `${path} key ${JSON.stringify(k)}`;
+      const p = unstorableText(x, `${path}.${k}`);
+      if (p) return p;
+    }
+  }
+  return null;
+}
+
+/**
+ * Strict UTF-8 + JSON decode; never throws. Unless `storable` is false, a body with text that
+ * PostgreSQL cannot store (unstorableText) is malformed: it is quarantined by its raw hash rather
+ * than failing at insert.
+ */
+export function decodeJson(body: Uint8Array, options: { storable?: boolean } = {}): JsonDecode {
   let text: string;
   try {
     text = new TextDecoder("utf-8", { fatal: true }).decode(body);
   } catch {
     return { ok: false, detail: "body is not valid UTF-8" };
   }
+  let value: unknown;
   try {
-    return { ok: true, value: JSON.parse(text) };
+    value = JSON.parse(text);
   } catch (e) {
     return { ok: false, detail: `invalid JSON: ${(e as Error).message}` };
   }
+  if (options.storable !== false) {
+    const at = unstorableText(value);
+    if (at) return { ok: false, detail: `${at} contains U+0000 or an unpaired surrogate` };
+  }
+  return { ok: true, value };
 }
 
 /**

@@ -226,7 +226,10 @@ class Reader {
 
   unmapped(): Record<string, unknown> {
     const out: Record<string, unknown> = {};
-    for (const [k, v] of Object.entries(this.o)) if (!this.consumed.has(k)) out[k] = v;
+    // defineProperty, not assignment: a "__proto__" key from the source is kept as data, not a prototype.
+    for (const [k, v] of Object.entries(this.o))
+      if (!this.consumed.has(k))
+        Object.defineProperty(out, k, { value: v, enumerable: true, writable: true, configurable: true });
     return out;
   }
 }
@@ -310,6 +313,9 @@ function mapWork(r: Reader, identifiers: IdentifierDraft[]): WorkDraft {
       }
       // Any role other than the plain author role, or extra keys, keeps the whole field in unmapped.
       if ((role !== undefined && role !== "/type/author_role") || extra.length > 0) partial++;
+      // Only a plain author entry becomes a creator: another role is not stated as "author" (Doc V,
+      // no fabrication); it stays in unmapped with the issue.
+      if (role !== undefined && role !== "/type/author_role") continue;
       if (!creators.some((c) => c.ref.externalId === id))
         creators.push({ ref: { kind: "agent", externalId: id }, role: "author" });
     }

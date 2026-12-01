@@ -14,11 +14,24 @@
 //   resolve   identity: link to or create the canonical work / edition / agent:
 //             metadata_accepted → identity_resolved | identity_unresolved (or deferred);
 //   finalize  evaluate rights for acquire (recorded): → external_only | acquisition_authorized;
-//             a finalized work opens its editions stream;
+//   admit     (works) the work's creators are admitted to this cohort before it is resolved, when
+//             another cohort accepted the shared record;
+//   settle    (works) once a work is finalized, by this cohort or another, its creators are in
+//             this cohort and its editions stream is open (once per cohort and work);
 //   complete  nothing left: the cohort is completed.
 // All state is in the database, so a worker killed at any point resumes where the
-// last commit left it; every write is guarded so a replayed or concurrent step is a
-// no-op rather than a duplicate. Re-running a completed cohort writes nothing.
+// last commit left it. Every write is guarded under row locks (the cohort row, and the
+// source_record a step moves), so a replayed step, or a concurrent step of this or another
+// cohort sharing the record, is a no-op rather than a duplicate. Source records are shared
+// between cohorts of a source; what a cohort owes each of its works (creators, editions) is
+// applied per cohort, whichever cohort moved the record. Re-running a completed cohort writes
+// nothing.
+//
+// Requests: each connector call first reserves one unit of the cohort's maxRequests (kept even
+// if the step rolls back); every HTTP request the call makes (retries and redirect hops
+// included) takes one unit of the source's daily quota in the transport (request-quota.ts).
+// The source's status is re-checked in every step's transaction: a disabled source (kill
+// switch) stops both requests and catalogue writes.
 import { evaluateRights, type RightsAction } from "../admission/rights.ts";
 import { proposeMergeCandidate, resolveWork } from "../catalogue/identity-resolution.ts";
 import { attachIdentifier, createAgent, createEdition, createWork } from "../catalogue/works.ts";
@@ -40,6 +53,7 @@ import {
   serializeCheckpoint,
   type WorkDraft,
 } from "./connector.ts";
+import { dailyQuotaExhausted } from "./request-quota.ts";
 import { enqueueSourceJob } from "./source-registry.ts";
 
 export interface CohortDefinition {
@@ -51,7 +65,11 @@ export interface CohortDefinition {
   maxWorks: number;
   /** Upper bound on editions admitted per work (0: no editions). */
   maxEditionsPerWork: number;
-  /** Upper bound on source requests for the whole cohort; reaching it pauses the cohort. */
+  /**
+   * Upper bound on connector calls for the whole cohort, reserved before each call (a call whose
+   * step rolls back still counts); reaching it pauses the cohort. Each call makes at most
+   * (maxRetries + 1) × (maxRedirects + 1) HTTP requests, all counted by the source's daily quota.
+   */
   maxRequests: number;
 }
 
@@ -64,7 +82,16 @@ export interface HarvestSource<Scope> {
   ref(kind: RecordKind, externalId: string): RecordRef;
 }
 
-export type StepKind = "page" | "observe" | "accept" | "resolve" | "finalize" | "complete" | "pause";
+export type StepKind =
+  | "page"
+  | "observe"
+  | "accept"
+  | "admit"
+  | "resolve"
+  | "finalize"
+  | "settle"
+  | "complete"
+  | "pause";
 
 export interface Transition {
   step: StepKind;
@@ -96,6 +123,8 @@ export interface HarvestOptions<Scope> {
   afterCommit?: (t: Transition) => void | Promise<void>;
   /** Stop after this many committed transitions (the cohort stays resumable). */
   maxTransitions?: number;
+  /** Checked before every step; true stops the run (e.g. the job's lease was lost). */
+  shouldStop?: () => boolean;
 }
 
 export class HarvestError extends Error {}
@@ -109,6 +138,8 @@ const TERMINAL_STATES = new Set([
   "deferred",
 ]);
 const KIND_ORDER = "case i.record_kind when 'agent' then 0 when 'work' then 1 else 2 end";
+/** States in which a work is finalized: the cohort then settles it (creators, editions stream). */
+const SETTLED_STATES = new Set(["external_only", "acquisition_authorized"]);
 
 function validateDefinition(d: CohortDefinition): void {
   const count = (n: number, name: string, min: number) => {
@@ -186,21 +217,32 @@ export async function createCohort<Scope>(
 
 /**
  * Sets a paused cohort running again (e.g. on the next UTC day after its source's daily quota was
- * reached). The pause reason is not re-checked here: if it still holds, the next step pauses the
- * cohort again before making any request.
+ * reached) as a new run. The pause reason is not re-checked here: if it still holds, the next step
+ * pauses the cohort again before making any request. To run it through the job queue, enqueue it
+ * again afterwards (enqueueHarvest): the new run number gives the new job its own idempotency key.
  */
-export async function resumeCohort(db: Sql, actor: Actor, cohortId: string): Promise<{ resumed: boolean }> {
+export async function resumeCohort(
+  db: Sql,
+  actor: Actor,
+  cohortId: string,
+): Promise<{ resumed: boolean; run: number }> {
   authorize(actor, "job.enqueue");
   return db.transaction(async (tx) => {
-    const c = await maybeOne<{ status: string; paused_reason: string | null; correlation_id: string }>(
+    const c = await maybeOne<{
+      status: string;
+      paused_reason: string | null;
+      correlation_id: string;
+      run: number;
+    }>(
       tx,
-      "select status, paused_reason, correlation_id::text from harvest_cohort where id = $1 for update",
+      "select status, paused_reason, correlation_id::text, run from harvest_cohort where id = $1 for update",
       [cohortId],
     );
     if (!c) throw new HarvestError(`unknown cohort ${cohortId}`);
-    if (c.status !== "paused") return { resumed: false };
+    if (c.status !== "paused") return { resumed: false, run: c.run };
     await tx.query(
-      "update harvest_cohort set status = 'running', paused_reason = null, updated_at = now() where id = $1",
+      `update harvest_cohort set status = 'running', paused_reason = null, run = run + 1, updated_at = now()
+        where id = $1`,
       [cohortId],
     );
     await recordAudit(tx, {
@@ -209,9 +251,42 @@ export async function resumeCohort(db: Sql, actor: Actor, cohortId: string): Pro
       objectKind: "harvest_cohort",
       objectId: cohortId,
       correlationId: c.correlation_id,
-      details: { cohortId, from: "paused", to: "running", pausedReason: c.paused_reason },
+      details: { cohortId, from: "paused", to: "running", pausedReason: c.paused_reason, run: c.run + 1 },
     });
-    return { resumed: true };
+    return { resumed: true, run: c.run + 1 };
+  });
+}
+
+/** Pauses a running cohort with a reason (an operator, or a harvest job that has run out of attempts). */
+export async function pauseCohort(
+  db: Sql,
+  actor: Actor,
+  cohortId: string,
+  reason: string,
+): Promise<{ paused: boolean }> {
+  authorize(actor, "job.enqueue");
+  if (reason.trim().length === 0) throw new HarvestError("a pause needs a reason");
+  return db.transaction(async (tx) => {
+    const c = await maybeOne<{ status: string; correlation_id: string }>(
+      tx,
+      "select status, correlation_id::text from harvest_cohort where id = $1 for update",
+      [cohortId],
+    );
+    if (!c) throw new HarvestError(`unknown cohort ${cohortId}`);
+    if (c.status !== "running") return { paused: false };
+    await tx.query(
+      "update harvest_cohort set status = 'paused', paused_reason = $2, updated_at = now() where id = $1",
+      [cohortId, reason],
+    );
+    await recordAudit(tx, {
+      actor,
+      action: "harvest.pause",
+      objectKind: "harvest_cohort",
+      objectId: cohortId,
+      correlationId: c.correlation_id,
+      details: { cohortId, subject: cohortId, from: "running", to: "paused", reason },
+    });
+    return { paused: true };
   });
 }
 
@@ -242,13 +317,28 @@ interface CursorRow {
   pages_committed: number;
 }
 
-/** Runs the cohort until it completes, pauses, or maxTransitions is reached. */
+/**
+ * Runs the cohort until it completes, pauses, maxTransitions is reached or shouldStop says so.
+ * The actor (default: the harvest's system actor) must be allowed to enqueue jobs, and the
+ * connector must serve the cohort's source.
+ */
 export async function runHarvest<Scope>(db: Sql, o: HarvestOptions<Scope>): Promise<HarvestRun> {
+  authorize(o.actor ?? systemActor(HARVEST_ACTOR), "job.enqueue");
+  const owner = await maybeOne<{ source_id: string }>(
+    db,
+    "select source_id from harvest_cohort where id = $1",
+    [o.cohortId],
+  );
+  if (!owner) throw new HarvestError(`unknown cohort ${o.cohortId}`);
+  if (o.source.connector.capabilities.sourceId !== owner.source_id)
+    throw new HarvestError(
+      `connector serves ${o.source.connector.capabilities.sourceId}, not ${owner.source_id} (cohort ${o.cohortId})`,
+    );
   const h = new Harvest(db, o);
   let transitions = 0;
   let idle = 0;
   for (;;) {
-    if (o.maxTransitions !== undefined && transitions >= o.maxTransitions)
+    if ((o.maxTransitions !== undefined && transitions >= o.maxTransitions) || (o.shouldStop?.() ?? false))
       return { cohortId: o.cohortId, status: "stopped", transitions, requests: h.requests };
     const r = await h.step();
     if (r === "completed" || r === "paused")
@@ -292,25 +382,24 @@ class Harvest<Scope> {
   }
 
   /**
-   * Commits one transition. `guard` re-checks, under the cohort row lock, that the precondition the
-   * step was planned on still holds; if not (a replay or a concurrent worker got there first) nothing
-   * is written.
+   * Commits one transition. `guard` re-checks, under the cohort row lock (and any row lock it takes
+   * itself), that the precondition the step was planned on still holds; if not (a replay or a
+   * concurrent worker got there first) nothing is written. Unless `anySourceStatus`, nothing is
+   * written either while the source is not approved for index_metadata (kill switch): the next
+   * step pauses the cohort.
    */
   async #commit(
     t: Transition,
     guard: (tx: Sql) => Promise<boolean>,
     write: (tx: Sql, c: CohortRow) => Promise<void>,
-    requests = 0,
+    anySourceStatus = false,
   ): Promise<StepResult> {
     await this.#o.beforeTransaction?.(t);
     const applied = await this.#db.transaction(async (tx) => {
       const c = await this.#cohort(tx, true);
-      if (c.status !== "running" || !(await guard(tx))) return false;
-      if (requests > 0)
-        await tx.query(
-          "update harvest_cohort set requests_used = requests_used + $2, updated_at = now() where id = $1",
-          [c.id, requests],
-        );
+      if (c.status !== "running") return false;
+      if (!anySourceStatus && (await this.#stopReason(tx, c)) !== null) return false;
+      if (!(await guard(tx))) return false;
       await write(tx, c);
       await this.#o.beforeCommit?.(t);
       return true;
@@ -338,10 +427,29 @@ class Harvest<Scope> {
     });
   }
 
+  /**
+   * Why the cohort may not write now: its source is no longer approved, or no longer permits
+   * index_metadata (the harvest's own operation). Read under a share lock in a step's transaction,
+   * so a concurrent disableSource waits for the step or the step sees it.
+   */
+  async #stopReason(sql: Sql, c: CohortRow): Promise<string | null> {
+    const s = await one<{ status: string; permitted_operations: string[] }>(
+      sql,
+      "select status, permitted_operations from source where id = $1 for share",
+      [c.source_id],
+    );
+    if (s.status !== "approved") return `source ${c.source_id} is ${s.status}`;
+    if (!s.permitted_operations.includes("index_metadata"))
+      return `source ${c.source_id} policy does not permit index_metadata`;
+    return null;
+  }
+
   async step(): Promise<StepResult> {
     const c = await this.#cohort(this.#db);
     if (c.status === "completed") return "completed";
     if (c.status === "paused") return "paused";
+    const stop = await this.#stopReason(this.#db, c);
+    if (stop) return this.#pause(c, stop);
     const item = await maybeOne<ItemRow>(
       this.#db,
       `select i.record_kind, i.external_id, i.status, i.source_record_id::text, sr.state, sr.url
@@ -358,6 +466,17 @@ class Harvest<Scope> {
       if (item.state === "metadata_accepted") return this.#resolve(c, item);
       return this.#finalize(c, item);
     }
+    // A finalized work this cohort has not settled (another cohort finalized the shared record).
+    const unsettled = await maybeOne<{ external_id: string; source_record_id: string; state: string }>(
+      this.#db,
+      `select i.external_id, i.source_record_id::text, sr.state
+         from harvest_item i join source_record sr on sr.id = i.source_record_id
+        where i.cohort_id = $1 and i.record_kind = 'work' and not i.settled
+          and sr.state in ('external_only', 'acquisition_authorized')
+        order by i.seq limit 1`,
+      [c.id],
+    );
+    if (unsettled) return this.#settle(c, unsettled.external_id, unsettled.source_record_id, unsettled.state);
     const cursor = await maybeOne<CursorRow>(
       this.#db,
       `select stream, scope, checkpoint, admitted, pages_committed from harvest_cursor
@@ -370,7 +489,12 @@ class Harvest<Scope> {
 
   // ───────────── Gates ─────────────
 
-  /** Kill switch and budget, checked before every request. Returns a pause step when either stops the cohort. */
+  /**
+   * Checked before every connector call: the kill switch and policy, the source's daily quota (read
+   * only: the transport reserves one unit per HTTP request it sends), then one unit of the cohort's
+   * maxRequests, reserved atomically in its own statement so it holds even if the step later rolls
+   * back and is exact under concurrent workers. Returns a pause step when any of them stops the cohort.
+   */
   async #gate(c: CohortRow, operation: RightsAction): Promise<StepResult | null> {
     const s = await one<{ status: string; permitted_operations: string[] }>(
       this.#db,
@@ -381,37 +505,24 @@ class Harvest<Scope> {
     if (s.status !== "approved") reason = `source ${c.source_id} is ${s.status}`;
     else if (!s.permitted_operations.includes(operation))
       reason = `source ${c.source_id} policy does not permit ${operation}`;
-    else if (c.requests_used + 1 > c.definition.maxRequests)
-      reason = `request budget reached (${c.requests_used} of ${c.definition.maxRequests})`;
-    else reason = await this.#reserveDailyRequest(c.source_id);
-    return reason === null ? null : this.#pause(c, reason);
-  }
-
-  /**
-   * Reserves one unit of the source's daily request quota (UTC day) before a request is sent, in
-   * its own statement so a rolled-back step still counts the request it made. Returns a pause
-   * reason when the approved ceiling is reached. A source without a ceiling is counted only.
-   */
-  async #reserveDailyRequest(sourceId: string): Promise<string | null> {
-    const reserved = await maybeOne<{ requests: number }>(
-      this.#db,
-      `insert into source_request_day as d (source_id, day, requests)
-       select s.id, (now() at time zone 'utc')::date, 1 from source s
-        where s.id = $1 and (s.daily_request_budget is null or s.daily_request_budget >= 1)
-       on conflict (source_id, day) do update set requests = d.requests + 1, updated_at = now()
-        where d.requests < coalesce((select daily_request_budget from source where id = $1), 2147483647)
-       returning requests`,
-      [sourceId],
-    );
-    if (reserved) return null;
-    const q = await one<{ used: number | null; budget: number; day: string }>(
-      this.#db,
-      `select (select requests from source_request_day where source_id = s.id and day = (now() at time zone 'utc')::date) as used,
-              s.daily_request_budget as budget, to_char((now() at time zone 'utc')::date, 'YYYY-MM-DD') as day
-         from source s where s.id = $1`,
-      [sourceId],
-    );
-    return `daily request budget reached for source ${sourceId} (${q.used ?? 0} of ${q.budget} on ${q.day} UTC)`;
+    else reason = await dailyQuotaExhausted(this.#db, c.source_id);
+    if (reason === null) {
+      const reserved = await maybeOne<{ requests_used: number }>(
+        this.#db,
+        `update harvest_cohort set requests_used = requests_used + 1, updated_at = now()
+          where id = $1 and status = 'running' and requests_used < (definition->>'maxRequests')::int
+          returning requests_used`,
+        [c.id],
+      );
+      if (reserved) {
+        this.requests++;
+        return null;
+      }
+      const now = await this.#cohort(this.#db);
+      if (now.status !== "running") return "noop";
+      reason = `request budget reached (${now.requests_used} of ${c.definition.maxRequests})`;
+    }
+    return this.#pause(c, reason);
   }
 
   async #pause(c: CohortRow, reason: string): Promise<StepResult> {
@@ -426,6 +537,7 @@ class Harvest<Scope> {
         );
         await this.#audit(tx, c, t, "harvest_cohort", c.id, { reason });
       },
+      true,
     );
     return r === "noop" ? "noop" : "paused";
   }
@@ -448,17 +560,18 @@ class Harvest<Scope> {
         "select 1 from harvest_cursor where cohort_id = $1 and stream = $2 and not done and checkpoint is not distinct from $3",
         [c.id, cursor.stream, cursor.checkpoint],
       ).then((r) => r !== undefined);
-    const remaining = isWorks
-      ? c.definition.maxWorks -
-        (
-          await one<{ n: number }>(
-            this.#db,
-            "select count(*)::int as n from harvest_item where cohort_id = $1 and record_kind = 'work'",
-            [c.id],
-          )
-        ).n
-      : c.definition.maxEditionsPerWork - cursor.admitted;
-    if (remaining <= 0) {
+    const remainingIn = async (sql: Sql) =>
+      isWorks
+        ? c.definition.maxWorks -
+          (
+            await one<{ n: number }>(
+              sql,
+              "select count(*)::int as n from harvest_item where cohort_id = $1 and record_kind = 'work'",
+              [c.id],
+            )
+          ).n
+        : c.definition.maxEditionsPerWork - cursor.admitted;
+    if ((await remainingIn(this.#db)) <= 0) {
       t.to = "done (bound reached)";
       return this.#commit(t, same, async (tx) => {
         await tx.query(
@@ -476,47 +589,45 @@ class Harvest<Scope> {
     try {
       const from =
         cursor.checkpoint === null ? null : parseCheckpoint(cursor.checkpoint, c.connector_version);
-      this.requests++;
       page = await this.#c.list(cursor.scope as Scope, from);
     } catch (e) {
       return this.#onConnectorError(c, e, `listing ${cursor.stream}`);
     }
-    const take = page.refs.slice(0, remaining);
-    const done = page.next === null || take.length >= remaining;
-    const next = done || page.next === null ? null : serializeCheckpoint(page.next);
-    t.to = done ? "done" : "more";
-    return this.#commit(
-      t,
-      same,
-      async (tx) => {
-        let admitted = 0;
-        let observed = 0;
-        for (const [i, ref] of take.entries()) {
-          const payload = page.payloads?.[i];
-          const seq = await this.#admit(tx, c, ref, cursor.stream);
-          if (seq === null) continue;
-          admitted++;
-          if (payload) {
-            await this.#insertObservation(tx, c, ref, payload, "candidate");
-            observed++;
-          }
+    // The outcome (how many admitted, whether the stream is done) is decided inside the transaction.
+    return this.#commit(t, same, async (tx) => {
+      const remaining = await remainingIn(tx);
+      let admitted = 0;
+      let observed = 0;
+      // Refs already in the cohort do not count against the bound: the stream stays open until
+      // `remaining` records were admitted or the listing ends.
+      for (const [i, ref] of page.refs.entries()) {
+        if (admitted >= remaining) break;
+        const seq = await this.#admit(tx, c, ref, cursor.stream);
+        if (seq === null) continue;
+        admitted++;
+        const payload = page.payloads?.[i];
+        if (payload) {
+          await this.#insertObservation(tx, c, ref, payload, "candidate");
+          observed++;
         }
-        await tx.query(
-          `update harvest_cursor set checkpoint = $3, done = $4, pages_committed = pages_committed + 1,
+      }
+      const done = page.next === null || admitted >= remaining;
+      const next = done || page.next === null ? null : serializeCheckpoint(page.next);
+      t.to = done ? "done" : "more";
+      await tx.query(
+        `update harvest_cursor set checkpoint = $3, done = $4, pages_committed = pages_committed + 1,
                   admitted = admitted + $5, updated_at = now()
             where cohort_id = $1 and stream = $2`,
-          [c.id, cursor.stream, next, done, admitted],
-        );
-        await this.#audit(tx, c, t, "harvest_cursor", `${c.id}/${cursor.stream}`, {
-          listed: page.refs.length,
-          admitted,
-          observedInline: observed,
-          containerSha256: page.payloads?.[0]?.container?.sha256 ?? null,
-          page: cursor.pages_committed + 1,
-        });
-      },
-      1,
-    );
+        [c.id, cursor.stream, next, done, admitted],
+      );
+      await this.#audit(tx, c, t, "harvest_cursor", `${c.id}/${cursor.stream}`, {
+        listed: page.refs.length,
+        admitted,
+        observedInline: observed,
+        containerSha256: page.payloads?.find((p) => p)?.container?.sha256 ?? null,
+        page: cursor.pages_committed + 1,
+      });
+    });
   }
 
   /** Admits a ref to the cohort unless already there; returns its seq, or null when it was already admitted. */
@@ -610,64 +721,57 @@ class Harvest<Scope> {
       [c.source_id, item.external_id],
     );
     if (known) {
+      // The shared record is used as it is, in whatever state; what this cohort owes a work
+      // (creators admitted, editions listed) is applied by the admit/settle steps, or here at once
+      // when the work is already finalized.
       t.to = `reused (${known.state})`;
       return this.#commit(t, pending, async (tx) => {
         await tx.query(
           "update harvest_item set status = 'observed', source_record_id = $3 where cohort_id = $1 and external_id = $2",
           [c.id, item.external_id, known.id],
         );
-        // A work finalized earlier (e.g. by another cohort) still has its editions listed by this one.
-        if (
-          item.record_kind === "work" &&
-          (known.state === "external_only" || known.state === "acquisition_authorized")
-        )
-          await this.#openEditions(tx, c, item.external_id);
         await this.#audit(tx, c, t, "source_record", known.id, { reused: true });
+        const state = (
+          await one<{ state: string }>(tx, "select state from source_record where id = $1", [known.id])
+        ).state;
+        if (item.record_kind === "work" && SETTLED_STATES.has(state))
+          await this.#applySettle(tx, c, item.external_id, known.id);
       });
     }
     const gate = await this.#gate(c, this.#c.capabilities.operations.fetch);
     if (gate) return gate;
     let r: Awaited<ReturnType<Connector<Scope>["fetch"]>>;
     try {
-      this.requests++;
       r = await this.#c.fetch(ref);
     } catch (e) {
       return this.#onConnectorError(c, e, `fetching ${item.external_id}`);
     }
     if (r.status === "ok") {
       t.to = "candidate";
-      return this.#commit(t, pending, (tx) => this.#insertObservation(tx, c, ref, r.payload, "candidate"), 1);
+      return this.#commit(t, pending, (tx) => this.#insertObservation(tx, c, ref, r.payload, "candidate"));
     }
     if (r.status === "malformed") {
       t.to = "quarantined";
-      return this.#commit(
-        t,
-        pending,
-        (tx) => this.#insertObservation(tx, c, ref, null, "quarantined", r.rawSha256, r.detail),
-        1,
+      return this.#commit(t, pending, (tx) =>
+        this.#insertObservation(tx, c, ref, null, "quarantined", r.rawSha256, r.detail),
       );
     }
     t.to = "gone";
-    return this.#commit(
-      t,
-      pending,
-      async (tx) => {
-        const detail = r.redirectTo ? `${r.reason}; now ${r.redirectTo.externalId}` : r.reason;
-        await tx.query(
-          "update harvest_item set status = 'gone', detail = $3 where cohort_id = $1 and external_id = $2",
-          [c.id, item.external_id, detail],
-        );
-        // A moved record is followed: the target takes the place of the one that moved.
-        if (r.redirectTo && r.redirectTo.kind === item.record_kind)
-          await this.#admit(tx, c, r.redirectTo, `redirect:${item.external_id}`);
-        await this.#audit(tx, c, t, "harvest_item", `${c.id}/${item.external_id}`, {
-          reason: r.reason,
-          redirectTo: r.redirectTo?.externalId ?? null,
-          rawSha256: r.rawSha256,
-        });
-      },
-      1,
-    );
+    return this.#commit(t, pending, async (tx) => {
+      const detail = r.redirectTo ? `${r.reason}; now ${r.redirectTo.externalId}` : r.reason;
+      await tx.query(
+        "update harvest_item set status = 'gone', detail = $3 where cohort_id = $1 and external_id = $2",
+        [c.id, item.external_id, detail],
+      );
+      // A moved record is followed: the target takes the place of the one that moved.
+      if (r.redirectTo && r.redirectTo.kind === item.record_kind)
+        await this.#admit(tx, c, r.redirectTo, `redirect:${item.external_id}`);
+      await this.#audit(tx, c, t, "harvest_item", `${c.id}/${item.external_id}`, {
+        reason: r.reason,
+        redirectTo: r.redirectTo?.externalId ?? null,
+        rawSha256: r.rawSha256,
+      });
+    });
   }
 
   #ref(kind: RecordKind, externalId: string, url?: string | null): RecordRef {
@@ -675,7 +779,10 @@ class Harvest<Scope> {
     return url ? { ...ref, url } : ref;
   }
 
-  async #payload(sourceRecordId: string): Promise<{ ref: RecordRef; mapped: MapResult }> {
+  async #payload(
+    sourceRecordId: string,
+    sql: Sql = this.#db,
+  ): Promise<{ ref: RecordRef; mapped: MapResult }> {
     const sr = await one<{
       record_kind: RecordKind;
       external_id: string;
@@ -684,7 +791,7 @@ class Harvest<Scope> {
       raw_sha256: string;
       raw_payload: unknown;
     }>(
-      this.#db,
+      sql,
       "select record_kind, external_id, url, observed_at, raw_sha256, raw_payload from source_record where id = $1",
       [sourceRecordId],
     );
@@ -700,12 +807,20 @@ class Harvest<Scope> {
     return { ref, mapped: this.#c.map(payload) };
   }
 
-  /** Guard: the observation is still in `state`. */
+  /**
+   * Guard: the observation is still in `state`, and this transaction holds its row lock until it
+   * commits. Source records are shared by every cohort of the source, so the cohort row lock alone
+   * does not serialize two cohorts' steps on one record: a second step blocks here until the first
+   * commits, then sees the new state and writes nothing. The lock is FOR NO KEY UPDATE (what the
+   * state UPDATE itself takes), not FOR UPDATE: it does not block another cohort's foreign-key
+   * checks against the record (FOR KEY SHARE), which need no serialization.
+   */
   #inState(id: string, state: string) {
     return (tx: Sql) =>
-      maybeOne(tx, "select 1 from source_record where id = $1 and state = $2", [id, state]).then(
-        (r) => r !== undefined,
-      );
+      maybeOne(tx, "select 1 from source_record where id = $1 and state = $2 for no key update", [
+        id,
+        state,
+      ]).then((r) => r !== undefined);
   }
 
   async #transition(
@@ -717,11 +832,64 @@ class Harvest<Scope> {
     links: Partial<Record<"work_id" | "edition_id" | "agent_id", string>> = {},
   ) {
     const [col, value] = Object.entries(links)[0] ?? [null, null];
-    await tx.query(
-      `update source_record set state = $2, state_changed_at = now()${col ? `, ${col} = $3` : ""} where id = $1`,
-      col ? [id, t.to, value] : [id, t.to],
+    // Conditional on the state the step started from: never moves a record from a state it was not in.
+    const { rows } = await tx.query(
+      `update source_record set state = $2, state_changed_at = now()${col ? `, ${col} = $4` : ""}
+        where id = $1 and state = $3 returning id`,
+      col ? [id, t.to, t.from, value] : [id, t.to, t.from],
     );
+    if (rows.length !== 1)
+      throw new HarvestError(`${t.subject}: source record ${id} is no longer in state ${t.from}`);
     await this.#audit(tx, c, t, "source_record", id, details);
+  }
+
+  /** Admits a mapped work's creators to the cohort; returns how many were not there yet. */
+  async #admitCreators(tx: Sql, c: CohortRow, workExternalId: string, mapped: MapResult): Promise<string[]> {
+    if (mapped.status !== "mapped" || mapped.draft.kind !== "work") return [];
+    const added: string[] = [];
+    for (const cr of mapped.draft.creators)
+      if (
+        (await this.#admit(
+          tx,
+          c,
+          { kind: cr.ref.kind, externalId: cr.ref.externalId },
+          `creator-of:${workExternalId}`,
+        )) !== null
+      )
+        added.push(cr.ref.externalId);
+    return added;
+  }
+
+  /** What the cohort owes one of its finalized works: its creators admitted, its editions stream open. */
+  async #applySettle(tx: Sql, c: CohortRow, workExternalId: string, sourceRecordId: string): Promise<void> {
+    await this.#admitCreators(tx, c, workExternalId, (await this.#payload(sourceRecordId, tx)).mapped);
+    await this.#openEditions(tx, c, workExternalId);
+    await tx.query("update harvest_item set settled = true where cohort_id = $1 and external_id = $2", [
+      c.id,
+      workExternalId,
+    ]);
+  }
+
+  /** Settles a work another cohort finalized (step `settle`). */
+  async #settle(
+    c: CohortRow,
+    externalId: string,
+    sourceRecordId: string,
+    state: string,
+  ): Promise<StepResult> {
+    const t: Transition = { step: "settle", subject: externalId, from: state, to: "settled" };
+    return this.#commit(
+      t,
+      (tx) =>
+        maybeOne(tx, "select 1 from harvest_item where cohort_id = $1 and external_id = $2 and not settled", [
+          c.id,
+          externalId,
+        ]).then((r) => r !== undefined),
+      async (tx) => {
+        await this.#applySettle(tx, c, externalId, sourceRecordId);
+        await this.#audit(tx, c, t, "harvest_item", `${c.id}/${externalId}`, { sourceRecordId });
+      },
+    );
   }
 
   async #recordRights(tx: Sql, c: CohortRow, id: string, action: RightsAction) {
@@ -756,14 +924,7 @@ class Harvest<Scope> {
         return;
       }
       t.to = "metadata_accepted";
-      if (mapped.draft.kind === "work")
-        for (const cr of mapped.draft.creators)
-          await this.#admit(
-            tx,
-            c,
-            { kind: cr.ref.kind, externalId: cr.ref.externalId },
-            `creator-of:${item.external_id}`,
-          );
+      await this.#admitCreators(tx, c, item.external_id, mapped);
       await this.#transition(tx, c, t, id, {
         rights: rights.reason,
         issues: mapped.issues.map((i) => `${i.code}:${i.field}`),
@@ -777,12 +938,39 @@ class Harvest<Scope> {
     const { mapped } = await this.#payload(id);
     if (mapped.status !== "mapped")
       throw new HarvestError(`${item.external_id} was accepted but no longer maps`);
+    // A work is resolved only after its creators: when another cohort accepted the shared record,
+    // this cohort admits them first (step `admit`), so they are observed and resolved before it
+    // (agents come first in step order) and the work's creator links are made.
+    if (mapped.draft.kind === "work") {
+      const missing = await this.#creatorsNotAdmitted(c, mapped.draft);
+      if (missing.length > 0) return this.#admitStep(c, item, mapped, "metadata_accepted");
+    }
     const t: Transition = { step: "resolve", subject: item.external_id, from: "metadata_accepted", to: "" };
     return this.#commit(t, this.#inState(id, "metadata_accepted"), async (tx) => {
       const draft: CanonicalDraft = mapped.draft;
       if (draft.kind === "work") await this.#resolveWork(tx, c, t, id, draft);
       else if (draft.kind === "edition") await this.#resolveEdition(tx, c, t, id, draft);
       else await this.#resolveAgent(tx, c, t, id, draft);
+    });
+  }
+
+  async #creatorsNotAdmitted(c: CohortRow, d: WorkDraft): Promise<string[]> {
+    if (d.creators.length === 0) return [];
+    const { rows } = await this.#db.query<{ external_id: string }>(
+      "select external_id from harvest_item where cohort_id = $1 and external_id = any($2::text[])",
+      [c.id, d.creators.map((x) => x.ref.externalId)],
+    );
+    const have = new Set(rows.map((r) => r.external_id));
+    return d.creators.map((x) => x.ref.externalId).filter((x) => !have.has(x));
+  }
+
+  /** Step `admit`: admits the creators of a work this cohort did not accept itself. */
+  async #admitStep(c: CohortRow, item: ItemRow, mapped: MapResult, state: string): Promise<StepResult> {
+    const id = item.source_record_id as string;
+    const t: Transition = { step: "admit", subject: item.external_id, from: state, to: "creators admitted" };
+    return this.#commit(t, this.#inState(id, state), async (tx) => {
+      const added = await this.#admitCreators(tx, c, item.external_id, mapped);
+      await this.#audit(tx, c, t, "harvest_item", `${c.id}/${item.external_id}`, { admitted: added });
     });
   }
 
@@ -980,8 +1168,10 @@ class Harvest<Scope> {
     return this.#commit(t, this.#inState(id, from), async (tx) => {
       const acquire = await this.#recordRights(tx, c, id, "acquire");
       t.to = acquire.allowed ? "acquisition_authorized" : "external_only";
-      if (item.record_kind === "work") await this.#openEditions(tx, c, item.external_id);
       await this.#transition(tx, c, t, id, { acquire: acquire.reason });
+      // This cohort's own work: settled in the same transaction. Other cohorts sharing the record
+      // settle it in their own `settle` step.
+      if (item.record_kind === "work") await this.#applySettle(tx, c, item.external_id, id);
     });
   }
 
@@ -1004,7 +1194,8 @@ class Harvest<Scope> {
         const open = await maybeOne(
           tx,
           `select 1 from harvest_item i left join source_record sr on sr.id = i.source_record_id
-            where i.cohort_id = $1 and (i.status = 'pending' or (i.status = 'observed' and not (sr.state = any($2))))
+            where i.cohort_id = $1 and (i.status = 'pending' or (i.status = 'observed' and not (sr.state = any($2)))
+                  or (i.record_kind = 'work' and not i.settled and sr.state in ('external_only', 'acquisition_authorized')))
            union all select 1 from harvest_cursor where cohort_id = $1 and not done limit 1`,
           [c.id, [...TERMINAL_STATES]],
         );
@@ -1036,17 +1227,18 @@ class Harvest<Scope> {
 export const HARVEST_JOB_KIND = "harvest.cohort";
 
 /**
- * Enqueues a cohort on its source's queue through the policy gate. The idempotency key is the
- * source, cohort and definition, so enqueueing a cohort again returns the existing job.
+ * Enqueues a cohort run on its source's queue through the policy gate. The idempotency key is the
+ * source, cohort, definition and run, so enqueueing the same run again returns the existing job,
+ * while a cohort resumed after a pause (a new run, resumeCohort) gets a new job.
  */
 export async function enqueueHarvest(
   db: Sql,
   actor: Actor,
   cohortId: string,
 ): Promise<{ id: number; created: boolean }> {
-  const c = await maybeOne<{ source_id: string; definition_sha256: string }>(
+  const c = await maybeOne<{ source_id: string; definition_sha256: string; run: number }>(
     db,
-    "select source_id, definition_sha256 from harvest_cohort where id = $1",
+    "select source_id, definition_sha256, run from harvest_cohort where id = $1",
     [cohortId],
   );
   if (!c) throw new HarvestError(`unknown cohort ${cohortId}`);
@@ -1054,20 +1246,44 @@ export async function enqueueHarvest(
     kind: HARVEST_JOB_KIND,
     operation: "index_metadata",
     payload: { cohortId },
-    idempotencyKey: `harvest:${c.source_id}:${cohortId}:${c.definition_sha256}`,
+    // Run 1 keeps the key used before runs existed, so jobs enqueued earlier are still recognised.
+    idempotencyKey: `harvest:${c.source_id}:${cohortId}:${c.definition_sha256}${c.run > 1 ? `:run${c.run}` : ""}`,
   });
 }
 
-/** Job handler: runs the cohort to completion or pause. A killed worker's lease expires and the next claim resumes it. */
+/**
+ * Job handler: runs the cohort to completion or pause. A killed worker's lease expires and the next
+ * claim resumes it; a worker that loses its lease stops before its next step. When the job's last
+ * attempt fails, the cohort is paused with the error, so it can be resumed (and re-enqueued) by
+ * an operator instead of being left running with no job.
+ */
 export function harvestJobHandler<Scope>(
   db: Sql,
   sourceFor: (sourceId: string) => HarvestSource<Scope>,
 ): JobHandler {
-  return async (job) => {
+  return async (job, context) => {
     const cohortId = job.payload.cohortId;
     if (typeof cohortId !== "string" || job.source_id === null)
       throw new PermanentJobError("harvest job needs a cohortId and a source");
-    const run = await runHarvest(db, { source: sourceFor(job.source_id), cohortId });
-    return { result: { cohortId, status: run.status, transitions: run.transitions, requests: run.requests } };
+    try {
+      const run = await runHarvest(db, {
+        source: sourceFor(job.source_id),
+        cohortId,
+        shouldStop: () => context?.signal.aborted ?? false,
+      });
+      return {
+        result: { cohortId, status: run.status, transitions: run.transitions, requests: run.requests },
+      };
+    } catch (e) {
+      const last = e instanceof PermanentJobError || job.attempts >= job.max_attempts;
+      if (last && !(context?.signal.aborted ?? false))
+        await pauseCohort(
+          db,
+          systemActor(HARVEST_ACTOR),
+          cohortId,
+          `harvest job ${job.id} failed on its last attempt: ${(e as Error).message}`,
+        ).catch(() => {});
+      throw e;
+    }
   };
 }

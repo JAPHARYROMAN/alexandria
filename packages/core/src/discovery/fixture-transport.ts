@@ -1,7 +1,12 @@
 // In-memory SourceTransport for connector tests (M02-T02). Serves fixtures by
 // exact URL, logs every call, and can inject one-shot faults. It never touches
 // the network. Unknown URLs answer 404, like a source that has no such record.
-import type { SourceTransport, TransportResponse } from "./connector.ts";
+import {
+  ConnectorError,
+  type GetOptions,
+  type SourceTransport,
+  type TransportResponse,
+} from "./connector.ts";
 
 export interface FixtureResponse {
   status?: number;
@@ -27,9 +32,12 @@ export class FixtureTransport implements SourceTransport {
   /** Every response served, in order (faults included; thrown errors excluded). */
   readonly served: TransportResponse[] = [];
   readonly #clock: () => Date;
+  /** Like HttpTransportOptions.beforeRequest: called before each served request; throwing refuses it. */
+  beforeRequest: ((url: string) => Promise<void>) | undefined;
 
-  constructor(clock: () => Date = () => new Date()) {
+  constructor(clock: () => Date = () => new Date(), beforeRequest?: (url: string) => Promise<void>) {
     this.#clock = clock;
+    this.beforeRequest = beforeRequest;
   }
 
   set(url: string, response: FixtureResponse): this {
@@ -47,11 +55,18 @@ export class FixtureTransport implements SourceTransport {
     return this;
   }
 
-  async get(url: string): Promise<TransportResponse> {
+  async get(url: string, options: GetOptions = {}): Promise<TransportResponse> {
+    // As HttpTransport: a URL the endpoint policy refuses is never requested.
+    if (options.permit && !options.permit(url))
+      throw new ConnectorError("policy", `not permitted by the connector's endpoint policy: ${url}`);
+    await this.beforeRequest?.(url);
     this.calls.push(url);
     const fault = this.#faults.shift();
     if (fault instanceof Error) throw fault;
     const r = fault ?? this.#routes.get(url) ?? { status: 404, body: "not found", contentType: "text/plain" };
+    // A simulated redirect is a hop the real transport would have vetted before requesting it.
+    if (r.finalUrl !== undefined && options.permit && !options.permit(r.finalUrl))
+      throw new ConnectorError("policy", `not permitted by the connector's endpoint policy: ${r.finalUrl}`);
     const { bytes, json } = encode(r.body);
     const res: TransportResponse = {
       url: r.finalUrl ?? url,

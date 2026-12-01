@@ -17,7 +17,7 @@ const kill = () => {
 };
 const db = await openPostgres({ connectionString: url, max: 1 });
 const run = await runHarvest(db, {
-  source: openLibrarySource(recordedTransport()),
+  source: openLibrarySource(recordedTransport(db)),
   cohortId,
   ...(mode === "kill-in-transaction" ? { beforeCommit: kill } : { afterCommit: kill }),
 });

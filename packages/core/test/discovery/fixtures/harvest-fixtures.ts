@@ -12,14 +12,18 @@ import {
 import { olRef } from "../../../src/discovery/connectors/open-library/mapper.ts";
 import { FixtureTransport } from "../../../src/discovery/fixture-transport.ts";
 import type { HarvestSource } from "../../../src/discovery/harvest.ts";
+import { dailyQuotaHook } from "../../../src/discovery/request-quota.ts";
 import { approveSource, importRegistry } from "../../../src/discovery/source-registry.ts";
 import { loadActor } from "../../../src/identity/authz.ts";
 import type { Sql } from "../../../src/platform/db.ts";
 import { loadRecorded, recordedNames, serveRecorded } from "./open-library-harness.ts";
 
-/** All recorded fixtures; listings keyed by the connector's limit/offset form. */
-export function recordedTransport(clock?: () => Date): FixtureTransport {
-  const t = new FixtureTransport(clock);
+/**
+ * All recorded fixtures; listings keyed by the connector's limit/offset form. Given `db`, every
+ * request reserves a unit of Open Library's daily quota first, as transportForSource does.
+ */
+export function recordedTransport(db?: Sql): FixtureTransport {
+  const t = new FixtureTransport(undefined, db ? dailyQuotaHook(db, "open-library") : undefined);
   for (const name of recordedNames()) {
     const fx = loadRecorded(name);
     const u = new URL(fx.url);

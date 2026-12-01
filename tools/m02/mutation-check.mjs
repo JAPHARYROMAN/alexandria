@@ -62,8 +62,8 @@ const MUTATIONS = [
   [
     "concurrency cap removed",
     `${S}/http-transport.ts`,
-    "if (this.#active >= this.maxConcurrency)",
-    "if (false)",
+    "if (this.#active >= this.#maxConcurrency) await",
+    "if (false) await",
     HTTP,
   ],
   [
@@ -90,8 +90,8 @@ const MUTATIONS = [
   [
     "deadline 100x longer",
     `${S}/http-transport.ts`,
-    "        this.#o.timeoutMs,\n",
-    "        this.#o.timeoutMs * 100,\n",
+    "\n        this.#o.timeoutMs,\n",
+    "\n        this.#o.timeoutMs * 100,\n",
     HTTP,
   ],
   [
@@ -248,18 +248,12 @@ const MUTATIONS = [
   // Not listed: the completion guard (#complete). The planner proposes completion only when it has
   // read no open item and no open cursor, and nothing opens work after that; the guard covers only a
   // concurrent commit landing between those two reads, which no deterministic test can interleave.
-  [
-    "harvest transition guard ignored",
-    HV,
-    'if (c.status !== "running" || !(await guard(tx))) return false;',
-    'if (c.status !== "running") return false;',
-    HVT,
-  ],
+  ["harvest transition guard ignored", HV, "      if (!(await guard(tx))) return false;\n", "", HVT],
   [
     "harvest commits while the cohort is paused",
     HV,
-    'if (c.status !== "running" || !(await guard(tx))) return false;',
-    "if (!(await guard(tx))) return false;",
+    '      if (c.status !== "running") return false;\n      if (!anySourceStatus',
+    "      if (!anySourceStatus",
     HVT,
   ],
   [
@@ -284,10 +278,10 @@ const MUTATIONS = [
     HVT,
   ],
   [
-    "harvest request budget gate removed",
+    "harvest request budget gate removed (B-L1, B-L2)",
     HV,
-    "else if (c.requests_used + 1 > c.definition.maxRequests)",
-    "else if (false)",
+    " and requests_used < (definition->>'maxRequests')::int",
+    "",
     HVT,
   ],
   [
@@ -312,34 +306,35 @@ const MUTATIONS = [
     't.to = "acquisition_authorized";',
     HVT,
   ],
+  ["harvest listing bound removed", HV, "        if (admitted >= remaining) break;\n", "", HVT],
   [
-    "harvest listing bound removed",
+    "harvest bounded stream not closed before listing",
     HV,
-    "const take = page.refs.slice(0, remaining);",
-    "const take = page.refs;",
+    "if ((await remainingIn(this.#db)) <= 0) {",
+    "if (false) {",
     HVT,
   ],
-  ["harvest bounded stream not closed before listing", HV, "if (remaining <= 0) {", "if (false) {", HVT],
   [
     "harvest job idempotency key not stable",
     HV,
     // biome-ignore lint/suspicious/noTemplateCurlyInString: literal source text the mutation looks for
-    "idempotencyKey: `harvest:${c.source_id}:${cohortId}:${c.definition_sha256}`,",
+    "idempotencyKey: `harvest:${c.source_id}:${cohortId}:${c.definition_sha256}${",
     // biome-ignore lint/suspicious/noTemplateCurlyInString: literal replacement source text
-    "idempotencyKey: `harvest:${c.source_id}:${cohortId}:${Date.now()}`,",
+    "idempotencyKey: `harvest:${c.source_id}:${cohortId}:${Date.now()}${",
     HVT,
   ],
-  // M02-T06: per-source daily quota and authorization.
+  // M02-T06: per-source daily quota and authorization. Since the M02-end review the quota is
+  // reserved per HTTP request inside the transport (request-quota.ts); the harvest only peeks.
   [
     "daily quota not reserved before a request",
-    HV,
-    "else reason = await this.#reserveDailyRequest(c.source_id);",
-    "else reason = null;",
-    HVT,
+    `${S}/http-transport.ts`,
+    "      await this.#o.beforeRequest?.(u.href);\n",
+    "",
+    SRC,
   ],
   [
     "daily quota ceiling ignored",
-    HV,
+    `${S}/request-quota.ts`,
     "where d.requests < coalesce((select daily_request_budget from source where id = $1), 2147483647)",
     "where d.requests < 2147483647",
     HVT,
@@ -352,18 +347,252 @@ const MUTATIONS = [
     HVT,
   ],
   [
-    "similarity pool unordered (arbitrary 50 scored)",
-    "packages/core/src/catalogue/identity-resolution.ts",
-    "order by (w.title_normalized = $1) desc,",
-    "order by random(), (w.title_normalized = $1) desc,",
-    "packages/core/test/catalogue/identity-resolution.test.ts",
-  ],
-  [
     "resumeCohort without authorization",
     HV,
     'authorize(actor, "job.enqueue");\n  return db.transaction(',
     "return db.transaction(",
     HVT,
+  ],
+  // M02-end review fixes (verification/evidence/M02/review-findings.md).
+  [
+    "A-M1 redirect hop not checked against the endpoint permit",
+    `${S}/http-transport.ts`,
+    "if (permit && !permit(current.href))",
+    "if (false)",
+    HTTP,
+  ],
+  [
+    "A-M1 OL connector passes no endpoint permit",
+    `${OL}/connector.ts`,
+    "return this.#t.get(url, { permit: isPermittedOpenLibraryUrl });",
+    "return this.#t.get(url);",
+    OLT,
+  ],
+  [
+    "A-L1 released slot not handed to the first waiter",
+    `${S}/http-transport.ts`,
+    "      if (next) next();\n      else this.#active--;",
+    "      this.#active--;\n      if (next) queueMicrotask(next);",
+    HTTP,
+  ],
+  [
+    "A-L1 lowered cap not honoured on release",
+    `${S}/http-transport.ts`,
+    "this.#active <= this.#maxConcurrency ?",
+    "this.#active <= this.#maxConcurrency + 1 ?",
+    HTTP,
+  ],
+  [
+    "A-L2 DNS lookup without its own deadline",
+    `${S}/http-transport.ts`,
+    "addresses = await within(",
+    "addresses = await ((p) => p)(",
+    HTTP,
+  ],
+  [
+    "A-L3 redirect body read (connection not dropped)",
+    `${S}/http-transport.ts`,
+    "          res.destroy();\n          return;",
+    "          res.resume();\n          return;",
+    HTTP,
+  ],
+  [
+    "A-L4 Retry-After parsed loosely (Date.parse)",
+    `${S}/connector.ts`,
+    "  const at = parseHttpDate(t);",
+    "  const at = Number.isNaN(Date.parse(t)) ? null : Date.parse(t);",
+    HTTP,
+  ],
+  [
+    "A-L5 User-Agent contact with control characters accepted",
+    `${S}/http-transport.ts`,
+    "/^[\\x21-\\x7e]+$/",
+    "/^[^ ]+$/",
+    HTTP,
+  ],
+  [
+    "A-L6 production options can widen the transport policy",
+    `${S}/source-transport.ts`,
+    "    ...overrides,\n    sourceId,",
+    "    ...overrides,\n    ...options,\n    sourceId,",
+    SRC,
+  ],
+  [
+    "A-M2 unstorable text (U+0000) not malformed",
+    `${S}/connector.ts`,
+    "if (options.storable !== false) {",
+    "if (false) {",
+    OLT,
+  ],
+  [
+    "A-M2 listing carries a record with unstorable text",
+    `${OL}/connector.ts`,
+    "            if (unstorableText(item) !== null) return null;\n",
+    "",
+    OLT,
+  ],
+  [
+    "A-M1 redirect to another record judged by the target's status",
+    `${OL}/connector.ts`,
+    "      if (target.externalId !== ref.externalId)\n",
+    "      if (target.externalId !== ref.externalId && res.status === 200)\n",
+    OLT,
+  ],
+  [
+    "A-L7 OL non-author role stated as author",
+    `${OL}/mapper.ts`,
+    '      if (role !== undefined && role !== "/type/author_role") continue;\n',
+    "",
+    OLT,
+  ],
+  [
+    'A-L8 OL "__proto__" key lost from unmapped',
+    `${OL}/mapper.ts`,
+    "Object.defineProperty(out, k, { value: v, enumerable: true, writable: true, configurable: true });",
+    "out[k] = v;",
+    OLT,
+  ],
+  [
+    "B-L6 source without a daily budget gets a transport",
+    `${S}/source-transport.ts`,
+    "  if (row.daily_request_budget === null)\n",
+    "  if (false)\n",
+    SRC,
+  ],
+  [
+    "B-M3 transport without the daily quota hook",
+    `${S}/source-transport.ts`,
+    "    beforeRequest: dailyQuotaHook(db, sourceId),\n",
+    "",
+    SRC,
+  ],
+  [
+    "B-M3 harvest does not peek at the daily quota",
+    HV,
+    "else reason = await dailyQuotaExhausted(this.#db, c.source_id);",
+    "else reason = null;",
+    HVT,
+  ],
+  [
+    "B-H2 source record not row-locked by the guard",
+    HV,
+    "and state = $2 for no key update",
+    "and state = $2",
+    HVT,
+  ],
+  [
+    "B-H2 transition not conditional on the from-state",
+    HV,
+    "where id = $1 and state = $3 returning id",
+    "where id = $1 and $3::text = $3::text returning id",
+    HVT,
+  ],
+  [
+    "B-H1 settle does not admit the work's creators",
+    HV,
+    "    await this.#admitCreators(tx, c, workExternalId, (await this.#payload(sourceRecordId, tx)).mapped);\n",
+    "",
+    HVT,
+  ],
+  [
+    "B-H1 settle does not open the editions stream",
+    HV,
+    '    await this.#openEditions(tx, c, workExternalId);\n    await tx.query("update harvest_item set settled = true',
+    '    await tx.query("update harvest_item set settled = true',
+    HVT,
+  ],
+  [
+    "B-H1 settle step never planned",
+    HV,
+    "if (unsettled) return this.#settle(",
+    "if (false) return this.#settle(",
+    HVT,
+  ],
+  [
+    "B-H1 reused finalized work not settled at observation",
+    HV,
+    "          await this.#applySettle(tx, c, item.external_id, known.id);\n",
+    "          void 0;\n",
+    HVT,
+  ],
+  [
+    "B-H1 own finalized work not settled in the same transaction",
+    HV,
+    'if (item.record_kind === "work") await this.#applySettle(tx, c, item.external_id, id);',
+    "",
+    HVT,
+  ],
+  [
+    "B-H1 resolve does not admit missing creators first",
+    HV,
+    'if (missing.length > 0) return this.#admitStep(c, item, mapped, "metadata_accepted");',
+    "",
+    HVT,
+  ],
+  [
+    "B-L3 step commits after the source is disabled",
+    HV,
+    "      if (!anySourceStatus && (await this.#stopReason(tx, c)) !== null) return false;\n",
+    "",
+    HVT,
+  ],
+  [
+    "B-L3 step does not pause on a disabled source",
+    HV,
+    "    if (stop) return this.#pause(c, stop);\n",
+    "",
+    HVT,
+  ],
+  [
+    "B-L4 runHarvest without authorization",
+    HV,
+    'authorize(o.actor ?? systemActor(HARVEST_ACTOR), "job.enqueue");',
+    "",
+    HVT,
+  ],
+  [
+    "B-L4 runHarvest accepts another source's connector",
+    HV,
+    "if (o.source.connector.capabilities.sourceId !== owner.source_id)",
+    "if (false)",
+    HVT,
+  ],
+  [
+    "B-L5 listing underfill closes the stream",
+    HV,
+    "const done = page.next === null || admitted >= remaining;",
+    "const done = page.next === null || page.refs.length >= remaining;",
+    HVT,
+  ],
+  [
+    "B-M1 resume run not in the job idempotency key",
+    HV,
+    // biome-ignore lint/suspicious/noTemplateCurlyInString: literal source text the mutation looks for
+    '${c.run > 1 ? `:run${c.run}` : ""}`,',
+    "`,",
+    HVT,
+  ],
+  [
+    "B-M1 job failing its last attempt leaves the cohort running",
+    HV,
+    "const last = e instanceof PermanentJobError || job.attempts >= job.max_attempts;",
+    "const last = false;",
+    HVT,
+  ],
+  ["B-M1 runHarvest ignores shouldStop", HV, " || (o.shouldStop?.() ?? false)", "", HVT],
+  [
+    "B-M2 similarity pool not filtered by the threshold bound",
+    "packages/core/src/catalogue/identity-resolution.ts",
+    "where coalesce(title_similarity, 0) >= $4",
+    "where $4::float8 is not null",
+    "packages/core/test/catalogue/identity-resolution.test.ts",
+  ],
+  [
+    "B-M2 similarity pool not ranked by similarity",
+    "packages/core/src/catalogue/identity-resolution.ts",
+    "        order by title_similarity desc, title_normalized, created_at, id\n        limit",
+    "        order by title_normalized, created_at, id\n        limit",
+    "packages/core/test/catalogue/identity-resolution.test.ts",
   ],
 ];
 
@@ -384,21 +613,26 @@ for (const [name, file, find, replace, test] of MUTATIONS.filter(([n]) => !only 
   const original = readFileSync(file, "utf8");
   const count = original.split(find).length - 1;
   if (count !== 1) {
-    console.log(`${name.padEnd(58)} -> NOT APPLIED (pattern found ${count} times)`);
+    console.log(`${name.padEnd(64)} -> NOT APPLIED (pattern found ${count} times)`);
     survived++;
     continue;
   }
-  let code;
+  let run;
   try {
     writeFileSync(file, original.replace(find, replace));
-    code = spawnSync(process.execPath, ["--test", test], { encoding: "utf8", timeout: 180_000 }).status;
+    run = spawnSync(process.execPath, ["--test", test], { encoding: "utf8", timeout: 180_000 });
   } finally {
     writeFileSync(file, original);
   }
-  const caught = code !== 0;
+  const code = run.status;
+  // Caught only when tests ran and some failed (or were cancelled, e.g. by a test timeout): a
+  // mutant that stops the file from loading at all fails without any test having caught it.
+  const tally = (label) => Number(new RegExp(`ℹ ${label} (\\d+)`).exec(run.stdout ?? "")?.[1] ?? 0);
+  const failed = tally("fail") + tally("cancelled");
+  const caught = code !== 0 && failed > 0;
   if (!caught) survived++;
   console.log(
-    `${name.padEnd(58)} -> ${test.replace(`${T}/`, "")} exit ${code}  ${caught ? "CAUGHT" : "SURVIVED"}`,
+    `${name.padEnd(64)} -> ${test.replace(`${T}/`, "").replace("packages/core/test/", "")} exit ${code}, ${failed} failed  ${caught ? "CAUGHT" : "SURVIVED"}`,
   );
 }
 const clean = status().trim() === "";
