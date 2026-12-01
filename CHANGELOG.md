@@ -106,3 +106,11 @@ Newest last.
 - Acceptance: drop and rebuild equals the incremental set (tests on PGlite and PostgreSQL 19.0, and on the working set: 997 works, 27,257 events, one set hash); a revocation purges the affected fields within one consumer cycle. 13/13 mutation checks caught; four earlier survivors closed by tests; `search_index_build.finished_at` fixed.
 - The test container's tmpfs lost the M02 live database when the container was stopped; the M03 working set (`alexandria_m03_working`) was rebuilt offline from the live capture.
 - Ledger: AX-091.02 and AX-043.02 are PARTIALLY IMPLEMENTED (L3); AX-041.01 and AX-100.03 are extended.
+
+## 2026-12-01 — M03-T03 gold query set and evaluation harness
+- Gold set `verification/benchmarks/m03-search/gold-queries.yaml` (version 1): 62 queries and 107 judgements, labelled against the M03 working set by Open Library work id. Categories: identifiers, English and non-English titles, ambiguous names, authors, obscure works, topics, early works, works absent from the catalogue.
+- Provenance: targets drawn by seed from SQL pools (`tools/m03/gold-select.ts`, reproducible); queries written by fixed rules; candidates pooled by `tools/m03/gold-pool.ts` and graded on a written scale (README).
+- Harness `search/evaluation.ts`: recall@10 (capped), graded nDCG@10, latency p50/p95, repeated works, failed searches, absent queries, per-category means; `assessThresholds` checks the founder's thresholds gate by gate.
+- Thresholds chosen by the founder on 2026-12-01, before any evaluation run (`thresholds.md`).
+- Harness tests 8/8; 14/14 mutation checks caught. No search has been evaluated yet (M03-T02).
+- Ledger: AX-043.03 is PARTIALLY IMPLEMENTED (L3); AX-110.02 is extended.

@@ -1326,14 +1326,23 @@ entries:
   limitations:
   - "The CPU-first index side exists: PostgreSQL full-text vectors (weighted title, creators, editions, publishers) and metadata indexes (identifiers, languages, sources, publication range) over deduplicated works. Trigram matching, ranking, filters and the query API are M03-T02; no semantic search."
 - id: AX-043.03
-  status: NOT STARTED
+  status: PARTIALLY IMPLEMENTED
   generation: G1
   milestones: [M03]
-  maturity: L0
+  maturity: L3
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
-  owner: null
+  - "M03-T03: gold query set (62 queries, 107 judgements, provenance recorded; verification/benchmarks/m03-search/) and evaluation harness (search/evaluation.ts: recall@10, nDCG@10, latency p50/p95, duplicates, failures, per category; founder thresholds checked gate by gate); committed before any evaluation run; harness tests 8/8, 14/14 mutation checks caught; full suite PGlite 226 pass + 5 skipped, PostgreSQL 19.0 232/232 (verification/evidence/M03/gold-set.txt); no search has been evaluated yet (M03-T02)"
+  owner: CEA
   blockers: []
+  implementation_paths:
+  - packages/core/src/search/evaluation.ts
+  - tools/m03/gold-select.ts
+  - tools/m03/gold-pool.ts
+  test_ids:
+  - packages/core/test/search/evaluation.test.ts
+  limitations:
+  - "A diverse gold set exists (exact identifiers, obscure works, non-English titles, topics, ambiguous names, early works, works absent from the catalogue) with a harness for retrieval success (recall@10, nDCG@10), duplicates and latency. Not yet: any search evaluated (M03-T02), click-through to accessible sources (no UI, M03-T05), source coverage (one source), human judges, real user queries."
 - id: AX-044.01
   status: NOT STARTED
   generation: G1
@@ -3257,13 +3266,16 @@ entries:
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   - "M02-T06: live Open Library cohort, 3,311/3,311 requests succeeded, 997 works, 12,631 editions, 0 duplicate rows after two mid-run SIGKILLs (verification/evidence/M02/live-cohort-report.txt, verification/evidence/M02/live-cohort-restart.txt); live quota pause at a ceiling of 3 (verification/evidence/M02/live-cohort-quota.txt); 53/53 mutation checks caught; full suite PGlite 176 pass + 4 skipped, PostgreSQL 19.0 181/181; one field test, not field-validated"
+  - "M03-T03: gold query set (62 queries, 107 judgements, provenance recorded; verification/benchmarks/m03-search/) and evaluation harness (search/evaluation.ts: recall@10, nDCG@10, latency p50/p95, duplicates, failures, per category; founder thresholds checked gate by gate); committed before any evaluation run; harness tests 8/8, 14/14 mutation checks caught; full suite PGlite 226 pass + 5 skipped, PostgreSQL 19.0 232/232 (verification/evidence/M03/gold-set.txt); no search has been evaluated yet (M03-T02)"
   owner: CEA
   blockers: []
   implementation_paths:
   - tools/m02/live-cohort.ts
-  test_ids: []
+  - packages/core/src/search/evaluation.ts
+  test_ids:
+  - packages/core/test/search/evaluation.test.ts
   limitations:
-  - "Measured for one live cohort: successful discovery (requests and records with denominators), unique works, duplicates prevented and duplicate rows, merge candidates (0 automatic merges; false-merge rate not yet assessed by a reviewer), latency and bytes. Not measured: source coverage, rights-review backlog, retraction propagation, search latency, reading, multilingual retrieval, restoration, contribution quality, cost, and any review by region or language."
+  - "Measured for one live cohort: successful discovery (requests and records with denominators), unique works, duplicates prevented and duplicate rows, merge candidates (0 automatic merges; false-merge rate not yet assessed by a reviewer), latency and bytes. Since M03-T03 a search benchmark is defined on representative data (the live working set) with thresholds set before any run: retrieval success, multilingual retrieval by category, search latency and duplicates. Not measured yet: search itself (M03-T02), source coverage, rights-review backlog, retraction propagation, reading, restoration, contribution quality, cost, and any review by region or device."
 - id: AX-110.03
   status: NOT STARTED
   generation: G1–G4

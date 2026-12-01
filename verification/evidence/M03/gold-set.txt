@@ -1,0 +1,69 @@
+M03-T03 gold query set and evaluation harness
+Date: 2026-12-01. Working set: alexandria_m03_working (PostgreSQL 19.0, offline replay of the
+M02-T06 live capture; 997 active works; search document set sha256 0e50578a…a7ff).
+No search ranking exists at this commit (M03-T02 not started): no evaluation run has been made.
+
+1. Selection reproduces
+   DATABASE_URL=postgres://postgres@127.0.0.1:55432/alexandria_m03_working node tools/m03/gold-select.ts > selection-check.json
+   cmp selection-check.json verification/benchmarks/m03-search/selection.json   -> identical ("selection reproduces byte for byte")
+   Pool sizes: isbn13 7,024; isbn10 4,605; olid_work 997; olid_edition 12,631; english_title 884;
+   non_english_title 2,123; ambiguous_surname 92; author_name 137; obscure 84; topic 745; early 15.
+
+2. Judging pools
+   node tools/m03/gold-pool.ts verification/benchmarks/m03-search/gold-queries.yaml > verification/benchmarks/m03-search/pools.txt   (exit 0)
+   Identical to the pools the judgements were made from. The three absent queries without a
+   candidate list none; "pride and prejudice" lists one partial word match (The Awakening), judged 0.
+
+3. Judged works exist
+   104 distinct judged works; 104 found as active works by Open Library id in the working set.
+   Queries per category: identifier 12, english_title 10, non_english_title 10, ambiguous_name 4,
+   author 4, obscure 6, topic 8, early 4, absent 4 (62); judgements 107.
+
+4. Absent works are absent
+   OL158334W (Mishneh Torah), OL66554W (Pride and Prejudice), OL813733W (Legenda aurea) and
+   OL2821504W (Decretum): no olid_work identifier in the working set; no work title contains
+   "mishneh", "pride…prejudice", "legenda aurea" or "decretum"; ISBN 9783451312229 and 3451312220
+   absent from identifier.
+
+5. Thresholds
+   Proposed by the CEA and chosen by the founder on 2026-12-01 ("Proposed set"), before any
+   evaluation run: verification/benchmarks/m03-search/thresholds.md; encoded as M03_THRESHOLDS.
+
+6. Harness tests (node --test packages/core/test/search/evaluation.test.ts)
+   ✔ recall@k counts grade 2 and 3 works in the first k, capped at k (2.3908ms)
+   ✔ nDCG@k uses gains 2^grade − 1 and a log2(rank + 1) discount (0.6694ms)
+   ✔ percentiles are nearest-rank (0.4646ms)
+   ✔ evaluate scores each query, keeps errors as zeros, and reports latency, duplicates and absent queries (1.7212ms)
+   ✔ a malformed gold set is refused with every problem named (17.445ms)
+   ✔ the committed gold set is valid, diverse and internally consistent (65.4505ms)
+   ✔ the founder's thresholds are checked gate by gate (41.0547ms)
+   ✔ the identifier gate needs the identified work (grade 3) first, not any judged work (0.9005ms)
+
+7. Mutation checks (ad hoc, dirty tree; a mutant is CAUGHT only if the run exits non-zero and a test fails)
+   recall not capped at k: exit 1, 3 failed: CAUGHT
+   grade 1 counts as relevant: exit 1, 2 failed: CAUGHT
+   nDCG discount off by one: exit 1, 2 failed: CAUGHT
+   nDCG keeps repeated works: exit 1, 2 failed: CAUGHT
+   recall keeps repeated works: exit 1, 2 failed: CAUGHT
+   percentile rounds down: exit 1, 2 failed: CAUGHT
+   failed search dropped: exit 1, 2 failed: CAUGHT
+   absent queries scored as zero: exit 1, 3 failed: CAUGHT
+   identifier gate accepts grade 2: exit 1, 1 failed: CAUGHT
+   p95 threshold relaxed: exit 1, 1 failed: CAUGHT
+   known-item gate over all categories: exit 1, 1 failed: CAUGHT
+   absent query judgements allowed: exit 1, 1 failed: CAUGHT
+   work key not validated: exit 1, 1 failed: CAUGHT
+   duplicate ids allowed: exit 1, 1 failed: CAUGHT
+   Result: 14/14 caught.
+   Earlier run: 11 of 15 caught. "Failed search scored as its partial answer" and "absent queries
+   scored" survived because both cases were already handled by other code (a failed search has no
+   answer; an absent query has no judgements): the redundant checks were removed and the mutants
+   retargeted. "Identifier gate accepts grade 2" and "known-item gate over all categories" survived
+   for lack of a test: both now have one.
+
+8. Full suite
+   PGlite: npm run verify -> exit 0; tests 231, pass 226, fail 0, skipped 5
+   PostgreSQL 19.0: DATABASE_URL=postgres://postgres@127.0.0.1:55432/postgres npm run test:pg -> exit 0; tests 232, pass 232
+
+Limitations: the judge is an AI agent; queries are rule-written; topic judgements follow source
+subject tags; no non-Latin-script query; one source.

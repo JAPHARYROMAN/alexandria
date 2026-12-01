@@ -539,6 +539,22 @@ tasks:
   acceptance:
   - The query set and judgements are committed before the first evaluation run (commit order verifiable in git).
   - Thresholds are set in writing before the benchmark (Doc IX) and the results are recorded unedited.
+  status: VERIFIED WITHIN SCOPE
+  status_notes:
+  - "Gold query set verification/benchmarks/m03-search/gold-queries.yaml (version 1): 62 queries and 107 judgements over 104 works of the working set (alexandria_m03_working, 997 works). Categories: 12 identifier (ISBN-13, ISBN-10, work and edition OLIDs, some with an 'isbn' prefix), 10 English titles, 10 non-English titles (German, French, Latin, an Arabic edition), 4 ambiguous names, 4 authors, 6 obscure works, 8 topics, 4 early works (editions before 1600), 4 absent works (recorded fixtures not in the working set). Works are keyed by Open Library work id, stable across rebuilds."
+  - "Provenance: targets drawn by tools/m03/gold-select.ts from SQL pools with seed 20261201 (selection.json reproduces byte for byte); each query written from its target by its category's fixed rule; candidates listed by tools/m03/gold-pool.ts (pools.txt) and graded 3/2/1 by a written scale, unlisted works 0; same-creator siblings checked for duplicate records; 104/104 judged works confirmed active. Pool rules were corrected once, after the first draw and before any query was written (README)."
+  - "Harness packages/core/src/search/evaluation.ts: validates a gold set, scores any search function with capped recall@10, graded nDCG@10, nearest-rank latency p50/p95, repeated works, failed searches (scored 0, not dropped) and absent queries returning works, overall and per category; assessThresholds checks the founder's thresholds gate by gate."
+  - "Thresholds set by the founder on 2026-12-01 before any evaluation run (thresholds.md): identifier work first 12/12, mean recall@10 ≥ 0.80, nDCG@10 ≥ 0.70, known-item titles ≥ 0.90, names ≥ 0.80, latency p50 ≤ 100 ms and p95 ≤ 250 ms, 0 repeated works, 0 failures; topic and absent queries reported, not gated."
+  - "Acceptance: the query set, judgements and thresholds are committed before the first evaluation run, which belongs to M03-T02 (no search ranking exists yet); the commit order is verifiable in git. Results will be recorded unedited by the harness report."
+  - "Tests: evaluation 8/8 (hand-computed metric values, validation, the committed set's coverage and an oracle scoring 1, the threshold gates). Mutation checks 14/14 caught; two earlier survivors were redundant checks, now removed, and two were test gaps, now covered."
+  - "Limitations: the judge is an AI agent (the one that will build the search), not a human; queries are rule-written, not from real users; topic judgements follow source subject tags, which the search documents do not contain (ADR-006); no non-Latin-script query; one source, so source coverage is measured later (T04, T07)."
+  evidence:
+  - verification/benchmarks/m03-search/gold-queries.yaml
+  - verification/benchmarks/m03-search/README.md
+  - verification/benchmarks/m03-search/thresholds.md
+  - verification/benchmarks/m03-search/selection.json
+  - verification/benchmarks/m03-search/pools.txt
+  - verification/evidence/M03/gold-set.txt
 - id: M03-T04
   milestone: M03
   requirements: [AX-042, AX-043]

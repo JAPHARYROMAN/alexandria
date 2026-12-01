@@ -1,0 +1,402 @@
+Q01 identifier "9780618394784": 1 candidates
+  OL7943058W [identifier] Precalculus With Limits — Ron Larson
+Q02 identifier "9780511078064": 1 candidates
+  OL2721474W [identifier] Computability and logic — George Boolos; Richard C. Jeffrey; George S. Boolos; John P. Burgess
+Q03 identifier "9780270729764": 1 candidates
+  OL1146806W [identifier] Sogenannte Monadologie und Principes de la nature et de la grace fondés en raison — Gottfried Wilhelm Leibniz; Robert Zimmermann; Clara Strack; Robert Zimmermann; J
+Q04 identifier "isbn 9781843150947": 1 candidates
+  OL8355358W [identifier] Basic Skills — Paul Broadbent
+Q05 identifier "isbn 9781292728216": 1 candidates
+  OL7943176W [identifier] C++ — Paul J. Deitel; Harvey M. Deitel
+Q06 identifier "0198533403": 1 candidates
+  OL9331624W [identifier] Collected Papers of G.H. Hardy — G. H. Hardy; J. E. Littlewood; London Mathematical Society Staff
+Q07 identifier "8497942108": 1 candidates
+  OL80609W [identifier] Du contrat social — Jean-Jacques Rousseau
+Q08 identifier "isbn 140394671X": 1 candidates
+  OL5778437W [identifier] The keys of Middle-earth — Stuart D. Lee; Stuart Lee; Elizabeth Solopova
+Q09 identifier "isbn 0003152987": 1 candidates
+  OL1823378W [identifier] Collins Primary Maths — Peter Clarke
+Q10 identifier "OL1154715W": 1 candidates
+  OL1154715W [identifier] Bushidō — Inazo Nitobe; Stefano Daniel; Alberto Ragagnin; Gonzalo JIMENEZ DE LA ESPADA; Pe
+Q11 identifier "OL8511355W": 1 candidates
+  OL8511355W [identifier] The Writings of Medieval Women — Marcelle Thiebaux
+Q12 identifier "OL46673757M": 1 candidates
+  OL2455090W [identifier] So well remembered — James Hilton
+Q13 english_title "division of labor in society": 1 candidates
+  OL606930W [all-words] De la division du travail social — Émile Durkheim; Steven Lukes; George Simpson
+Q14 english_title "determinants and matrices": 1 candidates
+  OL2808939W [all-words] Determinants and matrices — Alexander Aitken
+Q15 english_title "african youth in contemporary literature and popular culture": 4 candidates
+  OL15942545W [partial 3/6] Intertextuality in contemporary African literature — Ode Ogede
+  OL1651824W [partial 3/6] Popular Literatures in Africa — Bernth Lindfors
+  OL17547771W [partial 3/6] Readings in African Popular Culture — Karin Barber
+  OL21158954W [all-words] African Youth in Contemporary Literature and Popular Culture — Vivian Yenika-Agbaw; Lindah Mhando
+Q16 english_title "morontonu": 1 candidates
+  OL11715952W [all-words] Morontonu — Alex Roy-Omoni
+Q17 english_title "plotinus": 1 candidates
+  OL67087W [all-words] Enneads — Plotinus
+Q18 english_title "curious myths of the middle ages": 36 candidates
+  OL1091624W [all-words] Curious myths of the Middle Ages — Sabine Baring-Gould
+  OL1119011W [partial 2/4] Founders of the middle ages — Edward Kennard Rand
+  OL1157468W [partial 2/4] A medieval garner — Coulton, G. G.
+  OL120309W [partial 2/4] The literature of the Middle Ages — W. T. H. Jackson
+  OL1231227W [partial 2/4] Attitudes of seventeenth-century France toward the middle ages — Nathan Edelman
+  OL1243311W [partial 2/4] Literatursprache und Publikum in der lateinischen Spätantike und im Mittelalter — Erich Auerbach; E. Auerbach
+  OL1265293W [partial 2/4] Europäische Literatur und lateinisches Mittelalter — Ernst Robert Curtius
+  OL12744375W [partial 2/4] Vergil in the middle ages — Domenico Comparetti
+  OL13055894W [partial 2/4] Founders of the middle ages — Edward Kennard Rand
+  OL1434385W [partial 2/4] Virgilio nel medio evo — Domenico Comparetti
+  OL16717706W [partial 2/4] Desire in Dante and the Middle Ages — Manuele Gragnolati
+  OL1794206W [partial 2/4] The classical heritage of the middle ages — Henry Osborn Taylor
+  OL18003205W [partial 2/4] The gateway to the Middle Ages — Eleanor Shipley Duckett
+  OL180242W [partial 2/4] Vergil in the Middle Ages — Domenico Comparetti
+  OL18339815W [partial 2/4] Postcolonial approaches to the European Middle Ages — Ananya Jahanara Kabir; Deanne Williams
+  OL18533424W [partial 2/4] Life in the Middle Ages — Coulton, G. G.
+  OL185476W [partial 2/4] Literary patronage in the Middle Ages — Karl J. Holzknecht
+  OL18771335W [partial 2/4] Cultural studies of the modern Middle Ages — Eileen A. Joy
+  OL18871244W [partial 2/4] The monstrous Middle Ages — Bettina Bildhauer; Robert Mills
+  OL20227495W [partial 2/4] Practicing Literary Theory in the Middle Ages — Eleanor Johnson
+  OL205161W [partial 2/4] Notes of four lectures on the literature and philosophy of the middle ages — Scott, A. J.
+  OL21460256W [partial 2/4] Friendship in the Middle Ages and Early Modern Age — Albrecht Classen; Marilyn Sandidge
+  OL25234154W [partial 2/4] Literary Patronage in the Middle Ages — Karl Julius Holznecht
+  OL25273323W [partial 2/4] Translation in Europe During the Middle Ages — Elisa Borsari
+  OL25755446W [partial 2/4] Friendship and Rhetoric in the Middle Ages — R. Jacob McDonie
+  OL25807758W [partial 2/4] Literary Beginnings in the European Middle Ages — Mark Chinca; Christopher Young
+  OL3359335W [partial 3/4] Classical myths and legends in the Middle Ages and Renaissance — H. David Brumble
+  OL37256W [partial 3/4] Myths & legends of the Middle Ages — H. A. Guerber
+  OL4090938W [partial 2/4] Arthurian literature in the Middle Ages — Roger Sherman Loomis
+  OL42220164W [partial 2/4] Life in the Middle Ages — G. G. Coulton
+  OL5079144W [partial 2/4] Literary History of the Middle Ages — Joseph Berington
+  OL6038064W [partial 2/4] Epics and romances of the middle ages — Wilhelm Wägner
+  OL6587931W [partial 2/4] Literatur und darstellende Kunst im Mittelalter — F. P. Pickering
+  OL6928968W [partial 2/4] The gateway to the Middle Ages — Eleanor Shipley Duckett
+  OL725468W [partial 2/4] The oral tradition in the early Middle Ages — Richter, Michael Professor Dr.
+  OL77563W [partial 2/4] Legends of Charlemagne, or, Romance of the Middle Ages — Thomas Bulfinch
+Q19 english_title "african imagination": 100 candidates
+  OL112155W [partial 1/2] African literatures — Oyekan Owomoyela
+  OL11363824W [partial 1/2] Protest and conflict in African literature — Cosmo Pieterse
+  OL11846079W [partial 1/2] A bibliography of West African life and literature — Eliane Saint-Andre-Utudjian
+  OL12609572W [partial 1/2] Perspectives on African literature — Conference on African Literature, University of Ife 1968
+  OL13030157W [partial 1/2] Literature of Africa and the African continuum — African Literature Association. Meeting.; Jonathan A. Peters; Mildred P. Mortime
+  OL13270109W [partial 1/2] The African novel — S. K. Okleme
+  OL13756292W [partial 1/2] The theory of African literature — Chidi Amuta
+  OL13838927W [partial 1/2] The child in African literature — Onyema Chukwu
+  OL1391508W [partial 1/2] A selection of African prose — Wilfred Howell Whiteley
+  OL1393318W [partial 1/2] Bibliography of creative African writing — Janheinz Jahn
+  OL1393319W [partial 1/2] Geschichte der neoafrikanischen Literatur — Janheinz Jahn
+  OL14949609W [partial 1/2] African Short Stories — Chinua Achebe; C. L. Innes; Ousmane Sembène; Ama Ata Aidoo; Odun Balogun; David 
+  OL14990056W [partial 1/2] The African assertion — Austin J. Shelton; Chinua Achebe; Austin J Shelton; Shelton, Austin J., Comp.
+  OL15002897W [partial 1/2] An African treasury — Langston Hughes
+  OL15125382W [partial 1/2] Myth, literature, and the African world — Wole Soyinka
+  OL15942545W [partial 1/2] Intertextuality in contemporary African literature — Ode Ogede
+  OL159941W [partial 1/2] New approaches to African literature — John A. Ramsaran
+  OL16240104W [partial 1/2] African intellectuals and decolonization — Nicholas M. Creary
+  OL16351636W [partial 1/2] African studies — Gerhard Brehme; Thea Büttner
+  OL1651824W [partial 1/2] Popular Literatures in Africa — Bernth Lindfors
+  OL16985929W [partial 1/2] Islam in the eastern African novel — Emad Mirmotahari
+  OL174720W [partial 1/2] African voices — Peggy Rutherfoord
+  OL17487589W [partial 1/2] War In African Literature Today A Review — Ernest Emenyo̲nu; Chimalum Nwankwo; Christine Matzke; Clement Okafor
+  OL17547771W [partial 1/2] Readings in African Popular Culture — Karin Barber
+  OL17979295W [partial 1/2] Protest & conflict in African literature — Munro, Donald; Cosmo Pieterse
+  OL17983445W [partial 1/2] Introduction to African literature — Ulli Beier
+  OL17990598W [partial 1/2] New trends & generations in African literature — Eldred D. Jones; Marjorie Jones
+  OL18262089W [partial 1/2] Literatures in African languages — B. W. Andrzejewski; Stanisław Piłaszewicz; Witold Tyloch; David Arnott, Adeboye 
+  OL18846063W [partial 1/2] Palavers of African literature — Toyin Falola; Barbara Harlow
+  OL18931082W [partial 1/2] African writing — Pam Zabala; Christine H. Rossell
+  OL19253744W [partial 1/2] Encyclopedia of African Literature — Simon Gikandi
+  OL19407065W [partial 1/2] AFRICAN LITERATURE: AN ANTHOLOGY OF CRITICISM AND THEORY; ED. BY TEJUMOLA OLANIYAN — Ato Quayson; Tejumola Olaniyan
+  OL19616770W [partial 1/2] Postcolonial African writers — Pushpa Naidu Parekh; Pushpa Naidu Parekh; Siga Fatima Jagne
+  OL19692628W [partial 1/2] A handbook of African affairs — Helen A. Kitchen
+  OL20348186W [partial 1/2] The Barbarian North in Medieval Imagination — Robert Rix
+  OL20592011W [partial 1/2] African Freedom — Phyllis Taoua
+  OL20593775W [partial 1/2] Structural Models and African Poetics — Sunday O. Anozie
+  OL20751389W [partial 1/2] Routledge Handbook of Minority Discourses in African Literature — Tanure Ojaide; Joyce Ashuntantang
+  OL20927723W [partial 1/2] Routledge Handbook of African Literature — Moradewun Adejunmobi
+  OL21089796W [partial 1/2] Rethinking African Cultural Production — Kenneth W. Harrow; Frieda Ekotto
+  OL21150028W [partial 1/2] African Literature and Social Change — Olakunle George
+  OL21158954W [partial 1/2] African Youth in Contemporary Literature and Popular Culture — Vivian Yenika-Agbaw; Lindah Mhando
+  OL21324950W [partial 1/2] Food and Foodways in African Narratives — Jonathan Bishop Highfield
+  OL21348677W [partial 1/2] Issues of Indigenous African Literature and Onomastics — Munzhedzi James Mafela; Cynthia Daphne Ntuli; D. B. Z. Ntuli
+  OL21677457W [partial 1/2] African Literary Manuscripts and African Archives — Bernth Lindfors
+  OL21688547W [partial 1/2] ALT 38 Environmental Transformations — Ernest Emenyo̲nu; Cajetan Iheka; Stephanie Newell
+  OL21690916W [partial 1/2] Companion to African Literatures — Olakunle George
+  OL222042W [partial 1/2] Pre-colonial Africa in colonial African narratives — Donald R. Wehrs
+  OL222218W [partial 1/2] African literature, animism and politics — Caroline Rooney
+  OL2271531W [partial 1/2] Introduction to African literature — Ulli Beier
+  OL23247181W [partial 1/2] African literature and the future — Gbemisola Adeoti
+  OL25765502W [partial 1/2] African Perspectives on Literary Translation — Judith Inggs; Ella Wehrmeyer
+  OL25769077W [all-words] Justice and Human Rights in the African Imagination — Chielozona Eze
+  OL25792338W [partial 1/2] African Literature and the CIA — Caroline Davis
+  OL25809173W [partial 1/2] Postcolonial Agency in African and African Diasporic Literature and Film — Lokangaka Losambe
+  OL260365W [partial 1/2] The African Child — Camara Laye; Sally Lowe
+  OL2634275W [partial 1/2] A new reader's guide to African literature — Hans M. Zell
+  OL2634277W [partial 1/2] A reader's guide to African literature — Hans M. Zell
+  OL2638776W [partial 1/2] Writers in politics — Ngũgĩ wa Thiongʼo
+  OL26505798W [partial 1/2] African Languages and Literatures in the 21st Century — Esther Mukewa Lisanza; Leonard Muaka
+  OL2655637W [partial 1/2] Gender in African women's writing — Makuchi
+  OL26747160W [partial 1/2] Writing African Women — Wendy Griswold; Stephanie Newell
+  OL26770744W [partial 1/2] African Literatures As World Literature — Alexander Fyfe; Thomas Oliver Beebee; Madhu Krishnan
+  OL2733285W [partial 1/2] African authors — Donald E. Herdeck
+  OL27415072W [partial 1/2] Feminism and Modernity in Anglophone African Women's Writing — Dobrota Pucherová
+  OL27814983W [partial 1/2] Nigerian Literary Imagination and the Nationhood Project — Toyin Falola
+  OL28710988W [partial 1/2] Legacies of Departed African Women Writers — Helen O. Chukwuma; Chioma Carol Opara; Anthonia Osayaba Adadevoh
+  OL2962176W [partial 1/2] African literature in the twentieth century — O. R. Dathorne
+  OL3009979W [partial 1/2] Military Rule and the Abuse of Human Rights in Thegambia — John A. Wiseman
+  OL3149549W [partial 1/2] African writing today — Es'kia Mphahlele
+  OL3149565W [partial 1/2] The African image — Es'kia Mphahlele
+  OL3811655W [partial 1/2] New Women's Writing in African Literature (African Literature Today) — Ernest Emenyo̲nu; Emenyonu, Pat. T.; Simon Gikandi
+  OL3958396W [partial 1/2] Essays in African Writing, I — Abdulrazak Gurnah
+  OL4019436W [partial 1/2] Words and Worlds: African Writing, Theater, and Society — Eckhard Breitinger
+  OL4221012W [partial 1/2] Toward the decolonization of African literature — Chinweizu; Onwuchekwa Jemi; Ihechukwu Madubuike
+  OL4972652W [partial 1/2] Mathematics and the Imagination — Edward Kasner; James Roy Newman
+  OL4976854W [partial 1/2] African literature today — Eldred D. Jones
+  OL4985574W [partial 1/2] African critics and African literature — Rand Bishop
+  OL5116486W [partial 1/2] Artist and audience — African Literature Association. Meeting; Richard Priebe; Thomas A. Hale
+  OL5411584W [partial 1/2] Teaching African literature — W. J. Pretorius; W.J. Pretorius; J.H.A. Swart
+  OL5712265W [partial 1/2] African writers on African writing — G. D. Killam
+  OL580694W [partial 1/2] The dynamics of African feminism — Susan Arndt
+  OL599494W [partial 1/2] African Literature Studies — Stephen Arnold
+  OL6033202W [partial 1/2] The Rienner Anthology of African Literature — Anthonia C. Kalu
+  OL6076125W [partial 1/2] African Language Literature in the Political Context of the 1990's (Bayreuth African Studies) — Charles Bodunde
+  OL6260525W [partial 1/2] Twelve African writers — Gerald Moore
+  OL6452070W [partial 1/2] African heritage — Jacob Drachler
+  OL6470812W [partial 1/2] North African writing — Len Ortzen
+  OL684866W [partial 1/2] Black African literature — Jean Pierre Makouta-Mboukou
+  OL7158756W [partial 1/2] Perspectives on African literature: selections from the proceedings of the Conference on African Literature held at the University of Ife, 1968 — Conference on African Literature University of Ife 1968.
+  OL7317186W [all-words] The African imagination — Abiola Irele
+  OL7317192W [partial 1/2] The African experience in literature and ideology — Abiola Irele
+  OL7972009W [partial 1/2] The African image — Es'kia Mphahlele
+  OL8420336W [partial 1/2] African Literature, Twentieth Century — Leonard S. Klein
+  OL8564338W [partial 1/2] Intellectual Origins of the African Revolution — Kesteloot                    L; Lilyan Lagneau-Kesteloot; Lilyan Kesteloot
+  OL8626183W [partial 1/2] African Literatures — Sandra Barkan
+  OL8671448W [partial 1/2] Nwanyibu — African Literature Association Meeting 1991 (Loyola University); Phanuel Akubuez
+  OL891766W [partial 1/2] The African Trilogy (Things Fall Apart / No Longer at Ease / Arrow of God) — Chinua Achebe
+  OL9157696W [partial 1/2] Recent Trends in the Novel (African Literature Today) — Eldred Durosimi Jones
+  OL9157697W [partial 1/2] Retrospect & Prospect (African Literature Today, Vol 10) — Eldred Durosimi Jones
+Q20 english_title "medieval charlemagne legend": 1 candidates
+  OL4297101W [all-words] The medieval Charlemagne legend — Susan E. Farrier
+Q21 english_title "feminism and modernity in anglophone african women's writing": 3 candidates
+  OL2655637W [partial 3/6] Gender in African women's writing — Makuchi
+  OL27415072W [all-words] Feminism and Modernity in Anglophone African Women's Writing — Dobrota Pucherová
+  OL3811655W [partial 3/6] New Women's Writing in African Literature (African Literature Today) — Ernest Emenyo̲nu; Emenyonu, Pat. T.; Simon Gikandi
+Q22 english_title "transition period": 3 candidates
+  OL19526385W [partial 1/2] Arabic literature to the end of the Umayyad period — A. F. L. Beeston
+  OL25257762W [partial 1/2] Interpretation of Nizami's Cultural Heritage in the Contemporary Period — Rahilya Geybullayeva; Christine van Ruymbeke
+  OL6666446W [all-words] The transition period — G. Gregory Smith
+Q23 non_english_title "Kunstprozesse in Afrika": 2 candidates
+  OL18836973W [partial 1/2] Interkulturelle Texturen — M. Moustapha Diallo
+  OL3862998W [all-words] Kunstprozesse in Afrika — Joachim Fiebach
+Q24 non_english_title "Discours de la méthode": 2 candidates
+  OL1151518W [all-words] Discours de la méthode — René Descartes
+  OL761012W [partial 1/2] Discours sur l'ensemble du positivisme — Auguste Comte
+Q25 non_english_title "Muqaddimah": 1 candidates
+  OL1597257W [all-words] The Muqaddimah, an introduction to history — Ibn Khaldūn; عبد الرحمن ابن خلدون Abdel Rahman Ibn Khaldun
+Q26 non_english_title "La poésie du moyen âge": 7 candidates
+  OL107357W [partial 2/3] Légendes du Moyen Âge — Gaston Paris
+  OL107363W [partial 2/3] Mélanges de littérature française du Moyen Age — Gaston Paris
+  OL107366W [partial 2/3] La littérature française au moyen âge (XIe-XIVe siècle) — Gaston Paris
+  OL107367W [all-words] La poésie du moyen âge — Gaston Paris
+  OL5506032W [partial 2/3] Manuel bibliographique de la littérature française du Moyen Age — Robert Bossuat
+  OL5506033W [partial 2/3] Le Moyen Age — Robert Bossuat
+  OL725468W [partial 2/3] The oral tradition in the early Middle Ages — Richter, Michael Professor Dr.
+Q27 non_english_title "L'audace d'espérer": 1 candidates
+  OL3246392W [all-words] The Audacity of Hope — Barack Obama; Erwin Dorado; Claudia Casanova; Esther Roig Giménez
+Q28 non_english_title "Kosmos": 1 candidates
+  OL1554090W [all-words] Cosmos — Alexander von Humboldt
+Q29 non_english_title "Le mythe de l'éternel retour": 1 candidates
+  OL748595W [all-words] Le Mythe de l'éternel retour — Mircea Eliade; Cristian Butnariu; Víctor Obiols Llandrich; Lluís Duch Álvarez
+Q30 non_english_title "Philosophiae naturalis principia mathematica": 2 candidates
+  OL104736W [all-words] Philosophiae naturalis principia mathematica — Sir Isaac Newton
+  OL1133702W [partial 2/4] Principia mathematica — Alfred North Whitehead; Bertrand Russell
+Q31 non_english_title "Duineser Elegien": 1 candidates
+  OL3801010W [all-words] Duineser Elegien — Rainer Maria Rilke
+Q32 non_english_title "Histoire des livres populaires": 2 candidates
+  OL5465712W [all-words] Histoire des livres populaires ou de la littérature du colportage — Nisard, Charles
+  OL5465713W [all-words] Histoire des livres populaires — Nisard, Charles
+Q33 ambiguous_name "Nagle": 1 candidates
+  OL106644W [all-words] Fundamentals of differential equations — R. Kent Nagle; Kent B. Nagle; Edward B. Saff; Arthur David Snider
+Q34 ambiguous_name "Göttingen": 1 candidates
+  OL13120397W [all-words] Göttingische Gelehrte Anzeigen — Königliche Gesellschaft der Wissenschaften zu Göttingen; Akademie der Wissenscha
+Q35 ambiguous_name "Neville": 2 candidates
+  OL1089260W [all-words] Discourses on Livy — Niccolò Machiavelli; Harvey C. Mansfield; Nathan Tarcov; Alissa Ardito; Ninian H
+  OL20747630W [all-words] Riddles at Work in the Early Medieval Tradition — Megan Cavell; Jennifer Neville; David Matthews
+Q36 ambiguous_name "Holm": 1 candidates
+  OL1989070W [all-words] Babymouse — Jennifer L. Holm; Jennifer Holm; Matt Holm
+Q37 author "Thomas Bulfinch": 27 candidates
+  OL1064699W [partial 1/2] Sartor resartus — Thomas Carlyle
+  OL1085620W [partial 1/2] St. Patrick's purgatory — Wright, Thomas, 1810-1877
+  OL1262495W [partial 1/2] Pensées — Blaise Pascal; Philippe Sellier; William Finlayson Trotter; Thomas Stearns Eliot
+  OL14866824W [partial 1/2] Der Zauberberg — Thomas Mann
+  OL15314568W [partial 1/2] Summa Theologica — Thomas Aquinas; Kennedy, Daniel Joseph, 1862-1930
+  OL17092W [partial 1/2] Mathematics with applications — Margaret L. Lial; Thomas W. Hungerford; Charles David Miller
+  OL18397007W [partial 1/2] Medieval hagiography — Thomas Head
+  OL19899886W [partial 1/2] Reviews in computational chemistry — Kenny B. Lipkowitz; Thomas R. Cundari; Donald B. Boyd
+  OL20729179W [partial 1/2] Literature criticism from 1400 to 1800 — Thomas J. Schoenberg; Lawrence J. Trudeau
+  OL219869W [partial 1/2] A treatise on arithmetic — J. Hamblin Smith; Thomas Kirkland; William Scott
+  OL248577W [partial 1/2] Lectures on elementary mathematics — Joseph Louis Lagrange; Thomas J. McCormack
+  OL26770744W [partial 1/2] African Literatures As World Literature — Alexander Fyfe; Thomas Oliver Beebee; Madhu Krishnan
+  OL28509869W [partial 1/2] Mathematical Essays and Recreations — Hermann Schubert; Thomas J. McCormack
+  OL3259266W [partial 1/2] The Copernican revolution — Thomas S. Kuhn
+  OL5116486W [partial 1/2] Artist and audience — African Literature Association. Meeting; Richard Priebe; Thomas A. Hale
+  OL6027867W [partial 1/2] Chaucer's dead body — Thomas A. Prendergast
+  OL60357W [partial 1/2] The Age of Reason — Thomas Paine
+  OL60358W [partial 1/2] Common Sense — Thomas Paine
+  OL653987W [partial 1/2] Leviathan — Thomas Hobbes
+  OL76412W [partial 1/2] Saint Thomas Aquinas — Gilbert Keith Chesterton; Dieter Hattrup; Myron Henkmen; Chesterton Books
+  OL77558W [all-words] Age of chivalry; or, King Arthur and his knights — Thomas Bulfinch
+  OL77559W [all-words] The Age of Fable — Thomas Bulfinch
+  OL77563W [all-words] Legends of Charlemagne, or, Romance of the Middle Ages — Thomas Bulfinch
+  OL9331625W [partial 1/2] A Course of Pure Mathematics — G. H. Hardy; Thomas William Körner
+  OL95059W [partial 1/2] Mathematics for the million — Lancelot Thomas Hogben
+  OL98173W [partial 1/2] Werke — Friedrich Nietzsche; Marie-Luise Haase; Bettina Reimer; Thomas Riebe; Beat Rolli
+  OL997527W [partial 1/2] Religio medici — Thomas Browne
+Q38 author "Aristotle": 6 candidates
+  OL13703833W [all-words] Poetics — Aristotle
+  OL151515W [all-words] La Poetica — Aristotle
+  OL151632W [all-words] Physics — Aristotle
+  OL16247898W [all-words] Πολιτικά (Politiká) — Aristotle
+  OL51948W [all-words] Ἀπολογία Σωκράτους — Plato
+  OL8273964W [all-words] Nicomachean Ethics — Aristotle
+Q39 author "E. T. Whittaker": 2 candidates
+  OL1317794W [all-words] A Treatise on the Analytical Dynamics of Particles and Rigid Bodios — E. T. Whittaker; Sir William McCrae
+  OL1317803W [all-words] A course of modern analysis — E. T. Whittaker; G. N. Watson
+Q40 author "Tanure Ojaide": 2 candidates
+  OL20751389W [all-words] Routledge Handbook of Minority Discourses in African Literature — Tanure Ojaide; Joyce Ashuntantang
+  OL21309464W [all-words] Literature and Culture in Global Africa — Tanure Ojaide
+Q41 obscure "textes sacrés d'afrique noire": 2 candidates
+  OL20950420W [all-words] Textes sacrés d'Afrique noire — Germaine Dieterlen; Béatrice Appia
+  OL2249504W [partial 2/4] Littératures d'Afrique noire — Alain Ricard
+Q42 obscure "postcolonial agency in african and african diasporic literature and film": 1 candidates
+  OL25809173W [all-words] Postcolonial Agency in African and African Diasporic Literature and Film — Lokangaka Losambe
+Q43 obscure "vida e morte de joão cabafume": 1 candidates
+  OL2433143W [all-words] Vida e morte de João Cabafume — Gabriel Mariano
+Q44 obscure "perspectives on african literature": 51 candidates
+  OL11363824W [partial 2/3] Protest and conflict in African literature — Cosmo Pieterse
+  OL11846079W [partial 2/3] A bibliography of West African life and literature — Eliane Saint-Andre-Utudjian
+  OL12609572W [all-words] Perspectives on African literature — Conference on African Literature, University of Ife 1968
+  OL13030157W [partial 2/3] Literature of Africa and the African continuum — African Literature Association. Meeting.; Jonathan A. Peters; Mildred P. Mortime
+  OL13756292W [partial 2/3] The theory of African literature — Chidi Amuta
+  OL13838927W [partial 2/3] The child in African literature — Onyema Chukwu
+  OL1393319W [partial 2/3] Geschichte der neoafrikanischen Literatur — Janheinz Jahn
+  OL15125382W [partial 2/3] Myth, literature, and the African world — Wole Soyinka
+  OL15942545W [partial 2/3] Intertextuality in contemporary African literature — Ode Ogede
+  OL159941W [partial 2/3] New approaches to African literature — John A. Ramsaran
+  OL1651824W [partial 2/3] Popular Literatures in Africa — Bernth Lindfors
+  OL17487589W [partial 2/3] War In African Literature Today A Review — Ernest Emenyo̲nu; Chimalum Nwankwo; Christine Matzke; Clement Okafor
+  OL17979295W [partial 2/3] Protest & conflict in African literature — Munro, Donald; Cosmo Pieterse
+  OL17983445W [partial 2/3] Introduction to African literature — Ulli Beier
+  OL17990598W [partial 2/3] New trends & generations in African literature — Eldred D. Jones; Marjorie Jones
+  OL18846063W [partial 2/3] Palavers of African literature — Toyin Falola; Barbara Harlow
+  OL19253744W [partial 2/3] Encyclopedia of African Literature — Simon Gikandi
+  OL19407065W [partial 2/3] AFRICAN LITERATURE: AN ANTHOLOGY OF CRITICISM AND THEORY; ED. BY TEJUMOLA OLANIYAN — Ato Quayson; Tejumola Olaniyan
+  OL20751389W [partial 2/3] Routledge Handbook of Minority Discourses in African Literature — Tanure Ojaide; Joyce Ashuntantang
+  OL20927723W [partial 2/3] Routledge Handbook of African Literature — Moradewun Adejunmobi
+  OL21150028W [partial 2/3] African Literature and Social Change — Olakunle George
+  OL21158954W [partial 2/3] African Youth in Contemporary Literature and Popular Culture — Vivian Yenika-Agbaw; Lindah Mhando
+  OL21348677W [partial 2/3] Issues of Indigenous African Literature and Onomastics — Munzhedzi James Mafela; Cynthia Daphne Ntuli; D. B. Z. Ntuli
+  OL21688547W [partial 2/3] ALT 38 Environmental Transformations — Ernest Emenyo̲nu; Cajetan Iheka; Stephanie Newell
+  OL222218W [partial 2/3] African literature, animism and politics — Caroline Rooney
+  OL2271531W [partial 2/3] Introduction to African literature — Ulli Beier
+  OL23247181W [partial 2/3] African literature and the future — Gbemisola Adeoti
+  OL25765502W [partial 2/3] African Perspectives on Literary Translation — Judith Inggs; Ella Wehrmeyer
+  OL25792338W [partial 2/3] African Literature and the CIA — Caroline Davis
+  OL25809173W [partial 2/3] Postcolonial Agency in African and African Diasporic Literature and Film — Lokangaka Losambe
+  OL2634275W [partial 2/3] A new reader's guide to African literature — Hans M. Zell
+  OL2634277W [partial 2/3] A reader's guide to African literature — Hans M. Zell
+  OL2638776W [partial 2/3] Writers in politics — Ngũgĩ wa Thiongʼo
+  OL26770744W [partial 2/3] African Literatures As World Literature — Alexander Fyfe; Thomas Oliver Beebee; Madhu Krishnan
+  OL2962176W [partial 2/3] African literature in the twentieth century — O. R. Dathorne
+  OL3811655W [partial 2/3] New Women's Writing in African Literature (African Literature Today) — Ernest Emenyo̲nu; Emenyonu, Pat. T.; Simon Gikandi
+  OL4221012W [partial 2/3] Toward the decolonization of African literature — Chinweizu; Onwuchekwa Jemi; Ihechukwu Madubuike
+  OL4976854W [partial 2/3] African literature today — Eldred D. Jones
+  OL4985574W [partial 2/3] African critics and African literature — Rand Bishop
+  OL5116486W [partial 2/3] Artist and audience — African Literature Association. Meeting; Richard Priebe; Thomas A. Hale
+  OL5411584W [partial 2/3] Teaching African literature — W. J. Pretorius; W.J. Pretorius; J.H.A. Swart
+  OL599494W [partial 2/3] African Literature Studies — Stephen Arnold
+  OL6033202W [partial 2/3] The Rienner Anthology of African Literature — Anthonia C. Kalu
+  OL6076125W [partial 2/3] African Language Literature in the Political Context of the 1990's (Bayreuth African Studies) — Charles Bodunde
+  OL684866W [partial 2/3] Black African literature — Jean Pierre Makouta-Mboukou
+  OL7158756W [all-words] Perspectives on African literature: selections from the proceedings of the Conference on African Literature held at the University of Ife, 1968 — Conference on African Literature University of Ife 1968.
+  OL7317192W [partial 2/3] The African experience in literature and ideology — Abiola Irele
+  OL8420336W [partial 2/3] African Literature, Twentieth Century — Leonard S. Klein
+  OL8671448W [partial 2/3] Nwanyibu — African Literature Association Meeting 1991 (Loyola University); Phanuel Akubuez
+  OL9157696W [partial 2/3] Recent Trends in the Novel (African Literature Today) — Eldred Durosimi Jones
+  OL9157697W [partial 2/3] Retrospect & Prospect (African Literature Today, Vol 10) — Eldred Durosimi Jones
+Q45 obscure "african language literature in the political context of the 1990's": 1 candidates
+  OL6076125W [all-words] African Language Literature in the Political Context of the 1990's (Bayreuth African Studies) — Charles Bodunde
+Q46 obscure "african languages and literatures in the 21st century": 3 candidates
+  OL18262089W [partial 3/5] Literatures in African languages — B. W. Andrzejewski; Stanisław Piłaszewicz; Witold Tyloch; David Arnott, Adeboye 
+  OL26505798W [all-words] African Languages and Literatures in the 21st Century — Esther Mukewa Lisanza; Leonard Muaka
+  OL8420336W [partial 3/5] African Literature, Twentieth Century — Leonard S. Klein
+Q47 topic "miscellanea": 4 candidates
+  OL17095301W [subject] What If? — Randall Munroe
+  OL4314749W [subject] The Salernitan questions — Brian Lawn
+  OL748595W [subject] Le Mythe de l'éternel retour — Mircea Eliade; Cristian Butnariu; Víctor Obiols Llandrich; Lluís Duch Álvarez
+  OL9170454W [subject] Hamlet — William Shakespeare
+Q48 topic "chaucer geoffrey": 11 candidates
+  OL1157471W [partial 1/2] Chaucer and his England — Coulton, G. G.
+  OL120098W [partial 1/2, subject] Speaking of Chaucer — E. Talbot Donaldson
+  OL20227495W [subject] Practicing Literary Theory in the Middle Ages — Eleanor Johnson
+  OL21351188W [subject] Poetry and Authority — David Nisters
+  OL21619711W [partial 1/2] Writing on Skin in the Age of Chaucer — Nicole Nyffenegger; Katrin Rupp
+  OL25239366W [subject] John Shirley — Margaret Connolly
+  OL25755355W [partial 1/2] Chaucer Source and Analogue Criticism — Lynn King Morris
+  OL2984367W [partial 1/2, subject] Scott, Chaucer, and medieval romance — Jerome Mitchell
+  OL4100407W [partial 1/2] A preface to Chaucer — D. W. Robertson
+  OL531767W [all-words, subject] The Canterbury Tales — Geoffrey Chaucer; John E. Cunningham; Peter Ackroyd; Ted Stearn; V. A. Kolve; Gl
+  OL8232041W [partial 1/2, subject] A preface to Chaucer — Durant Waite Robertson
+Q49 topic "electronic data processing": 3 candidates
+  OL20743957W [subject] Advances in Computers — Ali R. Hurson; Veljko Milutinovic
+  OL20887301W [subject] Advances in Computers — Atif Memon
+  OL8197157W [subject] Spectrum Maths — Dave Kirkby
+Q50 topic "psychologie": 5 candidates
+  OL1184951W [subject] Man for Himself — Erich Fromm
+  OL1303698W [subject] La genèse du nombre chez l'enfant — Jean Piaget
+  OL1303751W [subject] Représentation du monde chez l'enfant — Jean Piaget
+  OL58761W [subject] Introductory statistics for the behavioral sciences — Joan Welkowitz; Barry H. Cohen; Robert B. Ewen
+  OL90588W [subject] Statistics for People Who (Think They) Hate Statistics — Neil J. Salkind
+Q51 topic "geography": 5 candidates
+  OL10859102W [subject] Adroddiad gan Arolygwyr ei Mawrhydi — Great Britain. Welsh Office. Education Department. Inspectorate.
+  OL12252144W [subject] Inspecting post-16 — Ofsted.
+  OL12357435W [subject] [Papers presented at the 20th Annual Conference of the Ontario Educational Research Council, Toronto, Ontario, December 1-2, 1978] — Ontario Educational Research Council. Conference
+  OL33207850W [subject] Kokuritsu Kokkai Toshokan shozō Meijiki kankō tosho maikuro-ban shūsei — Kokuritsu Kokkai Toshokan (Japan)
+  OL39080200W [subject] 国立 国会 図書館 所蔵 明治期 刋行 図書 マイクロ版 集成 — Kokuritsu Kokkai Toshokan (Japan)
+Q52 topic "colonies": 3 candidates
+  OL31677379W [subject] Damnés de la terre — Frantz Fanon
+  OL39829697W [subject] Le livre du pays noir — Roland Lebel; Maurice Delafosse; Jean-Claude Blachère; Roger Little
+  OL8564338W [subject] Intellectual Origins of the African Revolution — Kesteloot                    L; Lilyan Lagneau-Kesteloot; Lilyan Kesteloot
+Q53 topic "femmes": 5 candidates
+  OL1068105W [all-words, subject] The Subjection of Women — John Stuart Mill
+  OL15530641W [subject] Women's writing in Middle English — Alexandra Barratt
+  OL17640883W [subject] Dear Ijeawele, or A Feminist Manifesto in Fifteen Suggestions — Chimamanda Ngozi Adichie
+  OL39379W [subject] A Room of One's Own — Virginia Woolf
+  OL88547W [subject] Sesame and Lilies, three lectures — John Ruskin; Jhon Rusin
+Q54 topic "death": 8 candidates
+  OL10413840W [all-words, subject] Sobranie sochinenii v dvadtsati dvukh tomakh — Leo Tolstoy
+  OL1810107W [subject] Beowulf — Seamus Heaney
+  OL1822313W [subject] Tuesdays with Morrie — Mitch Albom
+  OL220499W [all-words] The black death and men of learning — Anna Montgomery Campbell
+  OL2504655W [subject] Gwendolen — Buchi Emecheta
+  OL531767W [subject] The Canterbury Tales — Geoffrey Chaucer; John E. Cunningham; Peter Ackroyd; Ted Stearn; V. A. Kolve; Gl
+  OL7973699W [subject] The Book of the Dead — E. A. Wallis Budge; David Lorimer; Foy Scalf; Paul Mirecki
+  OL9170454W [subject] Hamlet — William Shakespeare
+Q55 early "well spring of sciences humfrey baker": 1 candidates
+  OL11355828W [all-words] Well spring of sciences — Humfrey Baker
+Q56 early "roman de la rose guillaume de lorris": 1 candidates
+  OL3066937W [all-words] Roman de la Rose — Guillaume de Lorris; Jean de Meun
+Q57 early "etymologiae saint isidore of seville": 1 candidates
+  OL2131265W [all-words] Etymologiae — Saint Isidore of Seville
+Q58 early "elements euclid": 8 candidates
+  OL10454085W [all-words] Elements — Euclid
+  OL10454086W [all-words] Elementa — Euclid
+  OL1411432W [partial 1/2] Elements of mathematics — Nicolas Bourbaki
+  OL1411434W [partial 1/2] Éléments de mathématique — Nicolas Bourbaki
+  OL169477W [partial 1/2] Mathematics for the practical man — Howe, George; George Howe
+  OL231413W [partial 1/2] Elements of the theory of functions of a complex variable — Heinrich Durège; George Egbert Fisher; Isaac Joachim Schwatt; Ludwig Maurer
+  OL6697514W [partial 1/2] Elements of the philosophy of the human mind — Dugald Stewart
+  OL912133W [all-words] Elements — Euclid
+Q59 absent "mishneh torah": 0 candidates
+Q60 absent "pride and prejudice": 1 candidates
+  OL18165397W [partial 1/2] The Awakening and Selected Stories (At Chênière Caminada / Athénaïse / Awakening / Belle Zorïade / Beyond the Bayou / In Sabine / Love on the Bon-Dieu / Matter of Prejudice / Night in Acadie / Ozème's Holiday	 / Regret / Respectable Woman / Visit to Avoyelles) — Kate Chopin
+Q61 absent "legenda aurea": 0 candidates
+Q62 absent "9783451312229": 0 candidates

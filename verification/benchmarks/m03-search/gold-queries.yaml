@@ -1,0 +1,667 @@
+# M03-T03 gold query set. Method, rules and metrics: README.md in this directory.
+version: 1
+created: 2026-12-01
+author: Chief Engineering Agent (an AI agent); not reviewed by a human judge
+status: "FROZEN before the first evaluation run: no search ranking existed when it was written (M03-T02 not started); changes after the first run are new versions, and results are reported against the version they used"
+working_set:
+  database: alexandria_m03_working
+  built_by: node tools/m02/live-cohort.ts replay --capture var/live/m02-t06 (offline replay of the M02-T06 live capture, 3,311 responses)
+  active_works: 997
+  search_document_set_sha256: 0e50578a48f7343804878c41bb92078b862121e95e5e66a9445c3aa89070a7ff
+keys: works are named by their Open Library work id (olid_work), which is stable across rebuilds of the working set
+selection:
+  tool: tools/m03/gold-select.ts
+  seed: 20261201
+  output: verification/benchmarks/m03-search/selection.json
+pooling:
+  tool: tools/m03/gold-pool.ts
+  rule: every work whose identifiers contain the query identifier, whose title, edition titles or creators contain all (or at least half) of the query content words, or which the source tags with a topic query subject; unlisted works are judged 0
+grades:
+  "0": not relevant (also every unlisted work)
+  "1": related only by a word or a loose sense
+  "2": "a correct answer to a topic query: the source tags the work with the subject, or its title names the topic"
+  "3": "the work the query identifies (for name queries: a work the named person or body is a recorded creator of), including a separate catalogue record of the same work"
+queries:
+  - id: Q01
+    category: identifier
+    query: "9780618394784"
+    provenance: "isbn13 #1, identifier as stored"
+    judgements:
+      - work: OL7943058W
+        grade: 3
+        basis: the identifier belongs to this work or one of its editions
+  - id: Q02
+    category: identifier
+    query: "9780511078064"
+    provenance: "isbn13 #2, identifier as stored"
+    judgements:
+      - work: OL2721474W
+        grade: 3
+        basis: the identifier belongs to this work or one of its editions
+  - id: Q03
+    category: identifier
+    query: "9780270729764"
+    provenance: "isbn13 #3, identifier as stored"
+    judgements:
+      - work: OL1146806W
+        grade: 3
+        basis: the identifier belongs to this work or one of its editions
+  - id: Q04
+    category: identifier
+    query: isbn 9781843150947
+    provenance: "isbn13 #4, identifier with an 'isbn' prefix"
+    judgements:
+      - work: OL8355358W
+        grade: 3
+        basis: the identifier belongs to this work or one of its editions
+  - id: Q05
+    category: identifier
+    query: isbn 9781292728216
+    provenance: "isbn13 #5, identifier with an 'isbn' prefix"
+    judgements:
+      - work: OL7943176W
+        grade: 3
+        basis: the identifier belongs to this work or one of its editions
+  - id: Q06
+    category: identifier
+    query: "0198533403"
+    provenance: "isbn10 #1, identifier as stored"
+    judgements:
+      - work: OL9331624W
+        grade: 3
+        basis: the identifier belongs to this work or one of its editions
+  - id: Q07
+    category: identifier
+    query: "8497942108"
+    provenance: "isbn10 #2, identifier as stored"
+    judgements:
+      - work: OL80609W
+        grade: 3
+        basis: the identifier belongs to this work or one of its editions
+  - id: Q08
+    category: identifier
+    query: isbn 140394671X
+    provenance: "isbn10 #3, identifier with an 'isbn' prefix"
+    judgements:
+      - work: OL5778437W
+        grade: 3
+        basis: the identifier belongs to this work or one of its editions
+  - id: Q09
+    category: identifier
+    query: isbn 0003152987
+    provenance: "isbn10 #4, identifier with an 'isbn' prefix"
+    judgements:
+      - work: OL1823378W
+        grade: 3
+        basis: the identifier belongs to this work or one of its editions
+  - id: Q10
+    category: identifier
+    query: OL1154715W
+    provenance: "olid_work #1, identifier as stored"
+    judgements:
+      - work: OL1154715W
+        grade: 3
+        basis: the identifier belongs to this work or one of its editions
+  - id: Q11
+    category: identifier
+    query: OL8511355W
+    provenance: "olid_work #2, identifier as stored"
+    judgements:
+      - work: OL8511355W
+        grade: 3
+        basis: the identifier belongs to this work or one of its editions
+  - id: Q12
+    category: identifier
+    query: OL46673757M
+    provenance: "olid_edition #1, identifier as stored"
+    judgements:
+      - work: OL2455090W
+        grade: 3
+        basis: the identifier belongs to this work or one of its editions
+  - id: Q13
+    category: english_title
+    query: division of labor in society
+    provenance: "english_title #1, most frequent English edition title"
+    judgements:
+      - work: OL606930W
+        grade: 3
+        basis: the work the query names (target drawn by tools/m03/gold-select.ts)
+  - id: Q14
+    category: english_title
+    query: determinants and matrices
+    provenance: "english_title #2"
+    judgements:
+      - work: OL2808939W
+        grade: 3
+        basis: the work the query names (target drawn by tools/m03/gold-select.ts)
+  - id: Q15
+    category: english_title
+    query: african youth in contemporary literature and popular culture
+    provenance: "english_title #3"
+    judgements:
+      - work: OL21158954W
+        grade: 3
+        basis: the work the query names (target drawn by tools/m03/gold-select.ts)
+  - id: Q16
+    category: english_title
+    query: morontonu
+    provenance: "english_title #4"
+    judgements:
+      - work: OL11715952W
+        grade: 3
+        basis: the work the query names (target drawn by tools/m03/gold-select.ts)
+  - id: Q17
+    category: english_title
+    query: plotinus
+    provenance: "english_title #5 (the most frequent English edition title is the author's name)"
+    judgements:
+      - work: OL67087W
+        grade: 3
+        basis: the work the query names (target drawn by tools/m03/gold-select.ts)
+  - id: Q18
+    category: english_title
+    query: curious myths of the middle ages
+    provenance: "english_title #6"
+    judgements:
+      - work: OL1091624W
+        grade: 3
+        basis: the work the query names (target drawn by tools/m03/gold-select.ts)
+  - id: Q19
+    category: english_title
+    query: african imagination
+    provenance: "english_title #7 (two titles tie; the first in order)"
+    judgements:
+      - work: OL7317186W
+        grade: 3
+        basis: the work the query names (target drawn by tools/m03/gold-select.ts)
+  - id: Q20
+    category: english_title
+    query: medieval charlemagne legend
+    provenance: "english_title #8"
+    judgements:
+      - work: OL4297101W
+        grade: 3
+        basis: the work the query names (target drawn by tools/m03/gold-select.ts)
+  - id: Q21
+    category: english_title
+    query: feminism and modernity in anglophone african women's writing
+    provenance: "english_title #9"
+    judgements:
+      - work: OL27415072W
+        grade: 3
+        basis: the work the query names (target drawn by tools/m03/gold-select.ts)
+  - id: Q22
+    category: english_title
+    query: transition period
+    provenance: "english_title #10"
+    judgements:
+      - work: OL6666446W
+        grade: 3
+        basis: the work the query names (target drawn by tools/m03/gold-select.ts)
+  - id: Q23
+    category: non_english_title
+    query: Kunstprozesse in Afrika
+    provenance: "non_english_title #1 (ger), edition title as recorded"
+    judgements:
+      - work: OL3862998W
+        grade: 3
+        basis: the work the query names (target drawn by tools/m03/gold-select.ts)
+  - id: Q24
+    category: non_english_title
+    query: Discours de la méthode
+    provenance: "non_english_title #2 (fre)"
+    judgements:
+      - work: OL1151518W
+        grade: 3
+        basis: the work the query names (target drawn by tools/m03/gold-select.ts)
+  - id: Q25
+    category: non_english_title
+    query: Muqaddimah
+    provenance: "non_english_title #3 (ara edition, Latin-script title)"
+    judgements:
+      - work: OL1597257W
+        grade: 3
+        basis: the work the query names (target drawn by tools/m03/gold-select.ts)
+  - id: Q26
+    category: non_english_title
+    query: La poésie du moyen âge
+    provenance: "non_english_title #4 (fre)"
+    judgements:
+      - work: OL107367W
+        grade: 3
+        basis: the work the query names (target drawn by tools/m03/gold-select.ts)
+  - id: Q27
+    category: non_english_title
+    query: L'audace d'espérer
+    provenance: "non_english_title #5 (fre translation of an English work)"
+    judgements:
+      - work: OL3246392W
+        grade: 3
+        basis: the work the query names (target drawn by tools/m03/gold-select.ts)
+  - id: Q28
+    category: non_english_title
+    query: Kosmos
+    provenance: "non_english_title #6 (ger; work catalogued as 'Cosmos')"
+    judgements:
+      - work: OL1554090W
+        grade: 3
+        basis: the work the query names (target drawn by tools/m03/gold-select.ts)
+  - id: Q29
+    category: non_english_title
+    query: Le mythe de l'éternel retour
+    provenance: "non_english_title #7 (fre)"
+    judgements:
+      - work: OL748595W
+        grade: 3
+        basis: the work the query names (target drawn by tools/m03/gold-select.ts)
+  - id: Q30
+    category: non_english_title
+    query: Philosophiae naturalis principia mathematica
+    provenance: "non_english_title #8 (lat)"
+    judgements:
+      - work: OL104736W
+        grade: 3
+        basis: the work the query names (target drawn by tools/m03/gold-select.ts)
+  - id: Q31
+    category: non_english_title
+    query: Duineser Elegien
+    provenance: "non_english_title #9 (ger)"
+    judgements:
+      - work: OL3801010W
+        grade: 3
+        basis: the work the query names (target drawn by tools/m03/gold-select.ts)
+  - id: Q32
+    category: non_english_title
+    query: Histoire des livres populaires
+    provenance: "non_english_title #10 (fre)"
+    judgements:
+      - work: OL5465713W
+        grade: 3
+        basis: the work the query names (target drawn by tools/m03/gold-select.ts)
+      - work: OL5465712W
+        grade: 3
+        basis: same work, separate record (full title of the same Nisard work)
+  - id: Q33
+    category: ambiguous_name
+    query: Nagle
+    provenance: "ambiguous_surname #1, surname alone"
+    judgements:
+      - work: OL106644W
+        grade: 3
+        basis: creators R. Kent Nagle and Kent B. Nagle
+  - id: Q34
+    category: ambiguous_name
+    query: Göttingen
+    provenance: "ambiguous_surname #2 (two corporate bodies)"
+    judgements:
+      - work: OL13120397W
+        grade: 3
+        basis: "creators: both Göttingen corporate bodies"
+  - id: Q35
+    category: ambiguous_name
+    query: Neville
+    provenance: "ambiguous_surname #3"
+    judgements:
+      - work: OL1089260W
+        grade: 3
+        basis: creator Henry Neville
+      - work: OL20747630W
+        grade: 3
+        basis: creator Jennifer Neville
+  - id: Q36
+    category: ambiguous_name
+    query: Holm
+    provenance: "ambiguous_surname #4"
+    judgements:
+      - work: OL1989070W
+        grade: 3
+        basis: creators Jennifer L. Holm, Matt Holm
+  - id: Q37
+    category: author
+    query: Thomas Bulfinch
+    provenance: "author_name #1, display name"
+    judgements:
+      - work: OL77558W
+        grade: 3
+        basis: creator Thomas Bulfinch
+      - work: OL77559W
+        grade: 3
+        basis: creator Thomas Bulfinch
+      - work: OL77563W
+        grade: 3
+        basis: creator Thomas Bulfinch
+  - id: Q38
+    category: author
+    query: Aristotle
+    provenance: "author_name #2"
+    judgements:
+      - work: OL13703833W
+        grade: 3
+        basis: creator Aristotle
+      - work: OL151515W
+        grade: 3
+        basis: creator Aristotle
+      - work: OL151632W
+        grade: 3
+        basis: creator Aristotle
+      - work: OL16247898W
+        grade: 3
+        basis: creator Aristotle
+      - work: OL8273964W
+        grade: 3
+        basis: creator Aristotle
+  - id: Q39
+    category: author
+    query: E. T. Whittaker
+    provenance: "author_name #3"
+    judgements:
+      - work: OL1317794W
+        grade: 3
+        basis: creator E. T. Whittaker
+      - work: OL1317803W
+        grade: 3
+        basis: creator E. T. Whittaker
+  - id: Q40
+    category: author
+    query: Tanure Ojaide
+    provenance: "author_name #4"
+    judgements:
+      - work: OL20751389W
+        grade: 3
+        basis: creator Tanure Ojaide
+      - work: OL21309464W
+        grade: 3
+        basis: creator Tanure Ojaide
+  - id: Q41
+    category: obscure
+    query: textes sacrés d'afrique noire
+    provenance: "obscure #1, title up to its subtitle"
+    judgements:
+      - work: OL20950420W
+        grade: 3
+        basis: the work the query names (target drawn by tools/m03/gold-select.ts)
+  - id: Q42
+    category: obscure
+    query: postcolonial agency in african and african diasporic literature and film
+    provenance: "obscure #2"
+    judgements:
+      - work: OL25809173W
+        grade: 3
+        basis: the work the query names (target drawn by tools/m03/gold-select.ts)
+  - id: Q43
+    category: obscure
+    query: vida e morte de joão cabafume
+    provenance: "obscure #3"
+    judgements:
+      - work: OL2433143W
+        grade: 3
+        basis: the work the query names (target drawn by tools/m03/gold-select.ts)
+  - id: Q44
+    category: obscure
+    query: perspectives on african literature
+    provenance: "obscure #4"
+    judgements:
+      - work: OL7158756W
+        grade: 3
+        basis: the work the query names (target drawn by tools/m03/gold-select.ts)
+      - work: OL12609572W
+        grade: 3
+        basis: same work, separate record (same title, same conference)
+  - id: Q45
+    category: obscure
+    query: african language literature in the political context of the 1990's
+    provenance: "obscure #5"
+    judgements:
+      - work: OL6076125W
+        grade: 3
+        basis: the work the query names (target drawn by tools/m03/gold-select.ts)
+  - id: Q46
+    category: obscure
+    query: african languages and literatures in the 21st century
+    provenance: "obscure #6"
+    judgements:
+      - work: OL26505798W
+        grade: 3
+        basis: the work the query names (target drawn by tools/m03/gold-select.ts)
+  - id: Q47
+    category: topic
+    query: miscellanea
+    subject: Miscellanea
+    provenance: "topic #1, source subject heading 'Miscellanea'"
+    judgements:
+      - work: OL17095301W
+        grade: 2
+        basis: source subject
+      - work: OL4314749W
+        grade: 2
+        basis: source subject
+      - work: OL748595W
+        grade: 2
+        basis: source subject
+      - work: OL9170454W
+        grade: 2
+        basis: source subject
+  - id: Q48
+    category: topic
+    query: chaucer geoffrey
+    subject: Chaucer, geoffrey, -1400
+    provenance: "topic #2, source subject heading 'Chaucer, geoffrey, -1400' without dates"
+    judgements:
+      - work: OL531767W
+        grade: 3
+        basis: by Geoffrey Chaucer; source subject
+      - work: OL120098W
+        grade: 2
+        basis: source subject; title names Chaucer
+      - work: OL20227495W
+        grade: 2
+        basis: source subject
+      - work: OL21351188W
+        grade: 2
+        basis: source subject
+      - work: OL25239366W
+        grade: 2
+        basis: source subject
+      - work: OL2984367W
+        grade: 2
+        basis: source subject; title names Chaucer
+      - work: OL8232041W
+        grade: 2
+        basis: source subject; title names Chaucer
+      - work: OL1157471W
+        grade: 2
+        basis: title names Chaucer
+      - work: OL21619711W
+        grade: 2
+        basis: title names Chaucer
+      - work: OL25755355W
+        grade: 2
+        basis: title names Chaucer
+      - work: OL4100407W
+        grade: 2
+        basis: title names Chaucer
+  - id: Q49
+    category: topic
+    query: electronic data processing
+    subject: Electronic data processing
+    provenance: "topic #3, 'Electronic data processing'"
+    judgements:
+      - work: OL20743957W
+        grade: 2
+        basis: source subject
+      - work: OL20887301W
+        grade: 2
+        basis: source subject
+      - work: OL8197157W
+        grade: 2
+        basis: source subject
+  - id: Q50
+    category: topic
+    query: psychologie
+    subject: Psychologie
+    provenance: "topic #4, 'Psychologie'"
+    judgements:
+      - work: OL1184951W
+        grade: 2
+        basis: source subject
+      - work: OL1303698W
+        grade: 2
+        basis: source subject
+      - work: OL1303751W
+        grade: 2
+        basis: source subject
+      - work: OL58761W
+        grade: 2
+        basis: source subject
+      - work: OL90588W
+        grade: 2
+        basis: source subject
+  - id: Q51
+    category: topic
+    query: geography
+    subject: Geography
+    provenance: "topic #5, 'Geography'"
+    judgements:
+      - work: OL10859102W
+        grade: 2
+        basis: source subject
+      - work: OL12252144W
+        grade: 2
+        basis: source subject
+      - work: OL12357435W
+        grade: 2
+        basis: source subject
+      - work: OL33207850W
+        grade: 2
+        basis: source subject
+      - work: OL39080200W
+        grade: 2
+        basis: source subject
+  - id: Q52
+    category: topic
+    query: colonies
+    subject: Colonies
+    provenance: "topic #6, 'Colonies'"
+    judgements:
+      - work: OL31677379W
+        grade: 2
+        basis: source subject
+      - work: OL39829697W
+        grade: 2
+        basis: source subject
+      - work: OL8564338W
+        grade: 2
+        basis: source subject
+  - id: Q53
+    category: topic
+    query: femmes
+    subject: Femmes
+    provenance: "topic #7, 'Femmes'"
+    judgements:
+      - work: OL1068105W
+        grade: 2
+        basis: source subject
+      - work: OL15530641W
+        grade: 2
+        basis: source subject
+      - work: OL17640883W
+        grade: 2
+        basis: source subject
+      - work: OL39379W
+        grade: 2
+        basis: source subject
+      - work: OL88547W
+        grade: 2
+        basis: source subject
+  - id: Q54
+    category: topic
+    query: death
+    subject: Death
+    provenance: "topic #8, 'Death'"
+    judgements:
+      - work: OL10413840W
+        grade: 2
+        basis: source subject
+      - work: OL1810107W
+        grade: 2
+        basis: source subject
+      - work: OL1822313W
+        grade: 2
+        basis: source subject
+      - work: OL2504655W
+        grade: 2
+        basis: source subject
+      - work: OL531767W
+        grade: 2
+        basis: source subject
+      - work: OL7973699W
+        grade: 2
+        basis: source subject
+      - work: OL9170454W
+        grade: 2
+        basis: source subject
+      - work: OL220499W
+        grade: 1
+        basis: "title: the Black Death (plague), not death as a subject"
+  - id: Q55
+    category: early
+    query: well spring of sciences humfrey baker
+    provenance: "early #1, title and first creator"
+    judgements:
+      - work: OL11355828W
+        grade: 3
+        basis: the work the query names (target drawn by tools/m03/gold-select.ts)
+  - id: Q56
+    category: early
+    query: roman de la rose guillaume de lorris
+    provenance: "early #2"
+    judgements:
+      - work: OL3066937W
+        grade: 3
+        basis: the work the query names (target drawn by tools/m03/gold-select.ts)
+  - id: Q57
+    category: early
+    query: etymologiae saint isidore of seville
+    provenance: "early #3"
+    judgements:
+      - work: OL2131265W
+        grade: 3
+        basis: the work the query names (target drawn by tools/m03/gold-select.ts)
+  - id: Q58
+    category: early
+    query: elements euclid
+    provenance: "early #4"
+    judgements:
+      - work: OL10454085W
+        grade: 3
+        basis: the work the query names (target drawn by tools/m03/gold-select.ts)
+      - work: OL10454086W
+        grade: 3
+        basis: same work, separate record (Euclid, Elementa)
+      - work: OL912133W
+        grade: 3
+        basis: same work, separate record (Euclid, Elements)
+  - id: Q59
+    category: absent
+    query: mishneh torah
+    provenance: "absent: OL158334W, recorded fixture cohort-work-ol158334w.json"
+    expected: no work in the working set is relevant; a search should say so rather than present unrelated works as matches
+    judgements: []
+  - id: Q60
+    category: absent
+    query: pride and prejudice
+    provenance: "absent: OL66554W, recorded fixture pride-editions.json"
+    expected: no work in the working set is relevant; a search should say so rather than present unrelated works as matches
+    judgements: []
+  - id: Q61
+    category: absent
+    query: legenda aurea
+    provenance: "absent: OL813733W, recorded fixture legenda-editions.json"
+    expected: no work in the working set is relevant; a search should say so rather than present unrelated works as matches
+    judgements: []
+  - id: Q62
+    category: absent
+    query: "9783451312229"
+    provenance: "absent: an ISBN-13 of a Legenda aurea edition in recorded fixture legenda-editions.json"
+    expected: no work in the working set is relevant; a search should say so rather than present unrelated works as matches
+    judgements: []

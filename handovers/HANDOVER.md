@@ -500,3 +500,49 @@ Template: assignment, commit, requirements, changed paths, commands, results, ma
 **Next**
 - M03-T03: commit the gold query set, labelled against `alexandria_m03_working`, before any evaluation.
 - M03-T02: search API, with `pg_trgm` and ranking.
+
+## 2026-12-01 — M03-T03 gold query set and evaluation harness (Chief Engineering Agent)
+
+**Assignment**
+- M03-T03, after M03-T01 and the founder's "Yes, continue". CI was green on `6aa0214` (both jobs) before starting.
+
+**Commits**
+- One local commit: the gold set, README, thresholds, selection and pools under `verification/benchmarks/m03-search/`, `search/evaluation.ts` and its tests, `tools/m03/gold-select.ts`, `tools/m03/gold-pool.ts`, and the records. It must land before any M03-T02 evaluation run (Doc IX commit order).
+
+**What was built**
+- **Gold set:**
+  - 62 queries, 107 judgements, keyed by Open Library work id.
+  - Targets are drawn by seed from SQL pools.
+  - Queries are written from their targets by a fixed rule per category.
+  - Candidate works are listed by simple rules (identifier, title and creator words, source subject) and graded on a 3/2/1 scale.
+- **Harness:** a library that scores any search function. It has no command line yet: T02 adds the runner once a search exists.
+- **Thresholds (founder's choice, before any run):**
+  - identifier work first 12/12;
+  - recall@10 ≥ 0.80 and nDCG@10 ≥ 0.70 overall;
+  - known-item titles ≥ 0.90; names ≥ 0.80;
+  - p50 ≤ 100 ms and p95 ≤ 250 ms;
+  - no repeated works and no failures.
+  - Topic and absent queries are reported, not gated.
+
+**Interpretations the founder should know**
+- **The judge is the CEA,** which will also build the search. Drawing targets by seed, writing queries by rule and freezing the set before any ranking limit the bias. A human review of the set before T02's run would remove it.
+- **Topic judgements follow Open Library's subject tags.** Subjects are not in the search documents (ADR-006), so topic queries are expected to score low; they are reported, not gated.
+- **The pool rules were corrected once,** after the first draw and before any query was written:
+  - the surname parsing;
+  - one person recorded twice is no longer counted as an ambiguity;
+  - a source date error (Sartor resartus dated year 19) is excluded.
+  The README records each correction.
+
+**Results**
+- The selection reproduces byte for byte. All 104 judged works are active in the working set. The absent works were confirmed absent by Open Library id, title and ISBN.
+- Harness tests 8/8. An oracle scores 1 on every scored query.
+- Mutation checks 14/14 caught. Two first-run survivors were redundant checks, now removed; two were test gaps, now covered.
+- Full suite: PGlite 226 pass + 5 skipped; PostgreSQL 19.0 232/232.
+
+**Know this**
+- **Run the T02 benchmark against version 1 of the gold set.** Any change to the set after the first run makes a new version.
+- **Results are reported unedited**, every gate listed whether it passes or not.
+- **The working set lives on the test container's tmpfs.** Rebuild it from the capture before the benchmark if the container has stopped.
+
+**Next**
+- M03-T02: the search API (FTS, trigram, identifiers, filters, cursor pagination, result contract). Then the first benchmark against these thresholds.

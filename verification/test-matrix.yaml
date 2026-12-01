@@ -237,6 +237,15 @@ tests:
   evidence: verification/evidence/M03/search-documents-tests.txt; verification/evidence/M03/search-documents-working-set.txt; verification/evidence/M03/mutation-checks.txt
   reviewer: mutation checks (author-chosen, ad hoc)
   limitations: No independent review yet. Mutation checks on PGlite only and not in the M02 runner. No query side (T02). The working set is a replay of the live capture, not the original live database (lost with the test container's tmpfs). Timings are single runs on one machine.
+- id: M03-V02
+  requirement_ids: [AX-043.03, AX-110.02]
+  fixture: Gold query set version 1 (verification/benchmarks/m03-search/gold-queries.yaml), labelled against alexandria_m03_working (offline replay of the M02-T06 live capture, 997 works); synthetic gold sets and rankers in the unit tests
+  command: node --test packages/core/test/search/evaluation.test.ts; npm run verify; DATABASE_URL=postgres://postgres@127.0.0.1:55432/postgres npm run test:pg; gold-select.ts reproduced and compared; gold-pool.ts; ad-hoc mutation checks (14)
+  expected: At least 50 labelled queries including identifiers, obscure works, non-English titles and ambiguous names, with provenance; a harness for recall@10, nDCG@10 and latency p50/p95; query set, judgements and thresholds committed before the first evaluation run
+  actual: "Exit 0. 62 queries, 107 judgements over 104 works (104/104 active); selection reproduces byte for byte; harness tests 8/8; an oracle scores 1 on every scored query; thresholds set by the founder before any run; mutations 14/14 caught. Full suite PGlite 226 pass + 5 skipped; PostgreSQL 19.0 232/232. No search evaluated (none exists)."
+  evidence: verification/evidence/M03/gold-set.txt; verification/benchmarks/m03-search/
+  reviewer: mutation checks (author-chosen, ad hoc); founder chose the thresholds
+  limitations: The judge is an AI agent, the future search's author; queries are rule-written, not from real users; topic judgements follow source subject tags; no non-Latin-script query; one source.
 required_fields:
 - id
 - requirement_ids

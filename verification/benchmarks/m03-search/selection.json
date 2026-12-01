@@ -1,0 +1,392 @@
+{
+  "seed": 20261201,
+  "poolSizes": {
+    "isbn13": 7024,
+    "isbn10": 4605,
+    "olid_work": 997,
+    "olid_edition": 12631,
+    "english_title": 884,
+    "non_english_title": 2123,
+    "ambiguous_surname": 92,
+    "author_name": 137,
+    "obscure": 84,
+    "topic": 745,
+    "early": 15
+  },
+  "excluded": {
+    "early": {
+      "OL1064699W": "Sartor resartus: in the pool only because an edition is dated year 19 (190101), a source data error; first published 1833-34"
+    }
+  },
+  "selection": {
+    "isbn13": [
+      {
+        "id": "9780618394784",
+        "edition_title": "Precalculus With Limits",
+        "language": "eng",
+        "title": "Precalculus With Limits",
+        "creators": "Ron Larson",
+        "olid": "OL7943058W"
+      },
+      {
+        "id": "9780511078064",
+        "edition_title": "Computability and Logic",
+        "language": "eng",
+        "title": "Computability and logic",
+        "creators": "George Boolos; Richard C. Jeffrey; George S. Boolos; John P. Burgess",
+        "olid": "OL2721474W"
+      },
+      {
+        "id": "9780270729764",
+        "edition_title": "Leibnitz' Monadologie",
+        "language": "ger",
+        "title": "Sogenannte Monadologie und Principes de la nature et de la grace fondés en raison",
+        "creators": "Gottfried Wilhelm Leibniz; Robert Zimmermann; Clara Strack; Robert Zimmermann; Joachim Christian Horn; Heinrich Köhler",
+        "olid": "OL1146806W"
+      },
+      {
+        "id": "9781843150947",
+        "edition_title": "Basic Skills",
+        "language": null,
+        "title": "Basic Skills",
+        "creators": "Paul Broadbent",
+        "olid": "OL8355358W"
+      },
+      {
+        "id": "9781292728216",
+        "edition_title": "C++ How to Program, Global Edition",
+        "language": "eng",
+        "title": "C++",
+        "creators": "Paul J. Deitel; Harvey M. Deitel",
+        "olid": "OL7943176W"
+      }
+    ],
+    "isbn10": [
+      {
+        "id": "0198533403",
+        "edition_title": "Collected Papers of G.H. Hardy",
+        "language": "eng",
+        "title": "Collected Papers of G.H. Hardy",
+        "creators": "G. H. Hardy; J. E. Littlewood; London Mathematical Society Staff",
+        "olid": "OL9331624W"
+      },
+      {
+        "id": "8497942108",
+        "edition_title": "El contrato social",
+        "language": null,
+        "title": "Du contrat social",
+        "creators": "Jean-Jacques Rousseau",
+        "olid": "OL80609W"
+      },
+      {
+        "id": "140394671X",
+        "edition_title": "The Keys of Middle-Earth",
+        "language": "eng",
+        "title": "The keys of Middle-earth",
+        "creators": "Stuart D. Lee; Stuart Lee; Elizabeth Solopova",
+        "olid": "OL5778437W"
+      },
+      {
+        "id": "0003152987",
+        "edition_title": "Collins Primary Maths",
+        "language": null,
+        "title": "Collins Primary Maths",
+        "creators": "Peter Clarke",
+        "olid": "OL1823378W"
+      }
+    ],
+    "olid_work": [
+      {
+        "title": "Bushidō",
+        "creators": "Inazo Nitobe; Stefano Daniel; Alberto Ragagnin; Gonzalo JIMENEZ DE LA ESPADA; Peter R. Prifti; Daniel Herwitz; José Javier Fuente del Pilar; Ricard Vela Pàmies; Z. Ferri",
+        "olid": "OL1154715W"
+      },
+      {
+        "title": "The Writings of Medieval Women",
+        "creators": "Marcelle Thiebaux",
+        "olid": "OL8511355W"
+      }
+    ],
+    "olid_edition": [
+      {
+        "id": "OL46673757M",
+        "edition_title": "So Well Remembered",
+        "title": "So well remembered",
+        "creators": "James Hilton",
+        "olid": "OL2455090W"
+      }
+    ],
+    "english_title": [
+      {
+        "title": "De la division du travail social",
+        "creators": "Émile Durkheim; Steven Lukes; George Simpson",
+        "olid": "OL606930W",
+        "edition_titles": "De la Division du Travail Social | De la division du travail social | Division de travail social | Division of Labor in Society | Division of Labour in Society | División Del Trabajo Social Vol 1 | Shakai bungyōron | THE DIVISION OF LABOR IN SOCIETY. | The Division of Labor / Labour In Society | The Division of Labor in Society | The Division of Labour in Society | The division of labor in society (Free Press paperback) | the division of labor in society | 社會分工論"
+      },
+      {
+        "title": "Determinants and matrices",
+        "creators": "Alexander Aitken",
+        "olid": "OL2808939W",
+        "edition_titles": "Determinants & matrices. | Determinants and Matrices | Determinants and matrices | Determinants and matrices (University mathematical texts) | Determinants and matrices, (University mathematical texts; general editors: A C Aitken ... D.E. Rutherford) | Determinants and matrices. | Determinates and Matrices (Ninth Edition)"
+      },
+      {
+        "title": "African Youth in Contemporary Literature and Popular Culture",
+        "creators": "Vivian Yenika-Agbaw; Lindah Mhando",
+        "olid": "OL21158954W",
+        "edition_titles": "African Youth in Contemporary Literature and Popular Culture"
+      },
+      {
+        "title": "Morontonu",
+        "creators": "Alex Roy-Omoni",
+        "olid": "OL11715952W",
+        "edition_titles": "Morontonu"
+      },
+      {
+        "title": "Enneads",
+        "creators": "Plotinus",
+        "olid": "OL67087W",
+        "edition_titles": "Plotinus | The Enneads | The Enneads. | The enneads"
+      },
+      {
+        "title": "Curious myths of the Middle Ages",
+        "creators": "Sabine Baring-Gould",
+        "olid": "OL1091624W",
+        "edition_titles": "Curious Myths of the Middle Ages | Curious myths of the Middle Ages | Curious myths of the Middle Ages. | Curious myths of the Middle ages | Curious myths of the middle ages | Curious myths of the middle ages. | Myths of the Middle Ages"
+      },
+      {
+        "title": "The African imagination",
+        "creators": "Abiola Irele",
+        "olid": "OL7317186W",
+        "edition_titles": "African Imagination | The African imagination"
+      },
+      {
+        "title": "The medieval Charlemagne legend",
+        "creators": "Susan E. Farrier",
+        "olid": "OL4297101W",
+        "edition_titles": "Medieval Charlemagne Legend | The Medieval Charlemagne Legend | The medieval Charlemagne legend"
+      },
+      {
+        "title": "Feminism and Modernity in Anglophone African Women's Writing",
+        "creators": "Dobrota Pucherová",
+        "olid": "OL27415072W",
+        "edition_titles": "Feminism and Modernity in Anglophone African Women's Writing"
+      },
+      {
+        "title": "The transition period",
+        "creators": "G. Gregory Smith",
+        "olid": "OL6666446W",
+        "edition_titles": "The transition period | The transition period."
+      }
+    ],
+    "non_english_title": [
+      {
+        "edition_title": "Kunstprozesse in Afrika",
+        "language": "ger",
+        "title": "Kunstprozesse in Afrika",
+        "creators": "Joachim Fiebach",
+        "olid": "OL3862998W"
+      },
+      {
+        "edition_title": "Discours de la méthode",
+        "language": "fre",
+        "title": "Discours de la méthode",
+        "creators": "René Descartes",
+        "olid": "OL1151518W"
+      },
+      {
+        "edition_title": "Muqaddimah",
+        "language": "ara",
+        "title": "The Muqaddimah, an introduction to history",
+        "creators": "Ibn Khaldūn; عبد الرحمن ابن خلدون Abdel Rahman Ibn Khaldun",
+        "olid": "OL1597257W"
+      },
+      {
+        "edition_title": "La poésie du moyen âge",
+        "language": "fre",
+        "title": "La poésie du moyen âge",
+        "creators": "Gaston Paris",
+        "olid": "OL107367W"
+      },
+      {
+        "edition_title": "L'audace d'espérer",
+        "language": "fre",
+        "title": "The Audacity of Hope",
+        "creators": "Barack Obama; Erwin Dorado; Claudia Casanova; Esther Roig Giménez",
+        "olid": "OL3246392W"
+      },
+      {
+        "edition_title": "Kosmos.",
+        "language": "ger",
+        "title": "Cosmos",
+        "creators": "Alexander von Humboldt",
+        "olid": "OL1554090W"
+      },
+      {
+        "edition_title": "Le mythe de l'éternel retour",
+        "language": "fre",
+        "title": "Le Mythe de l'éternel retour",
+        "creators": "Mircea Eliade; Cristian Butnariu; Víctor Obiols Llandrich; Lluís Duch Álvarez",
+        "olid": "OL748595W"
+      },
+      {
+        "edition_title": "Philosophiae naturalis principia mathematica.",
+        "language": "lat",
+        "title": "Philosophiae naturalis principia mathematica",
+        "creators": "Sir Isaac Newton",
+        "olid": "OL104736W"
+      },
+      {
+        "edition_title": "Duineser Elegien.",
+        "language": "ger",
+        "title": "Duineser Elegien",
+        "creators": "Rainer Maria Rilke",
+        "olid": "OL3801010W"
+      },
+      {
+        "edition_title": "Histoire des livres populaires",
+        "language": "fre",
+        "title": "Histoire des livres populaires",
+        "creators": "Nisard, Charles",
+        "olid": "OL5465713W"
+      }
+    ],
+    "ambiguous_surname": [
+      {
+        "surname": "nagle",
+        "agents": "Kent B. Nagle; R. Kent Nagle",
+        "n": 2
+      },
+      {
+        "surname": "göttingen",
+        "agents": "Akademie der Wissenschaften in Göttingen; Königliche Gesellschaft der Wissenschaften zu Göttingen",
+        "n": 2
+      },
+      {
+        "surname": "neville",
+        "agents": "Henry Neville; Jennifer Neville",
+        "n": 2
+      },
+      {
+        "surname": "holm",
+        "agents": "Jennifer Holm; Jennifer L. Holm; Matt Holm",
+        "n": 3
+      }
+    ],
+    "author_name": [
+      {
+        "display_name": "Thomas Bulfinch",
+        "works": 3
+      },
+      {
+        "display_name": "Aristotle",
+        "works": 5
+      },
+      {
+        "display_name": "E. T. Whittaker",
+        "works": 2
+      },
+      {
+        "display_name": "Tanure Ojaide",
+        "works": 2
+      }
+    ],
+    "obscure": [
+      {
+        "title": "Textes sacrés d'Afrique noire",
+        "creators": "Germaine Dieterlen; Béatrice Appia",
+        "olid": "OL20950420W",
+        "editions": 2
+      },
+      {
+        "title": "Postcolonial Agency in African and African Diasporic Literature and Film",
+        "creators": "Lokangaka Losambe",
+        "olid": "OL25809173W",
+        "editions": 2
+      },
+      {
+        "title": "Vida e morte de João Cabafume",
+        "creators": "Gabriel Mariano",
+        "olid": "OL2433143W",
+        "editions": 2
+      },
+      {
+        "title": "Perspectives on African literature: selections from the proceedings of the Conference on African Literature held at the University of Ife, 1968",
+        "creators": "Conference on African Literature University of Ife 1968.",
+        "olid": "OL7158756W",
+        "editions": 2
+      },
+      {
+        "title": "African Language Literature in the Political Context of the 1990's (Bayreuth African Studies)",
+        "creators": "Charles Bodunde",
+        "olid": "OL6076125W",
+        "editions": 2
+      },
+      {
+        "title": "African Languages and Literatures in the 21st Century",
+        "creators": "Esther Mukewa Lisanza; Leonard Muaka",
+        "olid": "OL26505798W",
+        "editions": 2
+      }
+    ],
+    "topic": [
+      {
+        "subject": "Miscellanea",
+        "works": 4
+      },
+      {
+        "subject": "Chaucer, geoffrey, -1400",
+        "works": 7
+      },
+      {
+        "subject": "Electronic data processing",
+        "works": 3
+      },
+      {
+        "subject": "Psychologie",
+        "works": 5
+      },
+      {
+        "subject": "Geography",
+        "works": 5
+      },
+      {
+        "subject": "Colonies",
+        "works": 3
+      },
+      {
+        "subject": "Femmes",
+        "works": 5
+      },
+      {
+        "subject": "Death",
+        "works": 7
+      }
+    ],
+    "early": [
+      {
+        "title": "Well spring of sciences",
+        "creators": "Humfrey Baker",
+        "olid": "OL11355828W",
+        "earliest": 15830101
+      },
+      {
+        "title": "Roman de la Rose",
+        "creators": "Guillaume de Lorris; Jean de Meun",
+        "olid": "OL3066937W",
+        "earliest": 14930101
+      },
+      {
+        "title": "Etymologiae",
+        "creators": "Saint Isidore of Seville",
+        "olid": "OL2131265W",
+        "earliest": 14700101
+      },
+      {
+        "title": "Elements",
+        "creators": "Euclid",
+        "olid": "OL10454085W",
+        "earliest": 15720101
+      }
+    ]
+  }
+}

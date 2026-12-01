@@ -31,7 +31,30 @@ const TASKS = {
       "architecture/decisions/ADR-006-search-documents.md",
     ],
   ],
+  "M03-T03": [
+    "VERIFIED WITHIN SCOPE",
+    [
+      "Gold query set verification/benchmarks/m03-search/gold-queries.yaml (version 1): 62 queries and 107 judgements over 104 works of the working set (alexandria_m03_working, 997 works). Categories: 12 identifier (ISBN-13, ISBN-10, work and edition OLIDs, some with an 'isbn' prefix), 10 English titles, 10 non-English titles (German, French, Latin, an Arabic edition), 4 ambiguous names, 4 authors, 6 obscure works, 8 topics, 4 early works (editions before 1600), 4 absent works (recorded fixtures not in the working set). Works are keyed by Open Library work id, stable across rebuilds.",
+      "Provenance: targets drawn by tools/m03/gold-select.ts from SQL pools with seed 20261201 (selection.json reproduces byte for byte); each query written from its target by its category's fixed rule; candidates listed by tools/m03/gold-pool.ts (pools.txt) and graded 3/2/1 by a written scale, unlisted works 0; same-creator siblings checked for duplicate records; 104/104 judged works confirmed active. Pool rules were corrected once, after the first draw and before any query was written (README).",
+      "Harness packages/core/src/search/evaluation.ts: validates a gold set, scores any search function with capped recall@10, graded nDCG@10, nearest-rank latency p50/p95, repeated works, failed searches (scored 0, not dropped) and absent queries returning works, overall and per category; assessThresholds checks the founder's thresholds gate by gate.",
+      "Thresholds set by the founder on 2026-12-01 before any evaluation run (thresholds.md): identifier work first 12/12, mean recall@10 ≥ 0.80, nDCG@10 ≥ 0.70, known-item titles ≥ 0.90, names ≥ 0.80, latency p50 ≤ 100 ms and p95 ≤ 250 ms, 0 repeated works, 0 failures; topic and absent queries reported, not gated.",
+      "Acceptance: the query set, judgements and thresholds are committed before the first evaluation run, which belongs to M03-T02 (no search ranking exists yet); the commit order is verifiable in git. Results will be recorded unedited by the harness report.",
+      "Tests: evaluation 8/8 (hand-computed metric values, validation, the committed set's coverage and an oracle scoring 1, the threshold gates). Mutation checks 14/14 caught; two earlier survivors were redundant checks, now removed, and two were test gaps, now covered.",
+      "Limitations: the judge is an AI agent (the one that will build the search), not a human; queries are rule-written, not from real users; topic judgements follow source subject tags, which the search documents do not contain (ADR-006); no non-Latin-script query; one source, so source coverage is measured later (T04, T07).",
+    ],
+    [
+      "verification/benchmarks/m03-search/gold-queries.yaml",
+      "verification/benchmarks/m03-search/README.md",
+      "verification/benchmarks/m03-search/thresholds.md",
+      "verification/benchmarks/m03-search/selection.json",
+      "verification/benchmarks/m03-search/pools.txt",
+      `${E}/gold-set.txt`,
+    ],
+  ],
 };
+
+const T03 =
+  "M03-T03: gold query set (62 queries, 107 judgements, provenance recorded; verification/benchmarks/m03-search/) and evaluation harness (search/evaluation.ts: recall@10, nDCG@10, latency p50/p95, duplicates, failures, per category; founder thresholds checked gate by gate); committed before any evaluation run; harness tests 8/8, 14/14 mutation checks caught; full suite PGlite 226 pass + 5 skipped, PostgreSQL 19.0 232/232 (verification/evidence/M03/gold-set.txt); no search has been evaluated yet (M03-T02)";
 
 const LEDGER = {
   "AX-091.02": {
@@ -67,6 +90,23 @@ const LEDGER = {
     tests: [`${T}/documents.test.ts`],
     limitation:
       "rights.decided and rights.revoked are emitted atomically (M01). Since M03-T01 the search index consumes them: a rights change removes or restores the affected fields of search documents within one consumer cycle, and expiring decisions are picked up by time. Previews, downloads, exports and mirrors do not exist yet (M04+); no reporting or contact route yet.",
+  },
+  "AX-043.03": {
+    tag: "M03-T03:",
+    note: T03,
+    paths: [`${S}/evaluation.ts`, "tools/m03/gold-select.ts", "tools/m03/gold-pool.ts"],
+    tests: [`${T}/evaluation.test.ts`],
+    limitation:
+      "A diverse gold set exists (exact identifiers, obscure works, non-English titles, topics, ambiguous names, early works, works absent from the catalogue) with a harness for retrieval success (recall@10, nDCG@10), duplicates and latency. Not yet: any search evaluated (M03-T02), click-through to accessible sources (no UI, M03-T05), source coverage (one source), human judges, real user queries.",
+  },
+  "AX-110.02": {
+    tag: "M03-T03:",
+    note: T03,
+    merge: true,
+    paths: [`${S}/evaluation.ts`],
+    tests: [`${T}/evaluation.test.ts`],
+    limitation:
+      "Measured for one live cohort: successful discovery (requests and records with denominators), unique works, duplicates prevented and duplicate rows, merge candidates (0 automatic merges; false-merge rate not yet assessed by a reviewer), latency and bytes. Since M03-T03 a search benchmark is defined on representative data (the live working set) with thresholds set before any run: retrieval success, multilingual retrieval by category, search latency and duplicates. Not measured yet: search itself (M03-T02), source coverage, rights-review backlog, retraction propagation, reading, restoration, contribution quality, cost, and any review by region or device.",
   },
 };
 
@@ -108,7 +148,8 @@ for (const item of doc.get("entries").items) {
   const oldPaths = m.merge ? (item.get("implementation_paths")?.toJSON() ?? []) : [];
   const oldTests = m.merge ? (item.get("test_ids")?.toJSON() ?? []) : [];
   const milestones = item.get("milestones")?.toJSON() ?? [];
-  if (!milestones.includes("M03"))
+  // A cross-cutting paragraph (milestones [CROSS]) keeps its marker.
+  if (!milestones.includes("M03") && !milestones.includes("CROSS"))
     item.set("milestones", doc.createNode([...milestones, "M03"], { flow: true }));
   item.set("status", "PARTIALLY IMPLEMENTED");
   item.set("maturity", "L3");
