@@ -14,12 +14,13 @@ As of 2026-12-01: M01 complete (code at `ab7563f`); M02-T01 approved by the foun
 - **Authorization:** role-based, with fail-closed signed session tokens. No authentication method exists yet (ADR-005).
 - **Source registry:** import as candidates only, admin approval requiring a complete policy review, and disable as a kill switch.
 - **Connector contract (M02-T02):** typed connector interface (capabilities, list with checkpoints, fetch, pure mapping to canonical drafts, health) and a reusable 12-check contract suite. Verified only against a synthetic reference connector.
+- **Outbound HTTP client (M02-T03):** the only network path for connectors. It checks an exact host allowlist and resolves DNS itself, refusing non-public answers. It connects to the vetted IP and re-checks every redirect hop. It also has a deadline, size caps (gzip bomb included), Retry-After handling, bounded retries and a per-source rate limiter. It is built only for approved sources and only with an operator contact (B-05).
 
-**Not yet built:** any user interface, HTTP API, search, real source connector, outbound HTTP client or harvested data. **No source is active.** Open Library's policy envelope was APPROVED by the founder on 2026-12-01; live requests still need a User-Agent contact and the use-case registration (B-05) (`operations/policy-reviews/open-library-2026-12-01.md`).
+**Not yet built:** any user interface, HTTP API, search, real source connector or harvested data. **No source is active.** Open Library's policy envelope was APPROVED by the founder on 2026-12-01; live requests still need a User-Agent contact and the use-case registration (B-05) (`operations/policy-reviews/open-library-2026-12-01.md`).
 
 ## Requirements
-- 22 Doc III paragraphs are **PARTIALLY IMPLEMENTED (L3)** (20 from M01; AX-038.02 and AX-038.03 from M02-T02): locally tested, not integrated, not field-validated. See `engineering/ledger.yaml`.
-- The other 312 are NOT STARTED (L0).
+- 23 Doc III paragraphs are **PARTIALLY IMPLEMENTED (L3)** (20 from M01; AX-038.02 and AX-038.03 from M02-T02; AX-039.02 from M02-T03, which also extends AX-103.02): locally tested, not integrated, not field-validated. See `engineering/ledger.yaml`.
+- The other 311 are NOT STARTED (L0).
 
 ## Verification
 - **Clean clone at `f4c8add`:** `npm ci`, typecheck, lint and test exit 0 on PGlite (87 pass; the real-PostgreSQL tests are counted as skipped).
@@ -28,6 +29,7 @@ As of 2026-12-01: M01 complete (code at `ab7563f`); M02-T01 approved by the foun
 - **Mutation checks:** 16 of 16 deliberate invariant breaks were caught, run against real PostgreSQL.
 - **CI:** two jobs (PGlite and PostgreSQL) are committed but UNVERIFIED, because there is no remote.
 - **M02-T02 (2026-12-01):** the connector contract suite catches 15 of 15 single-defect connector variants. Full suite: PGlite 108 pass + 4 skipped; PostgreSQL 19.0 112/112 (`verification/evidence/M02/connector-contract.txt`).
+- **M02-T03 (2026-12-01):** transport acceptance tests 25/25 against a local fault-injection server; 20/20 mutation checks caught. Full suite: PGlite 133 pass + 4 skipped; PostgreSQL 19.0 137/137.
 
 ## Version control
 - Local git, branch `main`. No remote.
@@ -37,7 +39,7 @@ As of 2026-12-01: M01 complete (code at `ab7563f`); M02-T01 approved by the foun
 |---|---|
 | M00 | Approved by founder 2026-11-30 |
 | M01 | All 12 tasks VERIFIED WITHIN SCOPE. B-01 was resolved when Docker was started. CI has not run (no remote) |
-| M02 | IN DEVELOPMENT. M02-T01 and T02 VERIFIED WITHIN SCOPE (founder approved the Open Library envelope 2026-12-01; connector contract suite in place). M02-T06 live cohort waits on B-05. No harvest has run |
+| M02 | IN DEVELOPMENT. M02-T01 to T03 VERIFIED WITHIN SCOPE (founder approved the Open Library envelope 2026-12-01; connector contract suite; outbound HTTP client). M02-T06 live cohort waits on B-05. No harvest has run |
 | M03–M13 | NOT STARTED |
 
 ## Not validated

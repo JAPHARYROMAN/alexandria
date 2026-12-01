@@ -1119,14 +1119,24 @@ entries:
   owner: null
   blockers: []
 - id: AX-039.02
-  status: NOT STARTED
+  status: PARTIALLY IMPLEMENTED
   generation: G1
   milestones: [M07]
-  maturity: L0
+  maturity: L3
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
-  owner: null
+  - "M02-T03: outbound client tested against a local fault-injection server (verification/evidence/M02/http-transport-tests.txt); 20/20 mutation checks caught (verification/evidence/M02/mutation-checks.txt); full suite PGlite 133 pass + 4 skipped, PostgreSQL 19.0 137/137; no live source"
+  owner: CEA
   blockers: []
+  implementation_paths:
+  - packages/core/src/discovery/http-transport.ts
+  - packages/core/src/discovery/address-policy.ts
+  - packages/core/src/discovery/source-transport.ts
+  test_ids:
+  - packages/core/test/discovery/http-transport.test.ts
+  - packages/core/test/discovery/source-transport.test.ts
+  limitations:
+  - "The fetcher part is implemented: identifiable agent with contact, Retry-After and backoff, response size, redirect count and time limits, no redirects into private or local networks (checked per hop, DNS-pinned). Not implemented: content-type limits, parsing, malicious-content handling, link candidates (crawler, M07). HTTPS path not exercised locally."
 - id: AX-039.03
   status: NOT STARTED
   generation: G1
@@ -2938,16 +2948,22 @@ entries:
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   - "M01 ab7563f: suite passes on PGlite and on PostgreSQL 19.0 + 16.16; 16/16 mutation checks caught (verification/evidence/M01/); locally tested, not field-validated"
+  - "M02-T03: outbound client tested against a local fault-injection server (verification/evidence/M02/http-transport-tests.txt); 20/20 mutation checks caught (verification/evidence/M02/mutation-checks.txt); full suite PGlite 133 pass + 4 skipped, PostgreSQL 19.0 137/137; no live source"
   owner: CEA
   blockers: []
   implementation_paths:
   - packages/core/src/identity/authz.ts
   - packages/core/src/platform/audit.ts
+  - packages/core/src/discovery/http-transport.ts
+  - packages/core/src/discovery/address-policy.ts
+  - packages/core/src/discovery/source-transport.ts
   test_ids:
   - packages/core/test/identity/authz.test.ts
   - packages/core/test/platform/audit-outbox.test.ts
+  - packages/core/test/discovery/http-transport.test.ts
+  - packages/core/test/discovery/source-transport.test.ts
   limitations:
-  - Least privilege, authenticated mutations and audit logs implemented; network allowlists, redirect checks, isolation are M02/M04.
+  - Least privilege, authenticated mutations, audit logs (M01), plus outbound network allowlists, restricted redirects (SSRF guard) and per-source rate limits (M02-T03) implemented. Isolation for document processing, object storage permissions, safe rendering, malware scanning and secrets management not yet (M04+).
 - id: AX-103.03
   status: NOT STARTED
   generation: G1

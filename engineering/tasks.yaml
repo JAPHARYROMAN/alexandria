@@ -394,6 +394,17 @@ tasks:
     - a body over the cap is aborted;
     - redirects to 127.0.0.1, 10.0.0.0/8, 169.254.169.254 and [::1] are blocked with 0 requests reaching them.
   - Measured request rate stays at or below the configured limit over a 60-request run.
+  status: VERIFIED WITHIN SCOPE
+  status_notes:
+  - "Against a local fault-injection server: 429 Retry-After 1 s honoured (gap within 1000 ms ±10%); 500 retried exactly maxRetries times; hung server and trickling body aborted at the deadline; declared, streamed and decompressed (gzip bomb) bodies over the cap aborted without retry."
+  - "Redirects to 127.0.0.1, [::1] (trap servers: 0 arrivals), 10.0.0.1 and 169.254.169.254 (0 requests issued), plus decimal/hex/IPv4-mapped loopback, rebinding names, mixed DNS answers, non-allowlisted hosts, other schemes and URL credentials are all refused before any connection."
+  - "60-request runs at a 1,200/min limit: server-measured rate 1,100/min or less, minimum send gap at least 50 ms, sequential and concurrent."
+  - transportForSource builds a client only for an approved source from its approved allowlist and rate, and only with ALEXANDRIA_HTTP_CONTACT set (B-05).
+  - 20/20 mutation checks caught. The stricter send-gap test found and fixed a real limiter flaw under concurrency before commit.
+  - "Limitations: the HTTPS path (TLS hostname verification against the pinned IP) is not exercised locally (no test certificate); it is first exercised in M02-T06. The rate limiter is per process: one worker per source queue is assumed. Content-type limits are not enforced."
+  evidence:
+  - verification/evidence/M02/http-transport-tests.txt
+  - verification/evidence/M02/mutation-checks.txt
 - id: M02-T04
   milestone: M02
   requirements: [AX-035.02, AX-026.02]

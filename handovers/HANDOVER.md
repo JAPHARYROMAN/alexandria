@@ -226,3 +226,44 @@ Template: assignment, commit, requirements, changed paths, commands, results, ma
 
 **Next**
 - M02-T03 (outbound HTTP client) and M02-T04 (Open Library mapper) can proceed. Neither makes live requests until B-05 is resolved.
+
+## 2026-12-01 — M02-T03 outbound HTTP client (Chief Engineering Agent)
+
+**Assignment**
+- Founder: "Yes, start M02-T03".
+
+**What was built** (packages/core/src/discovery/)
+- **address-policy.ts:** isPublicAddress, explicit and unit-tested.
+  - IPv4 special-purpose ranges are blocked.
+  - IPv6 is limited to global unicast 2000::/3 minus special blocks.
+  - Mapped, compatible, NAT64 and 6to4 addresses are judged by their embedded IPv4.
+  - Zone ids are refused.
+- **http-transport.ts:** HttpTransport, the SourceTransport used by connectors. On every hop it checks:
+  - the scheme, and refuses credentials in URLs;
+  - an exact host[:port] allowlist;
+  - its own DNS resolution, refusing the host if ANY answer is non-public;
+  - then connects to the vetted IP (DNS pinning).
+  It also handles:
+  - a whole-attempt deadline;
+  - size caps on wire and decoded bytes;
+  - a redirect limit;
+  - Retry-After honoured up to a cap (longer delays are returned to the job layer);
+  - bounded jittered retries for 5xx, timeouts and network errors;
+  - RateLimiter / sourceLimiter, which space starts per source and cap concurrency.
+  - buildUserAgent / userAgentFromEnv: "Alexandria/0.1 (<contact>)". The contact must be an email address or an https URL.
+- **source-transport.ts:** transportForSource(db, sourceId) builds the client from the APPROVED registry row only (allowlist, rate, concurrency).
+
+**Results**
+- Acceptance tests: 25/25 (verification/evidence/M02/http-transport-tests.txt).
+- Mutation checks: 20/20 caught (mutation-checks.txt).
+- Full suite: PGlite 133 pass + 4 skipped; PostgreSQL 19.0 137/137.
+- **Defect found and fixed before commit:** under concurrency the limiter stamped the next start when the sleep ended, not when the caller resumed. A send could therefore start 48 ms after the previous one against a 50 ms interval. Each caller now stamps its own start before the next proceeds. A send-gap test pins this.
+
+**Know this**
+- Tests reach a loopback fault server only through an addressPolicy override that admits exactly that one ip:port. Production code never passes addressPolicy (transportForSource exposes it for tests).
+- No live request is possible until ALEXANDRIA_HTTP_CONTACT is set (B-05).
+- The HTTPS path (TLS verification of the hostname over a pinned IP) is not exercised locally. It is first exercised in M02-T06.
+- The rate limiter is per process: run one worker per source queue.
+
+**Next**
+- M02-T04: Open Library mapper with RECORDED fixtures. Capturing those fixtures means live requests, so it needs B-05 (a contact) or fixtures the founder supplies.

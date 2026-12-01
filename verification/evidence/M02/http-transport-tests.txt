@@ -1,0 +1,58 @@
+M02-T03 outbound HTTP client: acceptance test run
+Recorded 2026-12-01T06:46:58Z by CEA at commit b9149d8; Node v26.13.1; Windows 11 host.
+All traffic is local: a fault-injection server and trap servers on 127.0.0.1 and [::1]; names resolve through a scripted resolver. No internet requests.
+
+$ node --test --test-reporter=spec packages/core/test/discovery/http-transport.test.ts packages/core/test/discovery/source-transport.test.ts
+▶ identification and decoding
+  ✔ sends the identifying User-Agent and no cookies or credentials (7.8555ms)
+  ✔ decodes gzip bodies (4.3974ms)
+  ✔ User-Agent needs a real contact; without ALEXANDRIA_HTTP_CONTACT nothing can be sent (B-05) (0.6127ms)
+✔ identification and decoding (20.708ms)
+▶ 429, 5xx and retries
+  ✔ 429 with Retry-After: 1 is honoured within ±10% (1010.343ms)
+  ✔ a Retry-After longer than the cap is returned, not waited out (1.7708ms)
+  ✔ 500 is retried at most maxRetries times, then returned (34.2563ms)
+  ✔ a transient 500 recovers on retry (19.8777ms)
+  ✔ DNS failure is transient and retried, then raised (14.6493ms)
+  ✔ Retry-After parsing: seconds, HTTP date, garbage (0.2243ms)
+✔ 429, 5xx and retries (1081.5242ms)
+▶ deadline and size cap
+  ✔ a server that never answers is aborted at the deadline (302.8502ms)
+  ✔ a body that trickles forever is aborted at the deadline, and retried within the bound (630.1138ms)
+  ✔ bodies over the cap are aborted and not retried: declared, streamed, and decompressed (25.7771ms)
+✔ deadline and size cap (958.9804ms)
+▶ SSRF: blocked targets are refused before any connection
+  ✔ redirects to blocked targets: 0 requests reach them (16.6222ms)
+  ✔ the same targets requested directly: 0 requests issued (0.7791ms)
+  ✔ the production policy refuses the loopback origin itself (0.1639ms)
+  ✔ redirect loops stop at the limit (2.6159ms)
+  ✔ allowed redirects within the allowlist are followed (1.3073ms)
+✔ SSRF: blocked targets are refused before any connection (21.6945ms)
+# sequential: 1099.8/min at server; min send gap 50.31 ms; min arrival gap 49.32 ms
+▶ per-source rate limiter
+  ✔ 60 sequential requests stay at or below 1,200/min (3222.1745ms)
+# concurrent: 1106.1/min at server; min send gap 50.52 ms; min arrival gap 50.34 ms
+  ✔ 60 concurrent requests stay at or below 1,200/min (3207.8665ms)
+  ✔ caps concurrency (96.5746ms)
+  ✔ one limiter per source, replaced when approved limits change (1.1339ms)
+✔ per-source rate limiter (6528.2324ms)
+▶ address policy
+  ✔ only global unicast addresses are public (1.3087ms)
+✔ address policy (1.4623ms)
+▶ transportForSource (M02-T03)
+  ✔ unknown, candidate and disabled sources get no transport (1023.9391ms)
+  ✔ an approved source gets exactly its approved allowlist and rate (934.9901ms)
+  ✔ without an operator contact no transport is built (B-05) (714.9308ms)
+✔ transportForSource (M02-T03) (2676.2017ms)
+ℹ tests 25
+ℹ suites 7
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8789.9747
+exit=0
+
+Full suite at the same commit: npm run verify (PGlite): 133 pass + 4 skipped, exit 0 (two runs).
+DATABASE_URL=postgres://postgres@127.0.0.1:55432/postgres npm run test:pg (PostgreSQL 19.0): 137/137, exit 0.

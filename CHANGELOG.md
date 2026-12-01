@@ -57,3 +57,10 @@ Newest last.
 - The suite is proven against a synthetic reference connector and 15 single-defect variants (all caught).
 - Ledger: AX-038.02 and AX-038.03 are now PARTIALLY IMPLEMENTED (L3).
 - No live requests.
+
+## 2026-12-01 — M02-T03 outbound HTTP client
+- HttpTransport adds an SSRF guard: a per-hop host allowlist, DNS-pinned public-address checks and IPv6 embedded-IPv4 handling.
+- It also enforces a deadline, size caps, a redirect limit, Retry-After handling, bounded retries and a per-source rate limiter.
+- transportForSource builds clients only for approved sources and requires an operator contact.
+- 25/25 acceptance tests pass against a local fault server; 20/20 mutation checks caught.
+- Ledger: AX-039.02 is PARTIALLY IMPLEMENTED (L3); AX-103.02 is extended.

@@ -54,13 +54,7 @@ const MUTATIONS = [
     "hop >= this.#o.maxRedirects + 1",
     HTTP,
   ],
-  [
-    "rate spacing removed",
-    `${S}/http-transport.ts`,
-    "await sleep(Math.ceil(wait));",
-    "break;",
-    HTTP,
-  ],
+  ["rate spacing removed", `${S}/http-transport.ts`, "await sleep(Math.ceil(wait));", "break;", HTTP],
   [
     "concurrency cap removed",
     `${S}/http-transport.ts`,
