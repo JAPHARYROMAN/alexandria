@@ -93,4 +93,5 @@ Newest last.
 - Transport: the connector's endpoint policy is checked on every redirect hop; the daily quota and the kill switch are enforced per HTTP request (each retry and hop), before the rate slot is taken; DNS has a deadline; redirect bodies are not read; strict Retry-After; visible-ASCII contact; production options cannot widen the policy.
 - Connector and identity: unstorable or over-nested JSON is quarantined; non-author roles are not stated as authors; similarity candidates need a shared creator word and are ranked by title similarity.
 - Mutation runner: a mutant is caught only if tests fail; 93 mutations on PostgreSQL at `345acea`: 91 caught; the 2 survivors were equivalent mutants (one redundant check removed in `0c63a22`, one defence-in-depth condition kept and documented); the 6 quota mutations re-run at `0c63a22`: 6/6 caught.
-- Open: D-07 remainder (low), D-08 (the first CI run's PostgreSQL job failed; not reproduced locally), D-05. Maturity stays L3.
+- Open: D-07 remainder (low), D-05. Maturity stays L3.
+- CI: failing tests are reported as public check-run annotations (`2afbb0b`). They showed D-08's cause: a rate-limiter test stamped sends after the limiter resumed them (49.99 ms at a 50 ms interval). The test now checks the limiter's granted starts exactly (`7141af4`); 23/23 transport mutations caught.

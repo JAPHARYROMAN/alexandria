@@ -109,3 +109,31 @@ quota reserved between the rate slot and the send                -> http-transpo
 daily quota ceiling ignored                                      -> source-transport.test.ts exit 1, 1 failed  CAUGHT
 # restored tree clean: true; quota mutations caught: 6/6 at 0c63a22
 # Mutation list at 0c63a22: 91 entries; 89 ran unchanged at 345acea and were caught there, 6 quota mutations re-run here.
+
+# ---
+# Follow-up at 7141af4 (D-08): the rate-limiter test checks the limiter's granted starts exactly, and sends against their slot.
+# Every mutation of packages/core/src/discovery/http-transport.ts re-run on the committed tree. Database: real PostgreSQL (DATABASE_URL)
+A-L1 lowered cap not honoured on release                         -> http-transport.test.ts exit 1, 1 failed  CAUGHT
+A-L1 released slot not handed to the first waiter                -> http-transport.test.ts exit 1, 1 failed  CAUGHT
+A-L2 DNS lookup without its own deadline                         -> http-transport.test.ts exit 1, 1 failed  CAUGHT
+A-L3 redirect body read (connection not dropped)                 -> http-transport.test.ts exit 1, 1 failed  CAUGHT
+A-L5 User-Agent contact with control characters accepted         -> http-transport.test.ts exit 1, 1 failed  CAUGHT
+A-M1 redirect hop not checked against the endpoint permit        -> http-transport.test.ts exit 1, 1 failed  CAUGHT
+Retry-After ignored (backoff used instead)                       -> http-transport.test.ts exit 1, 1 failed  CAUGHT
+URL credentials check removed                                    -> http-transport.test.ts exit 1, 2 failed  CAUGHT
+User-Agent contact validation removed                            -> http-transport.test.ts exit 1, 2 failed  CAUGHT
+address policy check removed                                     -> http-transport.test.ts exit 1, 3 failed  CAUGHT
+body cap disabled                                                -> http-transport.test.ts exit 1, 1 failed  CAUGHT
+concurrency cap removed                                          -> http-transport.test.ts exit 1, 3 failed  CAUGHT
+connect to hostname, not the vetted IP (no DNS pinning)          -> http-transport.test.ts exit 1, 17 failed  CAUGHT
+daily quota not reserved before a request                        -> source-transport.test.ts exit 1, 3 failed  CAUGHT
+deadline 100x longer                                             -> http-transport.test.ts exit 1, 2 failed  CAUGHT
+decompressed-size check removed (gzip bomb)                      -> http-transport.test.ts exit 1, 1 failed  CAUGHT
+host allowlist check removed                                     -> http-transport.test.ts exit 1, 2 failed  CAUGHT
+non-retryable errors retried                                     -> http-transport.test.ts exit 1, 5 failed  CAUGHT
+one retry too many on 5xx                                        -> http-transport.test.ts exit 1, 1 failed  CAUGHT
+quota reserved between the rate slot and the send                -> http-transport.test.ts exit 1, 2 failed  CAUGHT
+rate spacing removed                                             -> http-transport.test.ts exit 1, 2 failed  CAUGHT
+redirect limit off by one                                        -> http-transport.test.ts exit 1, 1 failed  CAUGHT
+scheme check removed                                             -> http-transport.test.ts exit 1, 2 failed  CAUGHT
+# restored tree clean: true; http-transport mutations caught: 23/23 at 7141af4
