@@ -430,3 +430,18 @@ Template: assignment, commit, requirements, changed paths, commands, results, ma
 2. (Done: pushed through `90507d3`; CI green.)
 3. Whether to keep the live catalogue as the M03 working set (M03-T07 needs one).
 4. C-14 and C-15 remain open.
+
+## 2026-12-01 — M02 approved; M03 started (Chief Engineering Agent)
+
+**Founder decision:** "M02 approved, start M03".
+
+**M03 order:**
+- T01 (search_document builder) and T03 (gold query set, committed before any evaluation) do not depend on each other and start first.
+- T02 (search API) follows T01; T04 (federation), T05 (web app) and T06 (accessibility) follow T02; T07 (end-to-end) comes last.
+
+**Founder decisions needed before the tasks that depend on them:**
+- **T04:** the approved Open Library envelope has no free-text endpoint (robots.txt disallows `/search`), so federation can only look up identifiers (ISBN, OLID).
+- **T05/T06:** the Next.js version pin (ADR-002), and a browser download for automated accessibility checks.
+- **T07:** checking that an outbound link answers 200 means one HTML page request to openlibrary.org, which the envelope excludes.
+- **Working set:** whether the live M02 catalogue is M03's working set.
+- **C-14 and C-15:** still open; the conservative readings stay in force.

@@ -1,6 +1,6 @@
 # CURRENT_STATE
 
-As of 2026-12-01: M01 complete (code at `ab7563f`); M02-T01 to T06 verified within scope (T06 code at `ce6de6c`, `1c4b3fe` and `388ce3a`); the M02-end independent review is done and its findings are fixed (code at `fc7c43b`, `345acea` and `0c63a22`). M02 awaits founder sign-off. Earlier state: `engineering/M00_AUDIT_REPORT.md`.
+As of 2026-12-01: M01 complete (code at `ab7563f`); M02-T01 to T06 verified within scope (T06 code at `ce6de6c`, `1c4b3fe` and `388ce3a`); the M02-end independent review is done and its findings are fixed (code at `fc7c43b`, `345acea` and `0c63a22`). M02 approved by the founder on 2026-12-01; M03 started. Earlier state: `engineering/M00_AUDIT_REPORT.md`.
 
 ## Implementation
 `packages/core` is a TypeScript modular-monolith core. It runs on PGlite (PostgreSQL 19.0 in WASM) and on real PostgreSQL through node-postgres, and is tested on both. It holds:
@@ -46,8 +46,9 @@ As of 2026-12-01: M01 complete (code at `ab7563f`); M02-T01 to T06 verified with
 |---|---|
 | M00 | Approved by founder 2026-11-30 |
 | M01 | All 12 tasks VERIFIED WITHIN SCOPE. B-01 was resolved when Docker was started. CI has not run (no remote) |
-| M02 | IN DEVELOPMENT. All six tasks VERIFIED WITHIN SCOPE (founder approved the Open Library envelope 2026-12-01; connector contract suite; outbound HTTP client; Open Library connector and mapper; bounded harvest; live cohort of 1,000 works on 2026-12-01). M02-end independent review done; its findings are fixed (one low remainder, D-07). Next: founder sign-off |
-| M03–M13 | NOT STARTED |
+| M02 | Approved by founder 2026-12-01 ("M02 approved, start M03"). All six tasks VERIFIED WITHIN SCOPE (founder approved the Open Library envelope 2026-12-01; connector contract suite; outbound HTTP client; Open Library connector and mapper; bounded harvest; live cohort of 1,000 works on 2026-12-01). M02-end independent review done; its findings are fixed (one low remainder, D-07) |
+| M03 | IN DEVELOPMENT (started 2026-12-01) |
+| M04–M13 | NOT STARTED |
 
 ## Not validated
 - Hosted or production PostgreSQL. Only local Docker has been tested.

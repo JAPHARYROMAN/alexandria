@@ -95,3 +95,6 @@ Newest last.
 - Mutation runner: a mutant is caught only if tests fail; 93 mutations on PostgreSQL at `345acea`: 91 caught; the 2 survivors were equivalent mutants (one redundant check removed in `0c63a22`, one defence-in-depth condition kept and documented); the 6 quota mutations re-run at `0c63a22`: 6/6 caught.
 - Open: D-07 remainder (low), D-05. Maturity stays L3.
 - CI: failing tests are reported as public check-run annotations (`2afbb0b`). They showed D-08's cause: a rate-limiter test stamped sends after the limiter resumed them (49.99 ms at a 50 ms interval). The test now checks the limiter's granted starts exactly (`7141af4`); 23/23 transport mutations caught.
+
+## 2026-12-01 — M02 approved; M03 started
+- The founder approved M02 ("M02 approved, start M03"). M03 (search and work pages, M03-T01 to T07) is in development.
