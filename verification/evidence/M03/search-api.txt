@@ -1,0 +1,121 @@
+M03-T02 versioned search API
+Date: 2026-12-01 (UTC). Code commit 1c231d5 (committed before the first gold-set run; this file and
+the run's outputs are added by the following records commit).
+
+1. What was built
+   db/migrations/0007_search_trigram.sql: pg_trgm; search_document.titles_normalized (every title of
+     the work through normalizeTitle, distinct, joined by " | "); GIN trigram indexes on it and on
+     creators_normalized. PGlite loads the pg_trgm contrib extension (platform/db.ts).
+   search/documents.ts: SEARCH_INDEX_VERSION 2 (titles_normalized); STEMMING_CONFIGS;
+     equivalentLanguageCodes. catalogue/identifiers.ts: isbn13to10.
+   search/query.ts: identifier queries matched exactly (ISBN-10/13 looked up in both forms, with or
+     without hyphens or an "ISBN" prefix; Open Library work and edition ids; DOI and doi.org URLs;
+     type:value for any identifier type); otherwise text matched by full text (unstemmed OR stemmed
+     in each of 31 configurations, websearch syntax), trigram word similarity of the accent-free
+     query to every title (threshold 0.3) and of the name-normalised query to the creators. Score
+     (fixed in 1c231d5 before any gold run): full-text match + capped weighted rank + title word
+     similarity + 0.5 × whole-title similarity + 0.8 × creator word similarity + 0.02 × ln(1 +
+     editions); order score desc, work id. Filters: language (code aliases such as en = eng),
+     published_from/to (years, interval overlap; undated works excluded), form, access_status,
+     source (unknown values refused). Keyset cursor (score, work id), base64url, bound to the query,
+     filters and index version. Read-only transaction, 5 s statement timeout. Every result is
+     result_kind "local" with access_status, sources and retrieved_at (the source record's
+     observed_at; null when the work has no source record). Zero results: HTTP 200 with an
+     explanation (no_match, identifier_not_held, filtered_out with the unfiltered count,
+     end_of_results) and federation "not_queried".
+   api/http.ts: GET /api/v1/search and /api/v1/health over node:http. Correlation id: a caller's
+     X-Correlation-Id kept when it is a plain 8-128 character token, otherwise a UUID; in the
+     response header and body. Errors {error: {code, message, field?}}: invalid_query,
+     invalid_filter, invalid_cursor, invalid_parameter (400), not_found (404),
+     method_not_allowed (405, Allow: GET, HEAD), unavailable (503: connection errors and statement
+     timeouts), internal_error (500, no internal detail). The request log holds method, path,
+     status, time and correlation id, never the query string. api/serve-cli.ts serves on 127.0.0.1.
+
+2. Contract tests (packages/core/test/search/query.test.ts, 10 tests)
+   Data: RECORDED Open Library fixtures through the real harvest (Principia cohort and incunabula
+   subject cohort) plus works, editions and rights grants made through the real APIs.
+   PGlite:            node --test packages/core/test/search/query.test.ts -> tests 10, pass 10, fail 0
+   PostgreSQL 19.0:   DATABASE_URL=postgres://postgres@127.0.0.1:55432/postgres (same)  -> tests 10, pass 10, fail 0
+   ✔ queries are read as identifiers only when they are well-formed identifiers
+   ✔ an exact ISBN returns the owning work at rank 1, in any of its written forms
+       (a Principia edition's own ISBN-10, its ISBN-13, the hyphenated form and "ISBN …")
+   ✔ a misspelled or accent-free query finds the work in the top 10
+       ("principa mathematca", "principia mathmatica", "bleak hosue", "bleek house",
+        "les miserables", "victor hugo miserables", "dikens", "teh trial" via an edition title)
+   ✔ walking every page gives each match once, in order, with nothing left out
+       (23 works with identical scores at page sizes 1, 4, 7, 22, 23; and differing scores)
+   ✔ cursors are bound to their query and filters, and malformed ones are refused
+   ✔ each filter keeps what it names and excludes what it does not
+       (language, published_from, published_to, form, access_status, source: a negative case
+        each, plus refused unknown values)
+   ✔ no result is a response with an explanation, never an error
+   ✔ results carry the contract fields and say they are local catalogue records
+   ✔ the HTTP API is versioned, carries correlation ids and names every error
+   ✔ database failures are reported as unavailable or internal errors without their detail
+
+3. Mutation checks (ad hoc, dirty tree, PGlite; CAUGHT only if the run exits non-zero and a test fails)
+   First run: 30 of 32 caught. "identifier matching off" was not applied (its text occurred twice;
+   the mutant was retargeted). "exact title not favoured" (whole-title similarity weight 0)
+   SURVIVED: no test needed that term. A test was added (a longer-titled work whose six editions
+   carry the exact title must rank below the exact work) and the set re-run:
+   identifier matching off: CAUGHT                ISBN-13 not looked up as ISBN-10: CAUGHT
+   ISBN-10 not looked up as ISBN-13: CAUGHT       bad check digit accepted as identifier: CAUGHT
+   no trigram candidates for titles: CAUGHT       no trigram candidates for creators: CAUGHT
+   trigram threshold 0.6: CAUGHT                  exact title not favoured: CAUGHT
+   match kind always text: CAUGHT                 no tie-break by work id: CAUGHT
+   cursor repeats its last work: CAUGHT           cursor not bound to filters: CAUGHT
+   cursor score not validated: CAUGHT             language aliases off: CAUGHT
+   published_from ignored: CAUGHT                 published_to ignored: CAUGHT
+   form filter ignored: CAUGHT                    access filter ignored: CAUGHT
+   source filter ignored: CAUGHT                  unknown source accepted: CAUGHT
+   limit not capped: CAUGHT                       filtered_out never explained: CAUGHT
+   retrieved_at is the earliest: CAUGHT           total counts the page only: CAUGHT
+   edition titles not in titles_normalized: CAUGHT   unknown parameters accepted: CAUGHT
+   repeated q accepted: CAUGHT                    caller correlation id unchecked: CAUGHT
+   internal error detail leaked: CAUGHT           timeouts reported as internal errors: CAUGHT
+   POST allowed: CAUGHT                           query string logged: CAUGHT
+   Result: 32/32 caught.
+   Design changes made while writing the tests (before 1c231d5 and before any gold run): the
+   trigram threshold went from 0.4 to 0.3 (word similarity of "bleek hosue" to "bleak house" is
+   0.33; the final tests use one typo per word); "ISBN <number>" without a colon was not read as
+   an ISBN (fixed).
+
+4. Full suite at 1c231d5 (tree identical to the commit)
+   PGlite: npm run verify -> exit 0; tests 241, pass 236, fail 0, skipped 5
+   PostgreSQL 19.0: DATABASE_URL=postgres://postgres@127.0.0.1:55432/postgres npm run test:pg -> exit 0; tests 242, pass 242
+
+5. Working set at index version 2
+   DATABASE_URL=postgres://postgres@127.0.0.1:55432/alexandria_m03_working node tools/m03/search-index.ts rebuild
+   {"event":"migrate.done","driver":"postgres","applied":["0007"]}
+   {"event":"search.rebuild","driver":"postgres","works":997,"editions":12631,"source_records":14923,"documents":997,"sha256":"8f51f0895e6cc6a73ee2c30ef6ceb7522fd6f29d9ff230d52573b3b8445bcaaa","ms":49081}
+   node tools/m03/search-index.ts cycle -> events 0, documents 997, sha256 8f51f089…caaa (unchanged)
+   The set hash differs from T01's 0e50578a… because every document now records version 2.
+
+6. First gold-set run (the only run; recorded unedited)
+   DATABASE_URL=postgres://postgres@127.0.0.1:55432/alexandria_m03_working node tools/m03/evaluate.ts verification/benchmarks/m03-search/runs/run-1.json
+   Output: verification/benchmarks/m03-search/runs/run-1.txt (console, via tee) and run-1.json (full
+   report: run metadata, gates, every query's top 10 as Open Library ids, latency, explanation).
+   All 9 gates PASS: identifier 12/12; mean recall@10 0.891; mean nDCG@10 0.896; known-item recall
+   1.000; names recall 1.000; latency p50 35.7 ms, p95 55.5 ms (HTTP over loopback); 0 repeated
+   works; 0 failures. Topic (reported, not gated): recall@10 0.211, nDCG@10 0.248. Absent
+   (reported): 3 of 4 returned works.
+   run-1.json says "uncommittedChanges": true. The only change in the tree at that moment was the
+   run's own output directory (verification/benchmarks/m03-search/runs/, created by tee when the
+   run started); `git status --short` after the run showed only "?? verification/benchmarks/m03-search/runs/".
+
+7. Reading the result (after the run; nothing was changed because of it)
+   - Known-item and name categories scoring 1.000 are not evidence of general quality: the queries
+     were written by rule from the stored titles and names, and the search was written by the same
+     agent that wrote the gold set. They show that the catalogue's own words find their works.
+   - Absent queries: "mishneh torah" returned 1 work, "pride and prejudice" 7, "legenda aurea" 10
+     (16 matches); all are "approximate" (trigram) matches of unrelated works (e.g. "Myths &
+     legends of the Middle Ages" for "legenda aurea"). The ISBN query returned none, with
+     identifier_not_held. With the 0.3 threshold, a text query with no real match returns loosely
+     similar works rather than the zero-result explanation; each such result is marked
+     match.kind "approximate", but the response does not say that nothing matched exactly.
+     Open as defect D-09 (engineering/KNOWN_DEFECTS.md); any ranking change needs a new, separately reported run.
+   - Topic queries are weak as expected: subjects are not in the search documents (ADR-006).
+
+Limitations: one source; local results only (federation is M03-T04); no snippets; the gold set's
+limits apply (AI judge, rule-written queries); latency measured on the development machine with an
+in-process server, one query at a time; mutation checks ad hoc on PGlite.

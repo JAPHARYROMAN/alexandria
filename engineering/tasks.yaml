@@ -528,6 +528,19 @@ tasks:
   acceptance:
   - 'Contract tests cover: exact ISBN returns the owning edition''s work at rank 1; a typo query returns the work in the top 10; paginating through the full set gives no duplicates and no omissions; filters are applied (each filter has a negative test).'
   - A zero-result response carries an explanation field and not an error.
+  status: VERIFIED WITHIN SCOPE
+  status_notes:
+  - "Migration 0007: pg_trgm, search_document.titles_normalized (every title of the work, accent-free) and trigram indexes on titles and creators; PGlite loads pg_trgm. Search index version 2; the working set was rebuilt (997 documents, set sha256 8f51f089…)."
+  - "Query (search/query.ts): identifier queries matched exactly (ISBN-10/13 in either form, hyphenated or prefixed; Open Library work and edition ids; DOI; type:value); text matched by full text (unstemmed and stemmed in every configuration), trigram similarity to every title (threshold 0.3) and to creators; a fixed score with order by score then work id. Filters: language (with code aliases), publication years, form, access status, source; unknown values refused. Opaque keyset cursors bound to query, filters and index version. Results: work_id, title, creators, form, languages, years, access_status, sources with retrieved_at (the source record's observation time), result_kind 'local', match kind and score. Zero results: HTTP 200 with an explanation (no_match, identifier_not_held, filtered_out with the unfiltered count, end_of_results) stating that federation was not queried."
+  - "HTTP (api/http.ts, node:http, no new dependency): GET /api/v1/search and /api/v1/health; correlation id from X-Correlation-Id (validated) or a new UUID, in header and body; explicit error codes (invalid_query, invalid_filter, invalid_cursor, invalid_parameter, not_found, method_not_allowed, unavailable, internal_error) without internal detail; the request log never holds the query. api/serve-cli.ts serves on 127.0.0.1."
+  - "Acceptance: contract tests 10/10 on PGlite and PostgreSQL 19.0: exact ISBN gives the owning work at rank 1 in every written form; typo and accent-free queries find the work in the top 10; full pagination gives every match once in order (23 tied scores, five page sizes); each filter has a negative test; a zero-result response is a 200 with an explanation. Mutation checks 32/32 caught (one survivor in the first run closed by a new test). Full suite at 1c231d5: PGlite 236 pass + 5 skipped; PostgreSQL 19.0 242/242."
+  - "First gold-set run (M03-T03 set, founder thresholds; code committed at 1c231d5 before the run; recorded unedited in verification/benchmarks/m03-search/runs/run-1.*): all 9 gates pass. Identifier 12/12, mean recall@10 0.891, nDCG@10 0.896, known-item recall 1.000, names 1.000, latency p50 35.7 ms and p95 55.5 ms over HTTP, 0 repeated works, 0 failures. Topic recall@10 0.211 (subjects not indexed); 3 of 4 absent queries returned loosely similar works (finding D-09)."
+  - "Limitations: local catalogue only (federation M03-T04); the known-item scores reflect rule-written queries taken from the stored titles and a search written by the same agent; text queries with no real match return approximate matches instead of the zero-result explanation (D-09, open); no snippets, no subjects, no semantic search; latency measured on the development machine, one query at a time; mutation checks ad hoc on PGlite."
+  evidence:
+  - verification/evidence/M03/search-api.txt
+  - verification/benchmarks/m03-search/runs/run-1.json
+  - verification/benchmarks/m03-search/runs/run-1.txt
+  - db/migrations/0007_search_trigram.sql
 - id: M03-T03
   milestone: M03
   requirements: [AX-043.03, AX-110.02]

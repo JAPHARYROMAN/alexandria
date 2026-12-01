@@ -36,7 +36,7 @@ Date: 2026-12-01 · Milestone: M03 (T01) · Requirements: AX-091.02, AX-043.02
 - **Cost:** a rebuild costs one rights evaluation per work, edition and source record. On the M03 working set (997 works, 12,631 editions, 14,923 source records) a full rebuild took 51 s on one machine. Delivering the whole harvest history incrementally (27,257 events) took 176 s, with an identical set hash (`verification/evidence/M03/search-documents-working-set.txt`). Batch rights evaluation is the lever if this grows.
 - **Event volume:** the harvest's `observed` events roughly double the outbox volume of a harvest (13,628 of 27,257 events on the working set).
 - **Access status:** `metadata_only` or `unknown` (an artifact exists but access is not evaluated before M04).
-- **Trigram matching (`pg_trgm`)** belongs to M03-T02 (query side).
+- **Trigram matching (`pg_trgm`)** was added by M03-T02 (migration 0007) with a derived `titles_normalized` column (every title of the work through `normalizeTitle`), which raised the index version to 2. A version change needs a full rebuild (`tools/m03/search-index.ts rebuild`); the consumer only rewrites documents it is told about.
 
 ## Verification
 `packages/core/test/search/documents.test.ts`, on PGlite and PostgreSQL 19.0; 13/13 mutation checks caught; the working-set comparison; all in `verification/evidence/M03/`. Operations: `tools/m03/search-index.ts rebuild|cycle|hash`.

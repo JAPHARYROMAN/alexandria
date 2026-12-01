@@ -60,3 +60,10 @@ The gold set is `gold-queries.yaml`: 62 labelled queries and 107 judgements. It 
 - **Topic judgements follow the source's subject tags.** Subjects are not canonical fields and are not in the search documents (ADR-006), so topic retrieval is expected to be weak. This is a gap to measure, not hide.
 - **Languages:** the working set is skewed to English (884 of 997 works have an English edition). Non-English queries cover German, French, Latin and an Arabic edition with a Latin-script title. There is no query in a non-Latin script.
 - **One source:** every work comes from Open Library, so source coverage cannot be measured here. It is measured in T04 (federation) and T07.
+
+## Runs
+Each run is recorded as produced by `tools/m03/evaluate.ts` (JSON report and console output) and never edited. A run after any change to the search is a new run, reported next to the earlier ones.
+
+| Run | Date (UTC) | Code | Index | Result |
+|---|---|---|---|---|
+| [1](runs/run-1.txt) | 2026-12-01 | `1c231d5` (committed before the run) | version 2, set `8f51f089…` | All 9 gates pass. Recall@10 0.891, nDCG@10 0.896, p50 35.7 ms, p95 55.5 ms. Topic 0.211. 3 of 4 absent queries returned approximate matches (D-09). |

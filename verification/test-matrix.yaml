@@ -246,6 +246,15 @@ tests:
   evidence: verification/evidence/M03/gold-set.txt; verification/benchmarks/m03-search/
   reviewer: mutation checks (author-chosen, ad hoc); founder chose the thresholds
   limitations: The judge is an AI agent, the future search's author; queries are rule-written, not from real users; topic judgements follow source subject tags; no non-Latin-script query; one source.
+- id: M03-V03
+  requirement_ids: [AX-043.01, AX-091.01, AX-043.02, AX-091.02, AX-043.03, AX-110.02]
+  fixture: RECORDED Open Library fixtures through the real M02 harvest plus works, editions and rights grants made through the real APIs (contract tests); the M03 working set alexandria_m03_working at index version 2 and gold set version 1 (benchmark)
+  command: node --test packages/core/test/search/query.test.ts (PGlite and DATABASE_URL=postgres://postgres@127.0.0.1:55432/postgres); npm run verify; npm run test:pg; ad-hoc mutation checks (32); DATABASE_URL=…/alexandria_m03_working node tools/m03/evaluate.ts verification/benchmarks/m03-search/runs/run-1.json
+  expected: Exact ISBN returns the owning work at rank 1; a typo query returns the work in the top 10; full pagination has no duplicates or omissions; each filter has a negative test; a zero-result response carries an explanation and is not an error; the founder's thresholds on the gold set
+  actual: "Exit 0. Contract tests 10/10 on PGlite and PostgreSQL 19.0; mutations 32/32 caught (one first-run survivor closed by a test). Full suite PGlite 236 pass + 5 skipped; PostgreSQL 19.0 242/242. First gold-set run (code committed at 1c231d5 first): all 9 gates pass: identifier 12/12, recall@10 0.891, nDCG@10 0.896, known-item 1.000, names 1.000, p50 35.7 ms, p95 55.5 ms, 0 repeated works, 0 failures. Topic recall@10 0.211; 3 of 4 absent queries returned approximate matches (D-09)."
+  evidence: verification/evidence/M03/search-api.txt; verification/benchmarks/m03-search/runs/run-1.json; verification/benchmarks/m03-search/runs/run-1.txt
+  reviewer: mutation checks (author-chosen, ad hoc); founder's thresholds; no independent review yet
+  limitations: Local catalogue only; the known-item queries are rule-written from stored titles and judged by the search's author; latency on the development machine, one query at a time, in-process server; approximate-only answers are not explained (D-09).
 required_fields:
 - id
 - requirement_ids

@@ -1,0 +1,23 @@
+run 2026-12-01T21:12:49.482Z on alexandria_m03_working (PostgreSQL 19.0), commit 1c231d5c72d7630da082fa720b81ce3690c42b1e
+queries 62, scored 58, errors 0
+mean recall@10 0.891, mean nDCG@10 0.896
+latency p50 35.741 ms, p95 55.454 ms
+  identifier: 12 queries, recall@10 1.000, nDCG@10 1.000
+  english_title: 10 queries, recall@10 1.000, nDCG@10 1.000
+  non_english_title: 10 queries, recall@10 1.000, nDCG@10 1.000
+  ambiguous_name: 4 queries, recall@10 1.000, nDCG@10 1.000
+  author: 4 queries, recall@10 1.000, nDCG@10 1.000
+  obscure: 6 queries, recall@10 1.000, nDCG@10 1.000
+  topic: 8 queries, recall@10 0.211, nDCG@10 0.248
+  early: 4 queries, recall@10 1.000, nDCG@10 1.000
+  absent: 4 queries, recall@10 n/a, nDCG@10 n/a
+PASS  identifier queries with a grade-3 work first: required 12 of 12, actual 12 of 12
+PASS  mean recall@10 (scored queries): required ≥ 0.8, actual 0.891
+PASS  mean nDCG@10 (scored queries): required ≥ 0.7, actual 0.896
+PASS  mean recall@10 (known-item titles): required ≥ 0.9, actual 1.000
+PASS  mean recall@10 (names): required ≥ 0.8, actual 1.000
+PASS  latency p50: required ≤ 100 ms, actual 35.7 ms
+PASS  latency p95: required ≤ 250 ms, actual 55.5 ms
+PASS  result lists with a repeated work: required ≤ 0, actual 0
+PASS  failed searches: required ≤ 0, actual 0
+report written to verification/benchmarks/m03-search/runs/run-1.json

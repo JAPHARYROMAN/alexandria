@@ -546,3 +546,37 @@ Template: assignment, commit, requirements, changed paths, commands, results, ma
 
 **Next**
 - M03-T02: the search API (FTS, trigram, identifiers, filters, cursor pagination, result contract). Then the first benchmark against these thresholds.
+
+## 2026-12-01 — M03-T02 versioned search API and first benchmark (Chief Engineering Agent)
+
+**Assignment**
+- M03-T02, after M03-T03 and the founder's "proceed".
+
+**Commits**
+- `1c231d5` (local): migration 0007, the query module, the HTTP API, contract tests and the benchmark runner. Committed before the first gold-set run, so the run names a clean commit.
+- A second local commit: the run's outputs (`verification/benchmarks/m03-search/runs/run-1.*`), the evidence and the records.
+- Neither is pushed. Origin is at `6aa0214`; `8f54fd1` (T03) is also local.
+
+**What was built**
+- **Index:** `pg_trgm`, a derived `titles_normalized` column (every title, accent-free), trigram indexes. Index version 2.
+- **Query:** identifiers matched exactly, otherwise full text plus title and creator trigrams with a fixed score; five filters; keyset cursors bound to query and filters; explained zero results; every result `local`.
+- **HTTP:** `/api/v1/search` and `/api/v1/health` on `node:http` (no new dependency), correlation ids, explicit error codes, a request log without queries. `node packages/core/src/api/serve-cli.ts` serves on 127.0.0.1:8787.
+
+**Results**
+- Contract tests 10/10 on PGlite and PostgreSQL 19.0. Mutations 32/32 caught (the first run's survivor, the exact-title term, now has a test).
+- Full suite: PGlite 236 pass + 5 skipped; PostgreSQL 19.0 242/242.
+- Gold-set run 1: all 9 gates pass (recall@10 0.891, nDCG@10 0.896, p50 35.7 ms, p95 55.5 ms). Every known-item and name category scored 1.000; topic 0.211.
+
+**Interpretations the founder should know**
+- **The perfect known-item scores are not a measure of general quality.** The queries were written by rule from the stored titles, and the same agent wrote the gold set and the search. They show that the catalogue's own words find their works. A human-written query set would test more.
+- **Design changes before the run, while writing tests:** the trigram threshold went from 0.4 to 0.3 (a two-typo query scored 0.33), and "ISBN 123…" without a colon is now read as an ISBN. Both happened before `1c231d5`; nothing was changed after the run.
+- **D-09 (open, low):** a text query with no real match returns approximate matches (3 of 4 absent queries did), each labelled `approximate`, but the page does not say that nothing matched exactly. Proposed fix: an `approximate_only` explanation and a UI notice (T05). A ranking change would need a new, separately reported run.
+- **`run-1.json` says `uncommittedChanges: true`.** At that moment the only change in the tree was the run's own output directory, created when the run started.
+
+**Know this**
+- After migrating any database to 0007, run `node tools/m03/search-index.ts rebuild` (index version 2).
+- The working set is on the test container's tmpfs. If the container stops, replay the capture and rebuild before any further run.
+
+**Next**
+- M03-T04: federation by identifier (founder decision: identifiers only).
+- M03-T05: the Next.js web app over this API (downloads approved); show approximate matches as such (D-09).

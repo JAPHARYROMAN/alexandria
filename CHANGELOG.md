@@ -114,3 +114,11 @@ Newest last.
 - Thresholds chosen by the founder on 2026-12-01, before any evaluation run (`thresholds.md`).
 - Harness tests 8/8; 14/14 mutation checks caught. No search has been evaluated yet (M03-T02).
 - Ledger: AX-043.03 is PARTIALLY IMPLEMENTED (L3); AX-110.02 is extended.
+
+## 2026-12-01 — M03-T02 versioned search API and first benchmark
+- Migration 0007: `pg_trgm`, `search_document.titles_normalized` (every title, accent-free) and trigram indexes on titles and creators; PGlite loads `pg_trgm`. Search index version 2: rebuild after migrating.
+- `search/query.ts`: exact identifier queries (ISBN-10/13 in either form, Open Library ids, DOI, type:value); text by full text plus title and creator trigrams with a fixed score; filters for language, publication years, form, access status and source; opaque keyset cursors bound to the query and filters; zero results explained (federation not queried); every result marked `local` with its sources and retrieval times.
+- `api/http.ts`: `GET /api/v1/search` and `/api/v1/health` on `node:http` with correlation ids and explicit error codes; `api/serve-cli.ts` serves on 127.0.0.1.
+- Contract tests 10/10 on PGlite and PostgreSQL 19.0; 32/32 mutation checks caught. Full suite: PGlite 236 pass + 5 skipped; PostgreSQL 19.0 242/242.
+- First gold-set run (code committed at `1c231d5` before it, recorded unedited in `verification/benchmarks/m03-search/runs/`): all 9 founder gates pass (recall@10 0.891, nDCG@10 0.896, p95 55.5 ms). Topic queries weak (0.211); absent queries return approximate matches (D-09, open).
+- Ledger: AX-043.01 and AX-091.01 are PARTIALLY IMPLEMENTED (L3); AX-043.02, AX-091.02, AX-043.03 and AX-110.02 are extended.

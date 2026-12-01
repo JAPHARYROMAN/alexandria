@@ -53,6 +53,27 @@ const TASKS = {
   ],
 };
 
+TASKS["M03-T02"] = [
+  "VERIFIED WITHIN SCOPE",
+  [
+    "Migration 0007: pg_trgm, search_document.titles_normalized (every title of the work, accent-free) and trigram indexes on titles and creators; PGlite loads pg_trgm. Search index version 2; the working set was rebuilt (997 documents, set sha256 8f51f089…).",
+    "Query (search/query.ts): identifier queries matched exactly (ISBN-10/13 in either form, hyphenated or prefixed; Open Library work and edition ids; DOI; type:value); text matched by full text (unstemmed and stemmed in every configuration), trigram similarity to every title (threshold 0.3) and to creators; a fixed score with order by score then work id. Filters: language (with code aliases), publication years, form, access status, source; unknown values refused. Opaque keyset cursors bound to query, filters and index version. Results: work_id, title, creators, form, languages, years, access_status, sources with retrieved_at (the source record's observation time), result_kind 'local', match kind and score. Zero results: HTTP 200 with an explanation (no_match, identifier_not_held, filtered_out with the unfiltered count, end_of_results) stating that federation was not queried.",
+    "HTTP (api/http.ts, node:http, no new dependency): GET /api/v1/search and /api/v1/health; correlation id from X-Correlation-Id (validated) or a new UUID, in header and body; explicit error codes (invalid_query, invalid_filter, invalid_cursor, invalid_parameter, not_found, method_not_allowed, unavailable, internal_error) without internal detail; the request log never holds the query. api/serve-cli.ts serves on 127.0.0.1.",
+    "Acceptance: contract tests 10/10 on PGlite and PostgreSQL 19.0: exact ISBN gives the owning work at rank 1 in every written form; typo and accent-free queries find the work in the top 10; full pagination gives every match once in order (23 tied scores, five page sizes); each filter has a negative test; a zero-result response is a 200 with an explanation. Mutation checks 32/32 caught (one survivor in the first run closed by a new test). Full suite at 1c231d5: PGlite 236 pass + 5 skipped; PostgreSQL 19.0 242/242.",
+    "First gold-set run (M03-T03 set, founder thresholds; code committed at 1c231d5 before the run; recorded unedited in verification/benchmarks/m03-search/runs/run-1.*): all 9 gates pass. Identifier 12/12, mean recall@10 0.891, nDCG@10 0.896, known-item recall 1.000, names 1.000, latency p50 35.7 ms and p95 55.5 ms over HTTP, 0 repeated works, 0 failures. Topic recall@10 0.211 (subjects not indexed); 3 of 4 absent queries returned loosely similar works (finding D-09).",
+    "Limitations: local catalogue only (federation M03-T04); the known-item scores reflect rule-written queries taken from the stored titles and a search written by the same agent; text queries with no real match return approximate matches instead of the zero-result explanation (D-09, open); no snippets, no subjects, no semantic search; latency measured on the development machine, one query at a time; mutation checks ad hoc on PGlite.",
+  ],
+  [
+    `${E}/search-api.txt`,
+    "verification/benchmarks/m03-search/runs/run-1.json",
+    "verification/benchmarks/m03-search/runs/run-1.txt",
+    "db/migrations/0007_search_trigram.sql",
+  ],
+];
+
+const T02 =
+  "M03-T02: versioned search API (migration 0007 pg_trgm, search/query.ts, api/http.ts): exact identifiers, full text and trigram matching, five filters, opaque keyset cursors, correlation ids and explicit error codes; contract tests 10/10 on PGlite and PostgreSQL 19.0 (ISBN at rank 1, typo in top 10, complete pagination, a negative test per filter, explained zero results); 32/32 mutation checks caught; full suite PGlite 236 pass + 5 skipped, PostgreSQL 19.0 242/242; first gold-set run passes all 9 founder gates (recall@10 0.891, nDCG@10 0.896, p95 55.5 ms; verification/evidence/M03/search-api.txt)";
+
 const T03 =
   "M03-T03: gold query set (62 queries, 107 judgements, provenance recorded; verification/benchmarks/m03-search/) and evaluation harness (search/evaluation.ts: recall@10, nDCG@10, latency p50/p95, duplicates, failures, per category; founder thresholds checked gate by gate); committed before any evaluation run; harness tests 8/8, 14/14 mutation checks caught; full suite PGlite 226 pass + 5 skipped, PostgreSQL 19.0 232/232 (verification/evidence/M03/gold-set.txt); no search has been evaluated yet (M03-T02)";
 
@@ -110,6 +131,61 @@ const LEDGER = {
   },
 };
 
+const LEDGER_T02 = {
+  "AX-043.01": {
+    tag: "M03-T02:",
+    note: T02,
+    paths: [`${S}/query.ts`, "packages/core/src/api/http.ts", "db/migrations/0007_search_trigram.sql"],
+    tests: [`${T}/query.test.ts`],
+    limitation:
+      "Implemented for permitted local records: exact titles, authors and identifiers, research filters (language, publication years, form, access status, source), results identifying the work, source, dates, language, form and access status, and empty states that explain what was and was not searched. Not yet: external sources through federation (M03-T04), quotations and full text (no text until M04), semantic queries and questions, excerpts, version-level results and an action to read or visit (no UI until M03-T05). Text queries with no real match return approximate matches rather than the explanation (D-09).",
+  },
+  "AX-091.01": {
+    tag: "M03-T02:",
+    note: T02,
+    paths: [`${S}/query.ts`, `${S}/documents.ts`, "db/migrations/0007_search_trigram.sql"],
+    tests: [`${T}/query.test.ts`, `${T}/evaluation.test.ts`],
+    limitation:
+      "PostgreSQL full-text search, trigram search, title and author indexes and metadata filters exist and are benchmarked on the gold set (relevance, latency, multilingual categories). Not yet: OCR text (no artifacts until M04), embeddings (pgvector), any external search engine, storage and update-lag benchmarks, and a demonstrated rollback after an indexing failure beyond the full rebuild.",
+  },
+  "AX-043.02": {
+    tag: "M03-T02:",
+    note: T02,
+    merge: true,
+    paths: [`${S}/query.ts`, "db/migrations/0007_search_trigram.sql"],
+    tests: [`${T}/query.test.ts`],
+    limitation:
+      "CPU-first lexical search exists: PostgreSQL full-text vectors and trigram indexes over deduplicated works with metadata filters and a fixed, benchmarked ranking. No semantic search, no subjects in the documents (topic recall@10 0.211 on the gold set), one source.",
+  },
+  "AX-091.02": {
+    tag: "M03-T02:",
+    note: T02,
+    merge: true,
+    paths: ["db/migrations/0007_search_trigram.sql"],
+    tests: [`${T}/query.test.ts`],
+    limitation:
+      "Implemented: field normalization (titles_normalized since index version 2), tokenization by language, permitted-field extraction with field-level rights, derived search documents with an index version, atomic full rebuilds and incremental updates from outbox events, purge of prohibited fields on rights change within one consumer cycle, and a query side (M03-T02). Not yet: extracted full text (no artifacts until M04), snippets and caches, publication to a separate index (PostgreSQL only, ADR-002). An index version change needs a manual rebuild.",
+  },
+  "AX-043.03": {
+    tag: "M03-T02:",
+    note: T02,
+    merge: true,
+    paths: ["tools/m03/evaluate.ts"],
+    tests: [`${T}/evaluation.test.ts`],
+    limitation:
+      "A diverse gold set and harness exist, and the M03 search has been evaluated once against it (all founder gates pass; topic and absent queries weak). Not yet: click-through to accessible sources (no UI, M03-T05), source coverage (one source), human judges, real user queries.",
+  },
+  "AX-110.02": {
+    tag: "M03-T02:",
+    note: T02,
+    merge: true,
+    paths: ["tools/m03/evaluate.ts"],
+    tests: [`${T}/evaluation.test.ts`],
+    limitation:
+      "Measured for one live cohort: successful discovery (requests and records with denominators), unique works, duplicates prevented and duplicate rows, merge candidates (0 automatic merges; false-merge rate not yet assessed by a reviewer), latency and bytes. Since M03-T02 the M03 search is measured on representative data with thresholds set before the run: retrieval success, multilingual retrieval by category, search latency and duplicates (run 1: all gates pass). Not measured yet: source coverage, rights-review backlog, retraction propagation, reading, restoration, contribution quality, cost, and any review by region or device.",
+  },
+};
+
 // tasks.yaml: text insertion so untouched tasks keep their formatting.
 const TASKS_FILE = "engineering/tasks.yaml";
 let text = readFileSync(TASKS_FILE, "utf8");
@@ -139,11 +215,20 @@ writeFileSync(TASKS_FILE, text);
 const LEDGER_FILE = "engineering/ledger.yaml";
 const doc = parseDocument(readFileSync(LEDGER_FILE, "utf8"));
 const union = (a, b) => [...new Set([...a, ...b])];
+// Each task's map is applied in task order, so a paragraph a later task extends keeps the earlier
+// task's evidence line and takes the later task's paths, tests and limitation.
 let n = 0;
-for (const item of doc.get("entries").items) {
-  const id = item.get("id");
-  const m = LEDGER[id];
-  if (!m) continue;
+let expected = 0;
+for (const map of [LEDGER, LEDGER_T02]) {
+  expected += Object.keys(map).length;
+  for (const item of doc.get("entries").items) {
+    const m = map[item.get("id")];
+    if (!m) continue;
+    applyEntry(item, m);
+    n++;
+  }
+}
+function applyEntry(item, m) {
   const prior = (item.get("evidence")?.toJSON() ?? []).filter((x) => !String(x).startsWith(m.tag));
   const oldPaths = m.merge ? (item.get("implementation_paths")?.toJSON() ?? []) : [];
   const oldTests = m.merge ? (item.get("test_ids")?.toJSON() ?? []) : [];
@@ -158,9 +243,7 @@ for (const item of doc.get("entries").items) {
   item.set("implementation_paths", doc.createNode(union(oldPaths, m.paths)));
   item.set("test_ids", doc.createNode(union(oldTests, m.tests)));
   item.set("limitations", doc.createNode([m.limitation]));
-  n++;
 }
-if (n !== Object.keys(LEDGER).length)
-  throw new Error(`expected ${Object.keys(LEDGER).length} ledger entries, updated ${n}`);
+if (n !== expected) throw new Error(`expected ${expected} ledger updates, made ${n}`);
 writeFileSync(LEDGER_FILE, doc.toString({ lineWidth: 0, indentSeq: false, flowCollectionPadding: false }));
 console.log(`tasks updated: ${Object.keys(TASKS).length}; ledger entries updated: ${n}`);
