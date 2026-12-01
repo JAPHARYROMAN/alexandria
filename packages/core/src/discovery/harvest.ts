@@ -835,6 +835,9 @@ class Harvest<Scope> {
   ) {
     const [col, value] = Object.entries(links)[0] ?? [null, null];
     // Conditional on the state the step started from: never moves a record from a state it was not in.
+    // Defence in depth: every step reaches here through #commit with #inState(id, t.from), which has
+    // already checked that state and holds the row lock, so this condition cannot fail today. It
+    // protects a future step written without that guard (not mutation-testable while every step has it).
     const { rows } = await tx.query(
       `update source_record set state = $2, state_changed_at = now()${col ? `, ${col} = $4` : ""}
         where id = $1 and state = $3 returning id`,

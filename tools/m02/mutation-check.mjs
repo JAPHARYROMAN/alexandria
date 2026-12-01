@@ -287,17 +287,13 @@ const MUTATIONS = [
   [
     // Since the M02-end review the kill switch is enforced per HTTP request in the quota
     // reservation (the harvest's own status checks are covered by the B-L3 mutations).
-    "kill switch not enforced per request (day's first request)",
+    // One status filter covers the day's first request and later ones: for a source that is not
+    // approved the SELECT proposes no row, so the conflict update never runs. (A second status
+    // check in the conflict clause survived at 345acea as an equivalent mutant and was removed.)
+    "kill switch not enforced per request",
     `${S}/request-quota.ts`,
     "      where s.id = $1 and s.status = 'approved'\n",
     "      where s.id = $1\n",
-    SRC,
-  ],
-  [
-    "kill switch not enforced per request (later requests)",
-    `${S}/request-quota.ts`,
-    "      where (select status from source where id = $1) = 'approved'\n        and d.requests",
-    "      where d.requests",
     SRC,
   ],
   [
@@ -489,13 +485,10 @@ const MUTATIONS = [
     "and state = $2",
     HVT,
   ],
-  [
-    "B-H2 transition not conditional on the from-state",
-    HV,
-    "where id = $1 and state = $3 returning id",
-    "where id = $1 and $3::text = $3::text returning id",
-    HVT,
-  ],
+  // Not listed: #transition's "and state = $3". Every step reaches it through #commit with
+  // #inState(id, t.from), which already checked the state under the row lock, so the condition
+  // cannot fail while every step has that guard: an equivalent mutant (survived at 345acea). The
+  // guard itself is listed ("harvest transition guard ignored", "B-H2 shared record not locked").
   [
     "B-H1 settle does not admit the work's creators",
     HV,

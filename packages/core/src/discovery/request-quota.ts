@@ -32,7 +32,9 @@ export async function dailyQuotaExhausted(db: Sql, sourceId: string): Promise<st
  * is sent) when the ceiling is reached or the source is no longer approved: the registry kill
  * switch (disableSource) is enforced per HTTP request, in the same statement as the unit, so a
  * transport built while the source was approved sends nothing once it is disabled (every attempt
- * and redirect hop passes through here). A source without a ceiling would be counted only, but
+ * and redirect hop passes through here). The status filter is on the SELECT that proposes the row:
+ * for a source that is not approved it proposes none, so neither the insert nor the conflict
+ * update runs, whether or not today's counter exists. A source without a ceiling would be counted only, but
  * transportForSource builds no transport for one (B-L6), so in practice every source has a ceiling.
  */
 export async function reserveDailyRequest(db: Sql, sourceId: string): Promise<void> {
@@ -43,8 +45,7 @@ export async function reserveDailyRequest(db: Sql, sourceId: string): Promise<vo
       where s.id = $1 and s.status = 'approved'
         and (s.daily_request_budget is null or s.daily_request_budget >= 1)
      on conflict (source_id, day) do update set requests = d.requests + 1, updated_at = now()
-      where (select status from source where id = $1) = 'approved'
-        and d.requests < coalesce((select daily_request_budget from source where id = $1), 2147483647)
+      where d.requests < coalesce((select daily_request_budget from source where id = $1), 2147483647)
      returning requests`,
     [sourceId],
   );
