@@ -715,3 +715,34 @@ Template: assignment, commit, requirements, changed paths, commands, results, ma
 
 **Next**
 - M03 is complete in code: T01 to T07 are verified within scope. Next is the M03-end review and the founder's M03 decision. Pushing `main` needs your approval.
+
+## 2026-12-02 — M03-end independent review (Chief Engineering Agent)
+
+**Assignment**
+- The M03-end independent review, started on the founder's "Start the M03-end review", run like M02's. Steps: read-only auditors, CEA confirmation of each finding, fixes with regression tests, a re-audit by a third session, records.
+
+**Commits**
+- `b292307`: fixes for the 18 findings of the two auditors (migrations 0009 and 0010).
+- `c5f377f`: fixes for the re-audit's N1–N12 and survivors S1–S4 (migration 0011); two corrected tests for survivors in the mutation run.
+- The records commit follows. Not pushed: origin is at `5aceb1d` (CI green, run 46863712247).
+
+**What ran**
+- Auditor A covered search documents, the query API, federation, the passport and the gold-set method. Auditor B covered the web app, the no-mock gate, accessibility and the journey evidence. Both were independent read-only agent sessions with scratch reproductions; neither contacted openlibrary.org.
+- The re-audit of `b292307` ran with PGlite, its own PostgreSQL databases and the real `next start` build, and tried mutants on a copy of the repository.
+- Mutation checks: 58/58 caught (`review-mutation-checks.txt`). The re-audit mutants ran on PostgreSQL 19.0 so the races run. Full suite at c5f377f: PGlite 275 pass + 6 skipped; PostgreSQL 19.0 285/285; web tests 30/30 on both. Three earlier full runs failed only D-12’s timing test, while the machine ran every test 2 to 4 times slower (D-12).
+- `alexandria_m03_working` was migrated to 0011 (nothing pending; the read-time check costs 0.011 ms). Gold-set run 2 at index version 3 has the same means and gates as run 1.
+
+**Know this**
+- **Read-time rights.** Before every search and work page, the API applies every pending rights event, merge and split (`search_read_time_event`, filled by a trigger), then the time pass. It waits at most 3 s for the writer lock.
+- **Fail closed.** While a rights event cannot be applied, searches and work pages answer 503. Rights events are never dead-lettered. That was my interpretation of your A-H1 decision; say if you want it otherwise. Recovery is by hand, and only a log line says so: there is no alerting.
+- **One document writer at a time.** Every writer takes advisory lock 7300301 and evaluates rights at the clock it reads after taking it. Without that, a loop batch that started before a denial could undo the read-time check, and nothing would correct it (N1, the re-audit's high finding).
+- **Shared send slot.** It spaces the starts the database grants. An arrival at the source can be closer than one interval (opening a connection, a stall); the rate per minute and one at a time hold. It has been tested with two transports in one process, not across operating-system processes or live.
+- **Held identifiers (N4, your decision).** An identifier on a local work, edition or record that no shown work carries is not looked up, and the page does not say why. Cached answers for a work's identifiers are deleted when a rights event for it is applied.
+- **Races.** The races (N1, N7, S2b) are tested on PostgreSQL only.
+- **Not re-audited.** The corrections in `c5f377f` were not re-audited by a fourth session. They are covered by regression tests and 20/20 mutants.
+
+**Decisions for the founder**
+1. M03 sign-off.
+2. Pushing `main` (`b292307`, `c5f377f` and the records commit) to the public remote.
+3. Whether the N5 interpretation (503 until fixed by hand) stands.
+4. C-14 and C-15 still await your confirmation (C-14 implemented on the conservative reading, C-15 per the M01-T11 acceptance).

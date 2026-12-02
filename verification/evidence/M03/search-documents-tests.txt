@@ -47,3 +47,12 @@ The text above is kept as written at the time; where it claimed more than it pro
   (ALEXANDRIA_SEARCH_CYCLE_MS) and, before each search and work page is answered, applies any rights
   event or expiry recorded since the last cycle; tests in passport.test.ts read the served API
   straight after an edition denial, an expiring grant and a work denial, with no cycle run.
+
+Corrections from the M03-end re-audit (2026-12-02; review-findings.md, "Re-audit of the corrections")
+- The review's correction "a revocation is never served after it is recorded" did not hold under the
+  consumer loop: a batch that started before a denial could write the work's document after the
+  read-time check had applied it, permanently (N1, shown on PostgreSQL). Every document writer now
+  takes one lock and evaluates rights at the clock read after taking it. A merge was not applied
+  before reads (N2); a rights event that could not be applied was dead-lettered and never applied
+  (N5); both fixed. A source policy change is applied by the loop's next cycle, not before every
+  read (N3, founder decision).

@@ -150,3 +150,16 @@ The text above is kept as written at the time; where it claimed more than it pro
   shown.
 - §7 "every page reads without client JavaScript": the app's error page did not (B-M4). It now has
   a title and an h1, and pages turn an unusable answer into a server-rendered error state.
+
+Corrections from the M03-end re-audit (2026-12-02; review-findings.md, "Re-audit of the corrections")
+- B-M4 was fixed only for answers of the wrong shape at the top level: one malformed entry (a result
+  without its title, a null coverage entry, a passport field of the wrong form) still crashed both
+  pages into a blank 500 (N10). lib/api.ts now checks every entry the API defines; pages.test.ts
+  breaks four search and four work-page entries of the API's real answer.
+- B-M5 "the gate scans … and reads whole files": the gate is a heuristic. The re-audit passed 15 of
+  15 new evasions (a single invented record, tuples, JSON.parse, a data file read or fetched at run
+  time, a computed import()). What it shows: the common forms of made-up data are caught; not that
+  none exists. Doc IX's rule against mock data is kept by review (N11).
+- B-M1's wording "their rights do not permit it" was also shown for a record the source itself
+  withdrew (N12). Withdrawn records are no longer counted, and the pages say "their rights or this
+  library's policies do not permit it".

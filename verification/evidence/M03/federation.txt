@@ -168,3 +168,15 @@ The text above is kept as written at the time; where it claimed more than it pro
   not cover a lookup in flight (A-M3). The cache is now deleted with the policy change or the
   disable, a late answer is not stored for a withdrawn source, and expired rows are purged every
   10 minutes by the API process; the new test covers each.
+
+Corrections from the M03-end re-audit (2026-12-02; review-findings.md, "Re-audit of the corrections")
+- After this library denied its own edition, a search for its ISBN asked Open Library and showed the
+  same metadata as an external result (N4). Founder decision: an identifier this library holds but
+  may not show is not looked up and no cached answer for it is served; the page says it cannot be
+  looked up here. Applying a rights event deletes the cached answers for the affected works.
+- The A-M3 claim that a late answer is not kept was tested on PGlite only, where the race cannot
+  happen; removing the share lock went unnoticed (S2b). It is now tested on PostgreSQL with a
+  withdrawal held open in a second connection.
+- Each lookup built a transport and never closed it (N9); it is closed when the lookup ends. The
+  shared pace's stated limit was also corrected: connection setup can bring two arrivals closer than
+  one interval; the rate over any minute still holds.

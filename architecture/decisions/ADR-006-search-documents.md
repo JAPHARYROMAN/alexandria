@@ -43,3 +43,12 @@ Date: 2026-12-01 · Milestone: M03 (T01) · Requirements: AX-091.02, AX-043.02
 
 ## Rollback
 Forward-only: a later migration drops the tables. Nothing canonical depends on them.
+
+## Amendment: M03-end review (2026-12-02)
+Founder decision at the review (A-H1, "loop + read-time check"; `verification/evidence/M03/review-findings.md`), and the re-audit's corrections (N1, N2, N5, N6, N7; founder decision N3):
+- **Consistency is no longer only eventual.** The API process runs the consumer every few seconds. Before answering a search or a work page, it applies every recorded rights decision and revocation, merge and split, and every rights change by time up to now (`applyRecordedRightsChanges`). A revocation recorded before a request is never served by it.
+- **What is applied before a read.** The events still to apply are kept in `search_read_time_event` (migration 0011). A trigger adds each one in the transaction that publishes it; the transaction that applies it deletes it. With nothing pending, the check is one existence query on that table.
+- **One writer at a time.** Every transaction that writes documents takes one advisory lock first and evaluates rights at the database clock read after taking it, not at its own start. Writers are the loop's batches, the time pass, the read-time delivery and the rebuild. A request waits at most 3 s for the lock.
+- **Fail closed.** Rights events, merges and splits are never dead-lettered. While one cannot be applied, or the lock is not free in time, the API answers 503 `unavailable`, not the documents.
+- **Limit (founder decision N3).** A source policy change is applied by the loop's next cycle, not before every read.
+- Index version 3 (B-M1): documents say whether source records were withheld; a record the source itself withdrew does not count (N12).

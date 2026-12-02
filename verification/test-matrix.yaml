@@ -291,6 +291,15 @@ tests:
   evidence: verification/evidence/M03/journey.txt; verification/evidence/M03/journey/journey.json; verification/evidence/M03/journey-mutation-checks.txt; verification/evidence/M03/journey/ (screenshots, visual evidence only)
   reviewer: mutation checks (author-chosen, ad hoc); no independent review yet
   limitations: "One known work and one live request; the outage is simulated at the transport, not observed; the catalogue is a replay of the M02 live capture; Chromium only, development machine; no deployed environment (AX-106.03 also requires one); CI not yet run for this commit."
+- id: M03-V08
+  requirement_ids: [AX-091.02, AX-043.02, AX-043.01, AX-042.01, AX-042.02, AX-042.03, AX-024.02, AX-065.02, AX-106.03]
+  fixture: Regression tests for the M03-end independent review (two read-only agent auditors, then a re-audit of the corrections; verification/evidence/M03/review-findings.md). RECORDED Open Library responses, local fault-injection and scripted servers, the web app's production build behind a proxy that edits the API's real answers, and two or three real PostgreSQL connections racing the consumer loop against the API's read-time application and the shared send slot
+  command: npm run verify; DATABASE_URL=postgres://postgres@127.0.0.1:55432/postgres npm run test:pg; DATABASE_URL=postgres://postgres@127.0.0.1:55432/postgres node tools/m03/mutation-check-review.mjs
+  expected: Each confirmed finding has a test that fails before its fix and passes after; a rights change recorded before a request is never served by it, whatever the consumer loop is doing; requests to Open Library from every process together keep the approved rate and one at a time; no malformed API answer reaches a page as anything but an error state
+  actual: "Full suite at c5f377f: PGlite 275 pass + 6 skipped; PostgreSQL 19.0 285/285; web tests 30/30 on both. Three earlier full runs failed only D-12’s timing test, while the machine ran every test 2 to 4 times slower (D-12). Mutations: 58/58 caught (38 review mutants on PGlite at b292307; 20 re-audit mutants on PostgreSQL 19.0, 2 after their tests were corrected)."
+  evidence: verification/evidence/M03/review-findings.md; verification/evidence/M03/review-mutation-checks.txt
+  reviewer: independent agent review (5aceb1d) and re-audit (b292307) + mutation checks; the corrections in c5f377f are not re-audited
+  limitations: Reviewers are agents of the same model family as the author, not humans. Open parts in D-13 (N3 by founder decision; N5 fails closed with no alerting; N11; A-L3 remainder; B-L4; B-M3 residual). The races run on PostgreSQL only; the shared send slot was not run across operating-system processes or live.
 required_fields:
 - id
 - requirement_ids

@@ -15,6 +15,8 @@
 #   Doc II Art. 49 disclosure): verification/evidence/M01/review-findings.md.
 #   M02 was reviewed the same way, by two auditors and a re-audit of the
 #   corrections: verification/evidence/M02/review-findings.md.
+#   M03 was reviewed the same way, by two auditors and a re-audit of the
+#   corrections: verification/evidence/M03/review-findings.md.
 schema_version: 1
 tasks:
 
@@ -510,11 +512,13 @@ tasks:
   - "Acceptance 2 (revocation purges within one consumer cycle): an edition denial removes its title, ISBN and record in one cycle and revoking it restores them; a revoked grant removes a grant-only work; a record denied while its edition is granted leaves on its own; a denial of the work's only work record removes the document; delivered by events alone (time-pass watermark ahead). An expired grant is purged by the next cycle with no event."
   - Mutation checks 13/13 caught. Earlier runs found four survivors, each closed by a new or sharper test, and one defect (search_index_build.finished_at took the transaction start; fixed).
   - "Limitations: no query API or ranking yet (M03-T02); pg_trgm not yet enabled (T02). The record state 'indexed' is not used: the presence of a document is the index state. Access status is metadata_only or unknown (access is M04). Snippets and caches do not exist yet, so the purge covers search_document only. The working set is a replay of the M02 live capture (the live database was lost with the test container's tmpfs). Mutation checks were ad hoc on PGlite."
+  - "M03-end review: A-H1 (a revocation now reaches the served search and passport: a consumer loop in the API process, and every recorded rights change, merge and split applied before each read), B-M1, and the re-audit's N1, N2, N5, N6, N7 and N12 fixed with regression tests at b292307 and c5f377f (migrations 0010 and 0011; ADR-006 amended) (verification/evidence/M03/review-findings.md); 58/58 review mutation checks caught (verification/evidence/M03/review-mutation-checks.txt). Open (D-13): a source policy change applies at the loop's next cycle (N3, founder decision); while a rights event cannot be applied the API answers 503 (N5, fail closed)."
   evidence:
   - verification/evidence/M03/search-documents-tests.txt
   - verification/evidence/M03/search-documents-working-set.txt
   - verification/evidence/M03/mutation-checks.txt
   - architecture/decisions/ADR-006-search-documents.md
+  - verification/evidence/M03/review-findings.md
 - id: M03-T02
   milestone: M03
   requirements: [AX-043, AX-091]
@@ -536,11 +540,13 @@ tasks:
   - "Acceptance: contract tests 10/10 on PGlite and PostgreSQL 19.0: exact ISBN gives the owning work at rank 1 in every written form; typo and accent-free queries find the work in the top 10; full pagination gives every match once in order (23 tied scores, five page sizes); each filter has a negative test; a zero-result response is a 200 with an explanation. Mutation checks 32/32 caught (one survivor in the first run closed by a new test). Full suite at 1c231d5: PGlite 236 pass + 5 skipped; PostgreSQL 19.0 242/242."
   - "First gold-set run (M03-T03 set, founder thresholds; code committed at 1c231d5 before the run; recorded unedited in verification/benchmarks/m03-search/runs/run-1.*): all 9 gates pass. Identifier 12/12, mean recall@10 0.891, nDCG@10 0.896, known-item recall 1.000, names 1.000, latency p50 35.7 ms and p95 55.5 ms over HTTP, 0 repeated works, 0 failures. Topic recall@10 0.211 (subjects not indexed); 3 of 4 absent queries returned loosely similar works (finding D-09)."
   - "Limitations: local catalogue only (federation M03-T04); the known-item scores reflect rule-written queries taken from the stored titles and a search written by the same agent; text queries with no real match return approximate matches instead of the zero-result explanation (D-09, open); no snippets, no subjects, no semantic search; latency measured on the development machine, one query at a time; mutation checks ad hoc on PGlite."
+  - "M03-end review: A-M1, A-L1, A-L2 and A-L3 fixed with regression tests at b292307; the re-audit's N4 (an identifier held but not shown is explained as one that cannot be looked up here) at c5f377f (verification/evidence/M03/review-findings.md); 58/58 review mutation checks caught (verification/evidence/M03/review-mutation-checks.txt). Open (D-13): A-L3 remainder (an unknown language code is answered as filtered_out, not refused)."
   evidence:
   - verification/evidence/M03/search-api.txt
   - verification/benchmarks/m03-search/runs/run-1.json
   - verification/benchmarks/m03-search/runs/run-1.txt
   - db/migrations/0007_search_trigram.sql
+  - verification/evidence/M03/review-findings.md
 - id: M03-T03
   milestone: M03
   requirements: [AX-043.03, AX-110.02]
@@ -561,6 +567,7 @@ tasks:
   - "Acceptance: the query set, judgements and thresholds are committed before the first evaluation run, which belongs to M03-T02 (no search ranking exists yet); the commit order is verifiable in git. Results will be recorded unedited by the harness report."
   - "Tests: evaluation 8/8 (hand-computed metric values, validation, the committed set's coverage and an oracle scoring 1, the threshold gates). Mutation checks 14/14 caught; two earlier survivors were redundant checks, now removed, and two were test gaps, now covered."
   - "Limitations: the judge is an AI agent (the one that will build the search), not a human; queries are rule-written, not from real users; topic judgements follow source subject tags, which the search documents do not contain (ADR-006); no non-Latin-script query; one source, so source coverage is measured later (T04, T07)."
+  - "M03-end review: gold-set run 2 at index version 3, after the fixes, gives the same means and gates as run 1 (all 9 pass; runs/run-2.*) (verification/evidence/M03/review-findings.md); 58/58 review mutation checks caught (verification/evidence/M03/review-mutation-checks.txt)."
   evidence:
   - verification/benchmarks/m03-search/gold-queries.yaml
   - verification/benchmarks/m03-search/README.md
@@ -568,6 +575,7 @@ tasks:
   - verification/benchmarks/m03-search/selection.json
   - verification/benchmarks/m03-search/pools.txt
   - verification/evidence/M03/gold-set.txt
+  - verification/evidence/M03/review-findings.md
 - id: M03-T04
   milestone: M03
   requirements: [AX-042, AX-043]
@@ -589,12 +597,14 @@ tasks:
   - "Acceptance: contract tests 13/13 on PGlite and PostgreSQL 19.0 on RECORDED responses (and SYNTHETIC /type/redirect and /type/delete bodies): with the source reachable, external results are labelled external and carry the source link; with the source blocked by fault injection in a real HttpTransport (DNS failure, private address, DNS never answering), local results return with partial_coverage=true within the 400 ms test budget (each < 700 ms, over HTTP too); the cache honours expiry with an injected clock. Mutation checks 36/36 caught. Full suite at 2022538: PGlite 249 pass + 5 skipped; PostgreSQL 19.0 255/255."
   - "Live check (tools/m03/federation-probe.ts on the working set, code committed at 2022538 first, recorded unedited; 3 requests): an absent work id answered in 2.0 s with one external work and its link; a held ISBN and a text query were not sent; an absent ISBN timed out at 2,523 ms (budget 2,500) with partial_coverage true, its answer arrived at about 3.45 s, was cached, and the repeat query returned it from the cache. Finding D-10: /isbn/ costs two requests 1 s apart under the approved limiter, so a first ISBN lookup usually exceeds the budget."
   - "Limitations: one source; identifiers only; external results listed apart from local ones, not merged or ranked together; no creator names on external results; budget and TTLs are engineering defaults; one live run of five queries; mutation checks ad hoc on PGlite; a first ISBN lookup usually times out (D-10, open)."
+  - "M03-end review: A-M2 (federation share: 1,000 of the 10,000 daily requests, founder decision), A-M3 (cache withdrawal) and A-M4 (a send slot in the database: the API and a harvest together stay within 60/min, one at a time) fixed at b292307 (migration 0009); the re-audit's N4 (a held identifier is not looked up, founder decision), N8, N9 and survivors S2 to S4 at c5f377f; ADR-007 amended (verification/evidence/M03/review-findings.md); 58/58 review mutation checks caught (verification/evidence/M03/review-mutation-checks.txt). Stated limit: arrivals can be closer than one interval (connection setup or a stall); the rate per minute and one at a time hold."
   evidence:
   - verification/evidence/M03/federation.txt
   - verification/evidence/M03/federation-live.json
   - verification/evidence/M03/federation-live.txt
   - db/migrations/0008_federation_cache.sql
   - architecture/decisions/ADR-007-federation-by-identifier.md
+  - verification/evidence/M03/review-findings.md
 - id: M03-T05
   milestone: M03
   requirements: [AX-065, AX-024.02, AX-043.01]
@@ -619,12 +629,14 @@ tasks:
   - "Acceptance 3 (screenshots): 12 full-page screenshots (empty, results, approximate only, work page; 375, 768 and 1440 px) from the production build on the M03 working set with federation off, with a manifest of hashes; labelled visual evidence only."
   - "Mutation checks 25/25 caught (core passport, route and search additions; web states). Full suite: PGlite 253 pass + 5 skipped (an earlier full run failed one T04 timing test under parallel load, 717 ms against 700 ms; D-12, open); PostgreSQL 19.0 259/259; web state tests 13/13 on both."
   - "Limitations: a missing work's 404 body is drawn by the browser (Next.js 16.4.6; D-11, open); design tokens are a draft; no loading or offline state; no reading or access actions (M04); accessibility not yet checked (M03-T06); no deployed environment; screenshots on the development machine only; mutation checks ad hoc on PGlite."
+  - "M03-end review: B-M1 to B-M5, B-L1 to B-L4 and A-L4 fixed with regression tests at b292307; the re-audit's N10 (every field of the API's answers checked) and N12 at c5f377f (verification/evidence/M03/review-findings.md); 58/58 review mutation checks caught (verification/evidence/M03/review-mutation-checks.txt). Open (D-13): B-L4 (error pages answer 200 with noindex), the B-M3 residual, and N11 (the no-mock gate is a heuristic; claim narrowed)."
   evidence:
   - verification/evidence/M03/web.txt
   - verification/evidence/M03/web-mutation-checks.txt
   - verification/evidence/M03/screenshots/README.md
   - verification/evidence/M03/screenshots/manifest.json
   - architecture/decisions/ADR-008-web-app-nextjs.md
+  - verification/evidence/M03/review-findings.md
 - id: M03-T06
   milestone: M03
   requirements: [AX-075, AX-065]
@@ -669,6 +681,7 @@ tasks:
   - "Acceptance 3 (AX-106.03 release-blocker check): on all 8 search pages of the live journey and in 9 seeded states (including the outage, API failures and unreadable answers), a count of matches appears only above a non-empty result list whose every work link answers HTTP 200; with no count there are no work links."
   - "Mutation checks 8/8 caught (check-again not offered for an outage; outage classed as not retryable; explanation hidden; warning hidden on screen; harness 503 and reset made no-ops; count shown without results; result links that do not resolve). Full suite: npm run verify exit 0 (core PGlite 253 pass + 5 skipped; web tests 22/22); npm run test:pg 259/259 on PostgreSQL 19.0; web tests 22/22 on PostgreSQL 19.0."
   - "Limitations: one known work and one live request at one moment; the outage is simulated, not observed at Open Library; the catalogue is the working set (a replay of the M02 live capture), not a fresh harvest; Chromium only, development machine; no deployed environment (AX-106.03 also requires one)."
+  - "M03-end review: B-M2 (the filtered-out explanation no longer shows a count of matches without a result list; founder decision) fixed with regression tests at b292307, and the AX-106.03 check now visits that state (verification/evidence/M03/review-findings.md); 58/58 review mutation checks caught (verification/evidence/M03/review-mutation-checks.txt)."
   evidence:
   - verification/evidence/M03/journey.txt
   - verification/evidence/M03/journey-mutation-checks.txt
@@ -676,6 +689,7 @@ tasks:
   - verification/evidence/M03/journey/journey-1-results.png
   - verification/evidence/M03/journey/journey-2-work.png
   - verification/evidence/M03/journey/journey-3-outage.png
+  - verification/evidence/M03/review-findings.md
 
 # ───────────────────── G1 epics (decompose at milestone start) ─────────────────────
 - id: M04-EPIC

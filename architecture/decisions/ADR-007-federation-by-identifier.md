@@ -36,3 +36,9 @@ Founder decisions at the review (`verification/evidence/M03/review-findings.md`,
 - **Federation has its own share of the daily budget:** at most 1,000 of Open Library's 10,000 daily requests (`source.federation_daily_request_budget`, set in the approved policy). A policy without a share lets federation send nothing. The harvest keeps the rest.
 - **Bounded waiting.** At most 4 lookups per source wait at once; a further query reports the source as not asked (retryable). A lookup still waiting for its slot when its query's time is up is not sent, and its quota unit is given back.
 - **Withdrawal.** A source's cache is deleted in the same transaction as a policy that no longer permits `discover` or `index_metadata`, and as its disabling; an answer that arrives after the withdrawal is not stored; expired answers are purged every 10 minutes by the API process.
+
+Re-audit of the review's corrections (founder decision N4; N9):
+- **An identifier this library holds but may not show is not looked up.** This covers an identifier on a work, an edition or a source record that no shown work carries. No source is asked and no cached answer is served. The response says the identifier "cannot be looked up here", without saying why. Otherwise a denied edition would come back as an external result with the same title and ISBN.
+- **Cache purge on rights changes.** Applying a rights event deletes the cached answers for every identifier of the affected works.
+- **Transports are closed.** Each lookup closes the transport it built when the lookup ends.
+- **Stated limit of the shared pace.** The database spaces the starts it grants. A request can reach the source later than its start, by a process stall or by opening a connection, so two can arrive closer than one interval. The rate over any minute and one request at a time still hold.

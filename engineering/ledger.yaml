@@ -669,6 +669,7 @@ entries:
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   - "M03-T05: web app (packages/web, Next.js 16.4.6 pinned, ADR-008) with a search page and a work page showing a Knowledge Passport subset (catalogue/passport.ts, GET /api/v1/works/{id}) generated from normalised records with explicit missing fields; approximate_only explanation (D-09 fixed); check again for a timed-out source (D-10); web state tests 13/13 on PGlite and PostgreSQL 19.0 against the production build and the real API; no-mock gate in verify and CI; 25/25 mutation checks caught; 12 screenshots at 375/768/1440 px as visual evidence only (verification/evidence/M03/web.txt; D-11 open)"
+  - "M03-end review: two independent read-only agent auditors and a re-audit of the corrections (verification/evidence/M03/review-findings.md); confirmed findings fixed with regression tests at b292307 and c5f377f (migrations 0009 to 0011); 58/58 mutation checks caught (verification/evidence/M03/review-mutation-checks.txt); full suite at c5f377f PGlite 275 pass + 6 skipped, PostgreSQL 19.0 285/285, web tests 30/30 on both; maturity stays L3 (no level above it justified); open parts in D-13"
   owner: CEA
   blockers: []
   implementation_paths:
@@ -1239,6 +1240,7 @@ entries:
   - "M02-T05: bounded harvest on RECORDED Open Library data (verification/evidence/M02/harvest-tests.txt, 18/18 on PostgreSQL 19.0; 38 real worker SIGKILLs); 48/48 mutation checks caught (verification/evidence/M02/mutation-checks.txt); full suite PGlite 171 pass + 4 skipped, PostgreSQL 19.0 176/176; no live harvest has run"
   - "M02-end review: two independent read-only agent auditors and a re-audit (verification/evidence/M02/review-findings.md); confirmed findings in scope fixed with regression tests at fc7c43b, 345acea and 0c63a22; 91/93 mutation checks caught on PostgreSQL 19.0 at 345acea (the 2 survivors equivalent mutants; quota mutations 6/6 at 0c63a22) (verification/evidence/M02/mutation-checks.txt); full suite at 0c63a22 PGlite 212 pass + 5 skipped, PostgreSQL 19.0 218/218; maturity stays L3 (no level above it justified)"
   - "M03-T01: derived search documents (migration 0006, search/documents.ts, ADR-006): incremental consumer and full rebuild give identical document sets in tests (PGlite and PostgreSQL 19.0, full suite PGlite 218 pass + 5 skipped, PostgreSQL 19.0 224/224) and on the M03 working set (997 works, 27,257 events; incremental = rebuild = second rebuild, set sha256 0e50578a…); 13/13 mutation checks caught (verification/evidence/M03/); not yet queried by any API or UI"
+  - "M03-end review: two independent read-only agent auditors and a re-audit of the corrections (verification/evidence/M03/review-findings.md); confirmed findings fixed with regression tests at b292307 and c5f377f (migrations 0009 to 0011); 58/58 mutation checks caught (verification/evidence/M03/review-mutation-checks.txt); full suite at c5f377f PGlite 275 pass + 6 skipped, PostgreSQL 19.0 285/285, web tests 30/30 on both; maturity stays L3 (no level above it justified); open parts in D-13"
   owner: CEA
   blockers: []
   implementation_paths:
@@ -1290,13 +1292,17 @@ entries:
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   - "M03-T04: bounded federation by identifier (migration 0008, search/federation.ts, ADR-007): an identifier not held locally is asked of Open Library (/isbn/, /books/, /works/ JSON only) within a 2.5 s budget; answers are external results (held_locally false, source link), coverage per source and partial_coverage on every response, a permitted-metadata cache with expiry; contract tests 13/13 on PGlite and PostgreSQL 19.0 (reachable: labelled external with link; blocked by fault injection: partial_coverage within the budget; expiry with an injected clock); 36/36 mutation checks caught; full suite PGlite 249 pass + 5 skipped, PostgreSQL 19.0 255/255; one live check of five queries (verification/evidence/M03/federation.txt; D-10 open)"
+  - "M03-end review: two independent read-only agent auditors and a re-audit of the corrections (verification/evidence/M03/review-findings.md); confirmed findings fixed with regression tests at b292307 and c5f377f (migrations 0009 to 0011); 58/58 mutation checks caught (verification/evidence/M03/review-mutation-checks.txt); full suite at c5f377f PGlite 275 pass + 6 skipped, PostgreSQL 19.0 285/285, web tests 30/30 on both; maturity stays L3 (no level above it justified); open parts in D-13"
   owner: CEA
   blockers: []
   implementation_paths:
   - packages/core/src/search/federation.ts
   - db/migrations/0008_federation_cache.sql
+  - packages/core/src/discovery/shared-send-slot.ts
+  - db/migrations/0009_m03_review_send_slot.sql
   test_ids:
   - packages/core/test/search/federation.test.ts
+  - packages/core/test/discovery/shared-send-slot.test.ts
   limitations:
   - "Both capabilities exist side by side: the local catalogue (harvested records, stable work ids) and federation that asks an external index without storing its contents (only a cached projection of permitted metadata, with expiry). Not yet: more than one source, free-text federation (identifiers only, founder decision), federation nodes exchanging queries between institutions."
 - id: AX-042.02
@@ -1308,6 +1314,7 @@ entries:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   - "M03-T04: bounded federation by identifier (migration 0008, search/federation.ts, ADR-007): an identifier not held locally is asked of Open Library (/isbn/, /books/, /works/ JSON only) within a 2.5 s budget; answers are external results (held_locally false, source link), coverage per source and partial_coverage on every response, a permitted-metadata cache with expiry; contract tests 13/13 on PGlite and PostgreSQL 19.0 (reachable: labelled external with link; blocked by fault injection: partial_coverage within the budget; expiry with an injected clock); 36/36 mutation checks caught; full suite PGlite 249 pass + 5 skipped, PostgreSQL 19.0 255/255; one live check of five queries (verification/evidence/M03/federation.txt; D-10 open)"
   - "M03-T07: end-to-end journey on the M02 live-harvested catalogue (working set): a known harvested work (gold Q13, OL606930W) found at rank 1 from the search page, its source label and link equal to its source_record, its provenance row matching, and its record answering HTTP 200 live (one request to the approved .json endpoint, same bytes as harvested); a source outage (HTTP 503 or a dropped connection, simulated at the transport) shown on screen as a partial-source warning with 'Check Open Library again', never an error; the AX-106.03 release-blocker check (no count of matches without a working result list) on 8 live and 9 seeded search pages; 8/8 mutation checks caught (verification/evidence/M03/journey.txt)"
+  - "M03-end review: two independent read-only agent auditors and a re-audit of the corrections (verification/evidence/M03/review-findings.md); confirmed findings fixed with regression tests at b292307 and c5f377f (migrations 0009 to 0011); 58/58 mutation checks caught (verification/evidence/M03/review-mutation-checks.txt); full suite at c5f377f PGlite 275 pass + 6 skipped, PostgreSQL 19.0 285/285, web tests 30/30 on both; maturity stays L3 (no level above it justified); open parts in D-13"
   owner: CEA
   blockers: []
   implementation_paths:
@@ -1315,10 +1322,13 @@ entries:
   - packages/core/src/api/http.ts
   - db/migrations/0008_federation_cache.sql
   - packages/web/app/page.tsx
+  - packages/core/src/discovery/shared-send-slot.ts
+  - db/migrations/0009_m03_review_send_slot.sql
   test_ids:
   - packages/core/test/search/federation.test.ts
   - packages/web/e2e/pages.test.ts
   - packages/web/e2e/accessibility.test.ts
+  - packages/core/test/discovery/shared-send-slot.test.ts
   limitations:
   - "Implemented for one adapter: identifier queries mapped to the source's record endpoints, a latency budget, the source's approved rate and daily budget, normalised results, source attribution and local/external/cached labels, partial results with a coverage notice that never reads a failure as no results, a cache of permitted metadata honouring expiry and withdrawal. Since M03-T07 a source outage (HTTP 503 or a dropped connection, simulated) is shown in the UI as a partial-source warning with check again. Not yet: mapping text or filters to source queries, grouping duplicates across sources, ranking external results with local ones (listed separately), more than one source, an outage observed live. A first ISBN lookup usually exceeds the 2.5 s budget (D-10, mitigated by check again)."
 - id: AX-042.03
@@ -1329,6 +1339,7 @@ entries:
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   - "M03-T04: bounded federation by identifier (migration 0008, search/federation.ts, ADR-007): an identifier not held locally is asked of Open Library (/isbn/, /books/, /works/ JSON only) within a 2.5 s budget; answers are external results (held_locally false, source link), coverage per source and partial_coverage on every response, a permitted-metadata cache with expiry; contract tests 13/13 on PGlite and PostgreSQL 19.0 (reachable: labelled external with link; blocked by fault injection: partial_coverage within the budget; expiry with an injected clock); 36/36 mutation checks caught; full suite PGlite 249 pass + 5 skipped, PostgreSQL 19.0 255/255; one live check of five queries (verification/evidence/M03/federation.txt; D-10 open)"
+  - "M03-end review: two independent read-only agent auditors and a re-audit of the corrections (verification/evidence/M03/review-findings.md); confirmed findings fixed with regression tests at b292307 and c5f377f (migrations 0009 to 0011); 58/58 mutation checks caught (verification/evidence/M03/review-mutation-checks.txt); full suite at c5f377f PGlite 275 pass + 6 skipped, PostgreSQL 19.0 285/285, web tests 30/30 on both; maturity stays L3 (no level above it justified); open parts in D-13"
   owner: CEA
   blockers: []
   implementation_paths:
@@ -1348,6 +1359,7 @@ entries:
   - "M03-T04: bounded federation by identifier (migration 0008, search/federation.ts, ADR-007): an identifier not held locally is asked of Open Library (/isbn/, /books/, /works/ JSON only) within a 2.5 s budget; answers are external results (held_locally false, source link), coverage per source and partial_coverage on every response, a permitted-metadata cache with expiry; contract tests 13/13 on PGlite and PostgreSQL 19.0 (reachable: labelled external with link; blocked by fault injection: partial_coverage within the budget; expiry with an injected clock); 36/36 mutation checks caught; full suite PGlite 249 pass + 5 skipped, PostgreSQL 19.0 255/255; one live check of five queries (verification/evidence/M03/federation.txt; D-10 open)"
   - "M03-T05: web app (packages/web, Next.js 16.4.6 pinned, ADR-008) with a search page and a work page showing a Knowledge Passport subset (catalogue/passport.ts, GET /api/v1/works/{id}) generated from normalised records with explicit missing fields; approximate_only explanation (D-09 fixed); check again for a timed-out source (D-10); web state tests 13/13 on PGlite and PostgreSQL 19.0 against the production build and the real API; no-mock gate in verify and CI; 25/25 mutation checks caught; 12 screenshots at 375/768/1440 px as visual evidence only (verification/evidence/M03/web.txt; D-11 open)"
   - "M03-T07: end-to-end journey on the M02 live-harvested catalogue (working set): a known harvested work (gold Q13, OL606930W) found at rank 1 from the search page, its source label and link equal to its source_record, its provenance row matching, and its record answering HTTP 200 live (one request to the approved .json endpoint, same bytes as harvested); a source outage (HTTP 503 or a dropped connection, simulated at the transport) shown on screen as a partial-source warning with 'Check Open Library again', never an error; the AX-106.03 release-blocker check (no count of matches without a working result list) on 8 live and 9 seeded search pages; 8/8 mutation checks caught (verification/evidence/M03/journey.txt)"
+  - "M03-end review: two independent read-only agent auditors and a re-audit of the corrections (verification/evidence/M03/review-findings.md); confirmed findings fixed with regression tests at b292307 and c5f377f (migrations 0009 to 0011); 58/58 mutation checks caught (verification/evidence/M03/review-mutation-checks.txt); full suite at c5f377f PGlite 275 pass + 6 skipped, PostgreSQL 19.0 285/285, web tests 30/30 on both; maturity stays L3 (no level above it justified); open parts in D-13"
   owner: CEA
   blockers: []
   implementation_paths:
@@ -1372,6 +1384,7 @@ entries:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   - "M03-T01: derived search documents (migration 0006, search/documents.ts, ADR-006): incremental consumer and full rebuild give identical document sets in tests (PGlite and PostgreSQL 19.0, full suite PGlite 218 pass + 5 skipped, PostgreSQL 19.0 224/224) and on the M03 working set (997 works, 27,257 events; incremental = rebuild = second rebuild, set sha256 0e50578a…); 13/13 mutation checks caught (verification/evidence/M03/); not yet queried by any API or UI"
   - "M03-T02: versioned search API (migration 0007 pg_trgm, search/query.ts, api/http.ts): exact identifiers, full text and trigram matching, five filters, opaque keyset cursors, correlation ids and explicit error codes; contract tests 10/10 on PGlite and PostgreSQL 19.0 (ISBN at rank 1, typo in top 10, complete pagination, a negative test per filter, explained zero results); 32/32 mutation checks caught; full suite PGlite 236 pass + 5 skipped, PostgreSQL 19.0 242/242; first gold-set run passes all 9 founder gates (recall@10 0.891, nDCG@10 0.896, p95 55.5 ms; verification/evidence/M03/search-api.txt)"
+  - "M03-end review: two independent read-only agent auditors and a re-audit of the corrections (verification/evidence/M03/review-findings.md); confirmed findings fixed with regression tests at b292307 and c5f377f (migrations 0009 to 0011); 58/58 mutation checks caught (verification/evidence/M03/review-mutation-checks.txt); full suite at c5f377f PGlite 275 pass + 6 skipped, PostgreSQL 19.0 285/285, web tests 30/30 on both; maturity stays L3 (no level above it justified); open parts in D-13"
   owner: CEA
   blockers: []
   implementation_paths:
@@ -1379,9 +1392,11 @@ entries:
   - db/migrations/0006_search_document.sql
   - packages/core/src/search/query.ts
   - db/migrations/0007_search_trigram.sql
+  - db/migrations/0011_m03_reaudit_read_time_events.sql
   test_ids:
   - packages/core/test/search/documents.test.ts
   - packages/core/test/search/query.test.ts
+  - packages/core/test/search/read-time-rights.test.ts
   limitations:
   - "CPU-first lexical search exists: PostgreSQL full-text vectors and trigram indexes over deduplicated works with metadata filters and a fixed, benchmarked ranking. No semantic search, no subjects in the documents (topic recall@10 0.211 on the gold set), one source."
 - id: AX-043.03
@@ -1394,6 +1409,7 @@ entries:
   - "M03-T03: gold query set (62 queries, 107 judgements, provenance recorded; verification/benchmarks/m03-search/) and evaluation harness (search/evaluation.ts: recall@10, nDCG@10, latency p50/p95, duplicates, failures, per category; founder thresholds checked gate by gate); committed before any evaluation run; harness tests 8/8, 14/14 mutation checks caught; full suite PGlite 226 pass + 5 skipped, PostgreSQL 19.0 232/232 (verification/evidence/M03/gold-set.txt); no search has been evaluated yet (M03-T02)"
   - "M03-T02: versioned search API (migration 0007 pg_trgm, search/query.ts, api/http.ts): exact identifiers, full text and trigram matching, five filters, opaque keyset cursors, correlation ids and explicit error codes; contract tests 10/10 on PGlite and PostgreSQL 19.0 (ISBN at rank 1, typo in top 10, complete pagination, a negative test per filter, explained zero results); 32/32 mutation checks caught; full suite PGlite 236 pass + 5 skipped, PostgreSQL 19.0 242/242; first gold-set run passes all 9 founder gates (recall@10 0.891, nDCG@10 0.896, p95 55.5 ms; verification/evidence/M03/search-api.txt)"
   - "M03-T07: end-to-end journey on the M02 live-harvested catalogue (working set): a known harvested work (gold Q13, OL606930W) found at rank 1 from the search page, its source label and link equal to its source_record, its provenance row matching, and its record answering HTTP 200 live (one request to the approved .json endpoint, same bytes as harvested); a source outage (HTTP 503 or a dropped connection, simulated at the transport) shown on screen as a partial-source warning with 'Check Open Library again', never an error; the AX-106.03 release-blocker check (no count of matches without a working result list) on 8 live and 9 seeded search pages; 8/8 mutation checks caught (verification/evidence/M03/journey.txt)"
+  - "M03-end review: two independent read-only agent auditors and a re-audit of the corrections (verification/evidence/M03/review-findings.md); confirmed findings fixed with regression tests at b292307 and c5f377f (migrations 0009 to 0011); 58/58 mutation checks caught (verification/evidence/M03/review-mutation-checks.txt); full suite at c5f377f PGlite 275 pass + 6 skipped, PostgreSQL 19.0 285/285, web tests 30/30 on both; maturity stays L3 (no level above it justified); open parts in D-13"
   owner: CEA
   blockers: []
   implementation_paths:
@@ -2002,6 +2018,7 @@ entries:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   - "M03-T05: web app (packages/web, Next.js 16.4.6 pinned, ADR-008) with a search page and a work page showing a Knowledge Passport subset (catalogue/passport.ts, GET /api/v1/works/{id}) generated from normalised records with explicit missing fields; approximate_only explanation (D-09 fixed); check again for a timed-out source (D-10); web state tests 13/13 on PGlite and PostgreSQL 19.0 against the production build and the real API; no-mock gate in verify and CI; 25/25 mutation checks caught; 12 screenshots at 375/768/1440 px as visual evidence only (verification/evidence/M03/web.txt; D-11 open)"
   - "M03-T06: accessibility of the search and work pages: axe-core 4.14.1 (WCAG 2.2 A/AA and best practices) finds 0 violations in 16 states at 1440, 375 and 320 px (no page wider than its window) and on 8 working-set pages at 375/768/1440 px; the keyboard-only journey search → filter → open work → follow source link completes with and without JavaScript, with a visible 3 px focus indicator (≥13.5:1) at every stop; the 26 token colour pairs meet WCAG 2.2 AA (computed; lowest text 4.88:1) and every rendered text meets its ratio; D-11 fixed (missing work rendered on the server via Next.js Proxy); 17/17 mutation checks caught (verification/evidence/M03/accessibility.txt)"
+  - "M03-end review: two independent read-only agent auditors and a re-audit of the corrections (verification/evidence/M03/review-findings.md); confirmed findings fixed with regression tests at b292307 and c5f377f (migrations 0009 to 0011); 58/58 mutation checks caught (verification/evidence/M03/review-mutation-checks.txt); full suite at c5f377f PGlite 275 pass + 6 skipped, PostgreSQL 19.0 285/285, web tests 30/30 on both; maturity stays L3 (no level above it justified); open parts in D-13"
   owner: CEA
   blockers: []
   implementation_paths:
@@ -2024,6 +2041,7 @@ entries:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   - "M03-T05: web app (packages/web, Next.js 16.4.6 pinned, ADR-008) with a search page and a work page showing a Knowledge Passport subset (catalogue/passport.ts, GET /api/v1/works/{id}) generated from normalised records with explicit missing fields; approximate_only explanation (D-09 fixed); check again for a timed-out source (D-10); web state tests 13/13 on PGlite and PostgreSQL 19.0 against the production build and the real API; no-mock gate in verify and CI; 25/25 mutation checks caught; 12 screenshots at 375/768/1440 px as visual evidence only (verification/evidence/M03/web.txt; D-11 open)"
   - "M03-T06: accessibility of the search and work pages: axe-core 4.14.1 (WCAG 2.2 A/AA and best practices) finds 0 violations in 16 states at 1440, 375 and 320 px (no page wider than its window) and on 8 working-set pages at 375/768/1440 px; the keyboard-only journey search → filter → open work → follow source link completes with and without JavaScript, with a visible 3 px focus indicator (≥13.5:1) at every stop; the 26 token colour pairs meet WCAG 2.2 AA (computed; lowest text 4.88:1) and every rendered text meets its ratio; D-11 fixed (missing work rendered on the server via Next.js Proxy); 17/17 mutation checks caught (verification/evidence/M03/accessibility.txt)"
+  - "M03-end review: two independent read-only agent auditors and a re-audit of the corrections (verification/evidence/M03/review-findings.md); confirmed findings fixed with regression tests at b292307 and c5f377f (migrations 0009 to 0011); 58/58 mutation checks caught (verification/evidence/M03/review-mutation-checks.txt); full suite at c5f377f PGlite 275 pass + 6 skipped, PostgreSQL 19.0 285/285, web tests 30/30 on both; maturity stays L3 (no level above it justified); open parts in D-13"
   owner: CEA
   blockers: []
   implementation_paths:
@@ -2298,6 +2316,7 @@ entries:
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   - "M03-T06: accessibility of the search and work pages: axe-core 4.14.1 (WCAG 2.2 A/AA and best practices) finds 0 violations in 16 states at 1440, 375 and 320 px (no page wider than its window) and on 8 working-set pages at 375/768/1440 px; the keyboard-only journey search → filter → open work → follow source link completes with and without JavaScript, with a visible 3 px focus indicator (≥13.5:1) at every stop; the 26 token colour pairs meet WCAG 2.2 AA (computed; lowest text 4.88:1) and every rendered text meets its ratio; D-11 fixed (missing work rendered on the server via Next.js Proxy); 17/17 mutation checks caught (verification/evidence/M03/accessibility.txt)"
+  - "M03-end review: two independent read-only agent auditors and a re-audit of the corrections (verification/evidence/M03/review-findings.md); confirmed findings fixed with regression tests at b292307 and c5f377f (migrations 0009 to 0011); 58/58 mutation checks caught (verification/evidence/M03/review-mutation-checks.txt); full suite at c5f377f PGlite 275 pass + 6 skipped, PostgreSQL 19.0 285/285, web tests 30/30 on both; maturity stays L3 (no level above it justified); open parts in D-13"
   owner: CEA
   blockers: []
   implementation_paths:
@@ -2317,6 +2336,7 @@ entries:
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   - "M03-T06: accessibility of the search and work pages: axe-core 4.14.1 (WCAG 2.2 A/AA and best practices) finds 0 violations in 16 states at 1440, 375 and 320 px (no page wider than its window) and on 8 working-set pages at 375/768/1440 px; the keyboard-only journey search → filter → open work → follow source link completes with and without JavaScript, with a visible 3 px focus indicator (≥13.5:1) at every stop; the 26 token colour pairs meet WCAG 2.2 AA (computed; lowest text 4.88:1) and every rendered text meets its ratio; D-11 fixed (missing work rendered on the server via Next.js Proxy); 17/17 mutation checks caught (verification/evidence/M03/accessibility.txt)"
+  - "M03-end review: two independent read-only agent auditors and a re-audit of the corrections (verification/evidence/M03/review-findings.md); confirmed findings fixed with regression tests at b292307 and c5f377f (migrations 0009 to 0011); 58/58 mutation checks caught (verification/evidence/M03/review-mutation-checks.txt); full suite at c5f377f PGlite 275 pass + 6 skipped, PostgreSQL 19.0 285/285, web tests 30/30 on both; maturity stays L3 (no level above it justified); open parts in D-13"
   owner: CEA
   blockers: []
   implementation_paths:
@@ -2773,6 +2793,7 @@ entries:
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   - "M03-T02: versioned search API (migration 0007 pg_trgm, search/query.ts, api/http.ts): exact identifiers, full text and trigram matching, five filters, opaque keyset cursors, correlation ids and explicit error codes; contract tests 10/10 on PGlite and PostgreSQL 19.0 (ISBN at rank 1, typo in top 10, complete pagination, a negative test per filter, explained zero results); 32/32 mutation checks caught; full suite PGlite 236 pass + 5 skipped, PostgreSQL 19.0 242/242; first gold-set run passes all 9 founder gates (recall@10 0.891, nDCG@10 0.896, p95 55.5 ms; verification/evidence/M03/search-api.txt)"
+  - "M03-end review: two independent read-only agent auditors and a re-audit of the corrections (verification/evidence/M03/review-findings.md); confirmed findings fixed with regression tests at b292307 and c5f377f (migrations 0009 to 0011); 58/58 mutation checks caught (verification/evidence/M03/review-mutation-checks.txt); full suite at c5f377f PGlite 275 pass + 6 skipped, PostgreSQL 19.0 285/285, web tests 30/30 on both; maturity stays L3 (no level above it justified); open parts in D-13"
   owner: CEA
   blockers: []
   implementation_paths:
@@ -2793,6 +2814,7 @@ entries:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   - "M03-T01: derived search documents (migration 0006, search/documents.ts, ADR-006): incremental consumer and full rebuild give identical document sets in tests (PGlite and PostgreSQL 19.0, full suite PGlite 218 pass + 5 skipped, PostgreSQL 19.0 224/224) and on the M03 working set (997 works, 27,257 events; incremental = rebuild = second rebuild, set sha256 0e50578a…); 13/13 mutation checks caught (verification/evidence/M03/); not yet queried by any API or UI"
   - "M03-T02: versioned search API (migration 0007 pg_trgm, search/query.ts, api/http.ts): exact identifiers, full text and trigram matching, five filters, opaque keyset cursors, correlation ids and explicit error codes; contract tests 10/10 on PGlite and PostgreSQL 19.0 (ISBN at rank 1, typo in top 10, complete pagination, a negative test per filter, explained zero results); 32/32 mutation checks caught; full suite PGlite 236 pass + 5 skipped, PostgreSQL 19.0 242/242; first gold-set run passes all 9 founder gates (recall@10 0.891, nDCG@10 0.896, p95 55.5 ms; verification/evidence/M03/search-api.txt)"
+  - "M03-end review: two independent read-only agent auditors and a re-audit of the corrections (verification/evidence/M03/review-findings.md); confirmed findings fixed with regression tests at b292307 and c5f377f (migrations 0009 to 0011); 58/58 mutation checks caught (verification/evidence/M03/review-mutation-checks.txt); full suite at c5f377f PGlite 275 pass + 6 skipped, PostgreSQL 19.0 285/285, web tests 30/30 on both; maturity stays L3 (no level above it justified); open parts in D-13"
   owner: CEA
   blockers: []
   implementation_paths:
@@ -2800,9 +2822,12 @@ entries:
   - db/migrations/0006_search_document.sql
   - tools/m03/search-index.ts
   - db/migrations/0007_search_trigram.sql
+  - db/migrations/0010_m03_review_read_time_indexes.sql
+  - db/migrations/0011_m03_reaudit_read_time_events.sql
   test_ids:
   - packages/core/test/search/documents.test.ts
   - packages/core/test/search/query.test.ts
+  - packages/core/test/search/read-time-rights.test.ts
   limitations:
   - "Implemented: field normalization (titles_normalized since index version 2), tokenization by language, permitted-field extraction with field-level rights, derived search documents with an index version, atomic full rebuilds and incremental updates from outbox events, purge of prohibited fields on rights change within one consumer cycle, and a query side (M03-T02). Not yet: extracted full text (no artifacts until M04), snippets and caches, publication to a separate index (PostgreSQL only, ADR-002). An index version change needs a manual rebuild."
 - id: AX-091.03
@@ -3096,6 +3121,7 @@ entries:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   - "M01 ab7563f: suite passes on PGlite and on PostgreSQL 19.0 + 16.16; 16/16 mutation checks caught (verification/evidence/M01/); locally tested, not field-validated"
   - "M03-T01: derived search documents (migration 0006, search/documents.ts, ADR-006): incremental consumer and full rebuild give identical document sets in tests (PGlite and PostgreSQL 19.0, full suite PGlite 218 pass + 5 skipped, PostgreSQL 19.0 224/224) and on the M03 working set (997 works, 27,257 events; incremental = rebuild = second rebuild, set sha256 0e50578a…); 13/13 mutation checks caught (verification/evidence/M03/); not yet queried by any API or UI"
+  - "M03-end review: two independent read-only agent auditors and a re-audit of the corrections (verification/evidence/M03/review-findings.md); confirmed findings fixed with regression tests at b292307 and c5f377f (migrations 0009 to 0011); 58/58 mutation checks caught (verification/evidence/M03/review-mutation-checks.txt); full suite at c5f377f PGlite 275 pass + 6 skipped, PostgreSQL 19.0 285/285, web tests 30/30 on both; maturity stays L3 (no level above it justified); open parts in D-13"
   owner: CEA
   blockers: []
   implementation_paths:
@@ -3292,6 +3318,7 @@ entries:
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   - "M03-T07: end-to-end journey on the M02 live-harvested catalogue (working set): a known harvested work (gold Q13, OL606930W) found at rank 1 from the search page, its source label and link equal to its source_record, its provenance row matching, and its record answering HTTP 200 live (one request to the approved .json endpoint, same bytes as harvested); a source outage (HTTP 503 or a dropped connection, simulated at the transport) shown on screen as a partial-source warning with 'Check Open Library again', never an error; the AX-106.03 release-blocker check (no count of matches without a working result list) on 8 live and 9 seeded search pages; 8/8 mutation checks caught (verification/evidence/M03/journey.txt)"
+  - "M03-end review: two independent read-only agent auditors and a re-audit of the corrections (verification/evidence/M03/review-findings.md); confirmed findings fixed with regression tests at b292307 and c5f377f (migrations 0009 to 0011); 58/58 mutation checks caught (verification/evidence/M03/review-mutation-checks.txt); full suite at c5f377f PGlite 275 pass + 6 skipped, PostgreSQL 19.0 285/285, web tests 30/30 on both; maturity stays L3 (no level above it justified); open parts in D-13"
   owner: CEA
   blockers: []
   implementation_paths:
@@ -3401,6 +3428,7 @@ entries:
   - "M02-T06: live Open Library cohort, 3,311/3,311 requests succeeded, 997 works, 12,631 editions, 0 duplicate rows after two mid-run SIGKILLs (verification/evidence/M02/live-cohort-report.txt, verification/evidence/M02/live-cohort-restart.txt); live quota pause at a ceiling of 3 (verification/evidence/M02/live-cohort-quota.txt); 53/53 mutation checks caught; full suite PGlite 176 pass + 4 skipped, PostgreSQL 19.0 181/181; one field test, not field-validated"
   - "M03-T03: gold query set (62 queries, 107 judgements, provenance recorded; verification/benchmarks/m03-search/) and evaluation harness (search/evaluation.ts: recall@10, nDCG@10, latency p50/p95, duplicates, failures, per category; founder thresholds checked gate by gate); committed before any evaluation run; harness tests 8/8, 14/14 mutation checks caught; full suite PGlite 226 pass + 5 skipped, PostgreSQL 19.0 232/232 (verification/evidence/M03/gold-set.txt); no search has been evaluated yet (M03-T02)"
   - "M03-T02: versioned search API (migration 0007 pg_trgm, search/query.ts, api/http.ts): exact identifiers, full text and trigram matching, five filters, opaque keyset cursors, correlation ids and explicit error codes; contract tests 10/10 on PGlite and PostgreSQL 19.0 (ISBN at rank 1, typo in top 10, complete pagination, a negative test per filter, explained zero results); 32/32 mutation checks caught; full suite PGlite 236 pass + 5 skipped, PostgreSQL 19.0 242/242; first gold-set run passes all 9 founder gates (recall@10 0.891, nDCG@10 0.896, p95 55.5 ms; verification/evidence/M03/search-api.txt)"
+  - "M03-end review: two independent read-only agent auditors and a re-audit of the corrections (verification/evidence/M03/review-findings.md); confirmed findings fixed with regression tests at b292307 and c5f377f (migrations 0009 to 0011); 58/58 mutation checks caught (verification/evidence/M03/review-mutation-checks.txt); full suite at c5f377f PGlite 275 pass + 6 skipped, PostgreSQL 19.0 285/285, web tests 30/30 on both; maturity stays L3 (no level above it justified); open parts in D-13"
   owner: CEA
   blockers: []
   implementation_paths:
