@@ -613,3 +613,5 @@ Template: assignment, commit, requirements, changed paths, commands, results, ma
 
 **Next**
 - M03-T05: the Next.js web app over this API (show external results, partial coverage, D-09 and D-10 states).
+
+**Founder decision after T04 (2026-12-02):** D-10 is handled in the UI: "Check again in UI". The 2.5 s budget and the approved rate stay. T05 shows a "check again" action for a source with status `timed_out`; asking again joins the lookup still running or is answered from the cache.
