@@ -282,6 +282,15 @@ tests:
   evidence: verification/evidence/M03/accessibility.txt; verification/evidence/M03/accessibility-mutation-checks.txt; verification/evidence/M03/accessibility/
   reviewer: mutation checks (author-chosen, ad hoc); no independent review, no screen-reader or human accessibility review
   limitations: "Automated scan and one scripted journey only; Chromium only; no screen reader; draft design tokens; no high-contrast or text-size setting of the app's own; no performance, low-end device or slow-network measurement; CI not yet run for this commit."
+- id: M03-V07
+  requirement_ids: [AX-043.01, AX-043.03, AX-042.02, AX-106.03]
+  fixture: "Chromium 159.0.8154.6 (Playwright 1.65.2) on the web app's production build (next start) in front of the core API, on the M03 working set alexandria_m03_working (the offline replay of the M02-T06 live capture, 997 works) with the production Open Library transport for one live request, and an outage transport (HTTP 503, dropped connection) for the federation; the T05 seeded database with an outage switch on its Open Library transport for the web tests"
+  command: "DATABASE_URL=…/alexandria_m03_working ALEXANDRIA_HTTP_CONTACT=… node tools/m03/journey-e2e.ts verification/evidence/M03/journey; npm run verify; npm run test:pg; DATABASE_URL=postgres://postgres@127.0.0.1:55432/postgres node --test \"packages/web/e2e/*.test.ts\"; node tools/m03/mutation-check-t07.mjs"
+  expected: "A known harvested work is found, its source label matches the source_record, and the outbound link returns HTTP 200 at test time; a source outage gives a partial-source warning visible in the UI; the search UI never displays index counts without a working result list (AX-106.03)"
+  actual: "Live journey 18/18 (2026-12-02T10:13Z): gold Q13 found at rank 1 of 3; source label 'Open Library OL606930W' and link equal to the source_record; provenance row matches (SHA-256 of the harvested bytes); GET https://openlibrary.org/works/OL606930W.json → HTTP 200 in 1,229 ms, same bytes as harvested; exactly one live request (the evidence labels an all-days total as 'today', fixed in the tool). Outage (503 and reset, simulated): warning and 'Check Open Library again' visible, no error, no results. AX-106.03: 8 live and 9 seeded search pages, a count only above results whose links answer 200. npm run verify exit 0 (core PGlite 253 pass + 5 skipped; web 22/22); npm run test:pg 259/259; web 22/22 on PostgreSQL 19.0; 8/8 mutation checks caught."
+  evidence: verification/evidence/M03/journey.txt; verification/evidence/M03/journey/journey.json; verification/evidence/M03/journey-mutation-checks.txt; verification/evidence/M03/journey/ (screenshots, visual evidence only)
+  reviewer: mutation checks (author-chosen, ad hoc); no independent review yet
+  limitations: "One known work and one live request; the outage is simulated at the transport, not observed; the catalogue is a replay of the M02 live capture; Chromium only, development machine; no deployed environment (AX-106.03 also requires one); CI not yet run for this commit."
 required_fields:
 - id
 - requirement_ids

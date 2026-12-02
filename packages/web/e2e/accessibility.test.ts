@@ -82,6 +82,17 @@ const STATES: State[] = [
   },
   { name: "search: external result", path: () => search(PRINCIPIA_ISBN13), status: 200 },
   {
+    name: "search: source outage",
+    path: () => search("9783451312229"),
+    status: 200,
+    arrange: () => {
+      site.source.outage = "503";
+      return () => {
+        site.source.outage = null;
+      };
+    },
+  },
+  {
     name: "search: catalogue unavailable",
     path: () => search("principia"),
     status: 200,
@@ -135,6 +146,12 @@ test("axe finds no serious or critical violation, and every text meets its contr
         assert.match((await tab.textContent("main")) ?? "", /Check Open Library again/);
       if (state.name === "search: external result")
         assert.match((await tab.textContent("main")) ?? "", /Found at other sources/);
+      if (state.name === "search: source outage") {
+        // The partial-source warning is on screen, not only in the HTML (M03-T07).
+        const warning = tab.getByText(/Open Library could not be asked/);
+        assert.ok(await warning.isVisible(), "the outage warning is visible");
+        assert.ok(await tab.getByRole("link", { name: "Check Open Library again" }).isVisible());
+      }
       for (const viewport of WIDTHS) {
         await tab.setViewportSize(viewport);
         const pageWidth = Number(await tab.evaluate("document.documentElement.scrollWidth"));

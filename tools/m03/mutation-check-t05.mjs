@@ -124,7 +124,7 @@ const MUTATIONS = [
     "const invalid = true;",
     WEB,
   ],
-  ["web: check-again link not offered", PAGE, "{timedOut.length > 0 ? (", "{false ? (", WEB],
+  ["web: check-again link not offered", PAGE, "{retry.length > 0 ? (", "{false ? (", WEB],
   ["web: explanation not shown", PAGE, "{page.explanation ? (", "{false ? (", WEB],
   ["web: external results not shown", PAGE, "{page.external_results.length > 0 ? (", "{false ? (", WEB],
   [

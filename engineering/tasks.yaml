@@ -661,6 +661,21 @@ tasks:
   - A known harvested work is found, its source label matches the source_record, and the outbound link returns HTTP 200 at test time.
   - Source outage → partial-source warning is visible in the UI.
   - 'Release-blocker check (AX-106.03): the search UI never displays index counts without a working result list.'
+  status: VERIFIED WITHIN SCOPE
+  status_notes:
+  - "Founder decision (M03 start): the outbound-link check requests the record's approved JSON endpoint (<record page>.json) and checks that the UI's link points at the record page; no HTML request."
+  - "Acceptance 1 (live, 2026-12-02, tools/m03/journey-e2e.ts on the M03 working set, Chromium against `next start`): gold query Q13 'division of labor in society' typed into the search page finds 'De la division du travail social' (OL606930W) at rank 1 of 3; its result's source label 'Open Library OL606930W' and link equal the source_record's source name, external id and URL; the work page's provenance row matches the source_record (record page, kind Work, SHA-256 of the harvested bytes); following the link reaches the record page (answered locally). One live request through the production transport: GET https://openlibrary.org/works/OL606930W.json → HTTP 200 in 1229 ms, key /works/OL606930W, no redirect, the same bytes (SHA-256) as harvested on 2026-12-01. 18/18 checks pass. The evidence's 'requests today 3314 → 3315' is an all-days total (tool bug, fixed after the run; today's row went 3 → 4); it still shows exactly one request."
+  - "Acceptance 2 (outage, simulated at the transport): HTTP 503 and a dropped connection for an ISBN neither held nor cached (9780140449136; Q62 is cached since the T04 probe): the page shows on screen 'Open Library could not be asked (a network or server error), so it may hold records for this identifier that are not shown.' and 'Check Open Library again'; no error alert, no external or local results. The check-again link, offered in T05 only for a source that answered too late (D-10), is now offered for a source that could not be asked (coverage 'failed'): a CEA interpretation. Seeded tests in pages.test.ts (503 and reset) and an outage state in accessibility.test.ts (visible, 0 axe violations at 3 widths)."
+  - "Acceptance 3 (AX-106.03 release-blocker check): on all 8 search pages of the live journey and in 9 seeded states (including the outage, API failures and unreadable answers), a count of matches appears only above a non-empty result list whose every work link answers HTTP 200; with no count there are no work links."
+  - "Mutation checks 8/8 caught (check-again not offered for an outage; outage classed as not retryable; explanation hidden; warning hidden on screen; harness 503 and reset made no-ops; count shown without results; result links that do not resolve). Full suite: npm run verify exit 0 (core PGlite 253 pass + 5 skipped; web tests 22/22); npm run test:pg 259/259 on PostgreSQL 19.0; web tests 22/22 on PostgreSQL 19.0."
+  - "Limitations: one known work and one live request at one moment; the outage is simulated, not observed at Open Library; the catalogue is the working set (a replay of the M02 live capture), not a fresh harvest; Chromium only, development machine; no deployed environment (AX-106.03 also requires one)."
+  evidence:
+  - verification/evidence/M03/journey.txt
+  - verification/evidence/M03/journey-mutation-checks.txt
+  - verification/evidence/M03/journey/journey.json
+  - verification/evidence/M03/journey/journey-1-results.png
+  - verification/evidence/M03/journey/journey-2-work.png
+  - verification/evidence/M03/journey/journey-3-outage.png
 
 # ───────────────────── G1 epics (decompose at milestone start) ─────────────────────
 - id: M04-EPIC

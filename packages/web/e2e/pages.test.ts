@@ -107,6 +107,91 @@ test("a source that answers too late is named, and checking again shows its late
   assert.doesNotMatch(p.text, /Check Open Library again|In this library/);
 });
 
+test("a source outage is a partial-source warning with check again, not an error and not 'not found there' (M03-T07)", async () => {
+  // Gold query Q62: an ISBN this library does not hold, so Open Library is asked.
+  const isbn = "9783451312229";
+  for (const outage of ["503", "reset"] as const) {
+    site.source.outage = outage;
+    try {
+      const p = await page(site, search(isbn));
+      const api = await apiJson<FederatedPage>(site, `/api/v1/search?q=${isbn}`);
+      assert.equal(p.status, 200, outage);
+      assert.equal(api.partial_coverage, true, outage);
+      assert.equal(api.coverage[0]?.status, "failed", outage);
+      assert.match(
+        p.text,
+        /Open Library could not be asked \(a network or server error\), so it may hold records for this identifier that are not shown\./,
+        outage,
+      );
+      assert.deepEqual(
+        linksNamed(p.html, /^Check Open Library again$/),
+        [search(isbn)],
+        `${outage}: check again`,
+      );
+      assert.doesNotMatch(p.html, /role="alert"/, `${outage}: a partial answer, not an error`);
+      assert.doesNotMatch(p.text, /Found at other sources|has no record|In this library/, outage);
+    } finally {
+      site.source.outage = null;
+    }
+  }
+});
+
+test("a count of matches is shown only above a working result list (AX-106.03)", async () => {
+  // Every search state the app has; a count may appear only with results whose links all work.
+  const states: Array<[string, () => void]> = [
+    [search("summa"), () => {}],
+    [search("bleek house"), () => {}],
+    [search("qqxyzzy"), () => {}],
+    [search("principia", "&published_from=soon"), () => {}],
+    [search("summa", "&access_status=metadata_only"), () => {}],
+    [search(PRINCIPIA_ISBN13), () => {}],
+    [
+      search("9783451312229"),
+      () => {
+        site.source.outage = "503";
+      },
+    ],
+    [
+      search("summa"),
+      () => {
+        site.fault = "unavailable";
+      },
+    ],
+    [
+      search("summa"),
+      () => {
+        site.fault = "unreadable";
+      },
+    ],
+  ];
+  let counted = 0;
+  for (const [path, arrange] of states) {
+    arrange();
+    let p: Awaited<ReturnType<typeof page>>;
+    try {
+      p = await page(site, path);
+    } finally {
+      site.fault = "none";
+      site.source.outage = null;
+    }
+    const count = /(\d+) works? match/.exec(p.text);
+    const items = (p.html.match(/<li class="result">/g) ?? []).length;
+    const workLinks = links(p.html).filter((h) => /^\/works\/[0-9a-f-]{36}$/.test(h));
+    if (!count) {
+      assert.equal(workLinks.length, 0, `${path}: no count, so no local results`);
+      continue;
+    }
+    counted++;
+    assert.ok(Number(count[1]) > 0, `${path}: a count is never zero`);
+    assert.ok(items > 0 && workLinks.length > 0, `${path}: the count stands above a result list`);
+    for (const href of new Set(workLinks)) {
+      const w = await page(site, href);
+      assert.equal(w.status, 200, `${path}: ${href} works`);
+    }
+  }
+  assert.ok(counted >= 3, "some states do show a count");
+});
+
 test("an API that fails, drops the connection or answers garbage is an error, never 'no results'", async () => {
   for (const [fault, reference] of [
     ["unavailable", "proxy-fault-0001"],

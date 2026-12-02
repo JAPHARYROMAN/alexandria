@@ -21,7 +21,12 @@ import { createApiServer } from "../../core/src/api/http.ts";
 import { parseHistoricalDate } from "../../core/src/catalogue/historical-date.ts";
 import { mergeWorks } from "../../core/src/catalogue/identity-resolution.ts";
 import { createEdition, createWork, type NewEdition, type NewWork } from "../../core/src/catalogue/works.ts";
-import type { GetOptions, SourceTransport, TransportResponse } from "../../core/src/discovery/connector.ts";
+import {
+  ConnectorError,
+  type GetOptions,
+  type SourceTransport,
+  type TransportResponse,
+} from "../../core/src/discovery/connector.ts";
 import { FixtureTransport } from "../../core/src/discovery/fixture-transport.ts";
 import { createCohort, runHarvest } from "../../core/src/discovery/harvest.ts";
 import { type Actor, loadActor, systemActor } from "../../core/src/identity/authz.ts";
@@ -51,12 +56,28 @@ export type Fault = "none" | "unavailable" | "reset" | "unreadable";
  */
 class SourceUnderTest implements SourceTransport {
   readonly slow = new Set<string>();
+  /**
+   * A source outage (M03-T07): "503", the source answers HTTP 503 Service Unavailable; "reset",
+   * the connection fails, as the transport reports a network error. null: the source is up.
+   */
+  outage: null | "503" | "reset" = null;
   readonly #recorded = new FixtureTransport();
   constructor() {
     for (const name of ["isbn-redirect", "edition-isbn-1966", "principia-work"])
       serveRecorded(this.#recorded, loadRecorded(name));
   }
   get(url: string, options?: GetOptions): Promise<TransportResponse> {
+    if (this.outage === "reset")
+      return Promise.reject(new ConnectorError("transient", `connection reset by ${new URL(url).host}`));
+    if (this.outage === "503")
+      return Promise.resolve({
+        url,
+        status: 503,
+        retrievedAt: new Date(),
+        contentType: "text/html",
+        retryAfter: null,
+        body: new TextEncoder().encode("<html><body>Service Unavailable</body></html>"),
+      });
     const late = [...this.slow].some((id) => url.includes(id));
     if (!late) return this.#recorded.get(url, options);
     return new Promise((r) => setTimeout(r, SLOW_MS)).then(() => this.#recorded.get(url, options));

@@ -77,10 +77,12 @@ function SearchForm({ params }: { params: PageParams }) {
 }
 
 function Coverage({ page, again }: { page: FederatedPage; again: string }) {
-  const timedOut = page.coverage.filter((c) => c.status === "timed_out");
+  // A source that answered too late (D-10) or could not be asked (an outage, M03-T07) may answer
+  // if asked again; one that is not permitted or cannot take the query would not.
+  const retry = page.coverage.filter((c) => c.status === "timed_out" || c.status === "failed");
   // An explanation already carries what each source said; otherwise list it when coverage is partial.
   const list = !page.explanation && page.partial_coverage;
-  if (!list && timedOut.length === 0) return null;
+  if (!list && retry.length === 0) return null;
   return (
     <div className="notice notice-quiet" role="status">
       {list ? (
@@ -92,10 +94,10 @@ function Coverage({ page, again }: { page: FederatedPage; again: string }) {
             ))}
         </ul>
       ) : null}
-      {timedOut.length > 0 ? (
+      {retry.length > 0 ? (
         <p>
           <a className="button button-secondary" href={again}>
-            Check {timedOut.map((c) => c.source_name).join(" and ")} again
+            Check {retry.map((c) => c.source_name).join(" and ")} again
           </a>
         </p>
       ) : null}

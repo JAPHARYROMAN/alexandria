@@ -1,0 +1,22 @@
+# M03-T07 mutation checks, 2026-12-02, HEAD 94d8551 plus the uncommitted T07 work.
+# Each invariant is broken in source; its tests must then FAIL: a non-zero exit with at least one failed test.
+# Mutants in the web app (app/, proxy.ts) rebuild it first; test-side (e2e/) and core mutants do not need a build.
+# Database: PGlite
+outage: no check-again link                      -> pages.test.ts + accessibility.test.ts: exit 1, 2 failed  CAUGHT
+    first failing test: axe finds no serious or critical violation, and every text meets its contrast ratio, in every state at 1440, 375 and 320 px
+outage: classed as not retryable                 -> pages.test.ts + accessibility.test.ts: exit 1, 2 failed  CAUGHT
+    first failing test: axe finds no serious or critical violation, and every text meets its contrast ratio, in every state at 1440, 375 and 320 px
+outage: explanation not shown                    -> pages.test.ts + accessibility.test.ts: exit 1, 5 failed  CAUGHT
+    first failing test: axe finds no serious or critical violation, and every text meets its contrast ratio, in every state at 1440, 375 and 320 px
+outage: warning in the HTML but not on screen    -> accessibility.test.ts: exit 1, 1 failed  CAUGHT
+    first failing test: axe finds no serious or critical violation, and every text meets its contrast ratio, in every state at 1440, 375 and 320 px
+outage: harness simulates none (503)             -> pages.test.ts: exit 1, 1 failed  CAUGHT
+    first failing test: a source outage is a partial-source warning with check again, not an error and not 'not found there' (M03-T07)
+outage: harness simulates none (reset)           -> pages.test.ts: exit 1, 1 failed  CAUGHT
+    first failing test: a source outage is a partial-source warning with check again, not an error and not 'not found there' (M03-T07)
+AX-106.03: count shown without results           -> pages.test.ts: exit 1, 4 failed  CAUGHT
+    first failing test: no results is an explanation from the API, not an empty list or an error
+AX-106.03: count above broken result links       -> pages.test.ts: exit 1, 2 failed  CAUGHT
+    first failing test: results are the API's records for the query, linked to their work pages and sources
+# files byte-identical after the run: true; web app rebuilt from restored sources: true
+# not caught or not applied: 0/8

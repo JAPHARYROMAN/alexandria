@@ -10,7 +10,7 @@ The M00 assessment of 2026-11-30 assigns likelihood (L) and impact (I) on a high
 | R-02 | Free-tier exhaustion or silent charges | M | H | Founder | Quota reservation and pause (M05); no account rotation; no paid fallback without approval |
 | R-03 | False identity merges corrupt the catalogue | M | H | CEA | Conservative matching, reversible split, dedup benchmark (M01-T05) |
 | R-04 | Unsafe parsing of hostile files | M | H | CEA | Quarantine and an isolated parser container (M04) |
-| R-05 | Unsupported completion claims (repeat of the prior "counts without results" failure) | M | H | CEA / auditor | Evidence gates in `tasks.yaml`; an AX-106.03 blocker check in M03-T07 |
+| R-05 | Unsupported completion claims (repeat of the prior "counts without results" failure) | M | H | CEA / auditor | Evidence gates in `tasks.yaml`; the AX-106.03 blocker check is a test since M03-T07 (a count of matches only above a working result list: `packages/web/e2e/pages.test.ts`, `tools/m03/journey-e2e.ts`) |
 | R-06 | Patterns carried over from the prior prototypes (mock results, hardcoded JWT secret) | L | H | CEA | Prototypes not imported; CI grep gate for mock/sample data (M03-T05); fail-closed secrets (M01-T10) |
 | R-07 | `C:\Users\user` is a git working tree of an unrelated template, so personal files could be committed or pushed by accident | M | M | Founder | Founder to review. This repository is outside that tree. |
 | R-08 | No independent reviewer, so single-agent bias | H | M | Founder | Assign an independent auditor role before G1 release (Doc VII) |

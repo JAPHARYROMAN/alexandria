@@ -1,0 +1,219 @@
+{
+  "evidence": "M03-T07 end-to-end journey on the M02 live-harvested catalogue",
+  "database": "M03 working set (alexandria_m03_working): offline replay of the M02-T06 live capture, 997 works",
+  "started_at": "2026-12-02T10:13:50.689Z",
+  "known_work": {
+    "gold_query": {
+      "id": "Q13",
+      "query": "division of labor in society",
+      "olid": "OL606930W"
+    },
+    "work_id": "d03ee947-8005-4ad6-9361-18fc06dc13ea",
+    "title": "De la division du travail social",
+    "source_record": {
+      "source": "Open Library",
+      "external_id": "OL606930W",
+      "url": "https://openlibrary.org/works/OL606930W",
+      "raw_sha256": "0aeff67e401d92de4b07b9e04caa8897eeee6eab7afdcc9238b2248b3545dca8",
+      "harvested_at": "2026-12-01T19:16:13.466Z"
+    }
+  },
+  "result_card": {
+    "rank": 1,
+    "text": "De la division du travail socialÉmile Durkheim; Steven Lukes; George SimpsonPublished 1926–2019Chinese, English, French, Japanese, SpanishDescription onlySource: Open Library OL606930W, 20 edition records"
+  },
+  "provenance_row": {
+    "href": "https://openlibrary.org/works/OL606930W",
+    "cells": [
+      "Open Library OL606930W",
+      "Work",
+      "2026-12-01 19:16 UTC",
+      "0aeff67e401d92de4b07b9e04caa8897eeee6eab7afdcc9238b2248b3545dca8",
+      "1.0.0",
+      "External only"
+    ]
+  },
+  "link_check": {
+    "ui_link": "https://openlibrary.org/works/OL606930W",
+    "requested": "https://openlibrary.org/works/OL606930W.json",
+    "final_url": "https://openlibrary.org/works/OL606930W.json",
+    "status": 200,
+    "content_type": "application/json",
+    "retrieved_at": "2026-12-02T10:13:53.247Z",
+    "ms": 1229,
+    "record_key": "/works/OL606930W",
+    "title_now": "De la division du travail social",
+    "bytes": 2014,
+    "sha256_now": "0aeff67e401d92de4b07b9e04caa8897eeee6eab7afdcc9238b2248b3545dca8",
+    "same_bytes_as_harvested": true,
+    "requests_today_before": 3314,
+    "requests_today_after": 3315
+  },
+  "outage": {
+    "gold_query": {
+      "query": "9780140449136",
+      "isbn10": "0140449132"
+    },
+    "pages": [
+      {
+        "mode": "503",
+        "transport_asked": [
+          "https://openlibrary.org/isbn/9780140449136.json"
+        ],
+        "page_text": "SearchSearch the catalogueSearchA title, an author, or an identifier such as an ISBN or an Open Library id.FiltersLanguage codePublished from (year)Published to (year)AccessAnyDescription onlyAccess not yet determinedNo work in the catalogue carries isbn13:9780140449136 or isbn10:0140449132. This library's catalogue was searched. Open Library could not be asked (a network or server error), so it may hold records for this identifier that are not shown.Check Open Library again"
+      },
+      {
+        "mode": "reset",
+        "transport_asked": [
+          "https://openlibrary.org/isbn/9780140449136.json"
+        ],
+        "page_text": "SearchSearch the catalogueSearchA title, an author, or an identifier such as an ISBN or an Open Library id.FiltersLanguage codePublished from (year)Published to (year)AccessAnyDescription onlyAccess not yet determinedNo work in the catalogue carries isbn13:9780140449136 or isbn10:0140449132. This library's catalogue was searched. Open Library could not be asked (a network or server error), so it may hold records for this identifier that are not shown.Check Open Library again"
+      }
+    ]
+  },
+  "browser": "Chromium 159.0.8154.6 via Playwright",
+  "finished_at": "2026-12-02T10:13:55.525Z",
+  "count_guard_pages": [
+    {
+      "page": "/?q=division+of+labor+in+society&language=&published_from=&published_to=&access_status=",
+      "count": "3 works match.",
+      "results": 3,
+      "links_checked": 3
+    },
+    {
+      "page": "/?q=9780140449136",
+      "count": null,
+      "results": 0,
+      "links_checked": 0
+    },
+    {
+      "page": "/?q=9780140449136",
+      "count": null,
+      "results": 0,
+      "links_checked": 0
+    },
+    {
+      "page": "/?q=principia",
+      "count": "45 works match.",
+      "results": 20,
+      "links_checked": 20
+    },
+    {
+      "page": "/?q=canterbery+tales",
+      "count": "5 works match.",
+      "results": 5,
+      "links_checked": 5
+    },
+    {
+      "page": "/?q=qqxyzzy",
+      "count": null,
+      "results": 0,
+      "links_checked": 0
+    },
+    {
+      "page": "/?q=principia&language=lat",
+      "count": "6 works match.",
+      "results": 6,
+      "links_checked": 6
+    },
+    {
+      "page": "/",
+      "count": null,
+      "results": 0,
+      "links_checked": 0
+    }
+  ],
+  "checks": [
+    {
+      "check": "AX-106.03 on ?q=division+of+labor+in+society&language=&published_from=&published_to=&access_status=",
+      "ok": true,
+      "detail": "\"3 works match.\" above 3 results, 3 work links answered 200"
+    },
+    {
+      "check": "known work found",
+      "ok": true,
+      "detail": "rank 1 of 3 for \"division of labor in society\""
+    },
+    {
+      "check": "result's source label matches the source_record",
+      "ok": true,
+      "detail": "label \"Open Library OL606930W\", link https://openlibrary.org/works/OL606930W"
+    },
+    {
+      "check": "work page opened",
+      "ok": true,
+      "detail": "h1 \"De la division du travail social\""
+    },
+    {
+      "check": "provenance row matches the source_record",
+      "ok": true,
+      "detail": "link https://openlibrary.org/works/OL606930W, kind Work, sha256 0aeff67e401d92de…, retrieved 2026-12-01 19:16 UTC"
+    },
+    {
+      "check": "source link followed to the record page",
+      "ok": true,
+      "detail": "https://openlibrary.org/works/OL606930W"
+    },
+    {
+      "check": "outbound link answers HTTP 200 at test time",
+      "ok": true,
+      "detail": "GET https://openlibrary.org/works/OL606930W.json → HTTP 200 in 1229 ms, key /works/OL606930W, final URL https://openlibrary.org/works/OL606930W.json"
+    },
+    {
+      "check": "one live request",
+      "ok": true,
+      "detail": "Open Library requests today: 3314 → 3315"
+    },
+    {
+      "check": "outage (503): partial-source warning visible",
+      "ok": true,
+      "detail": "warning and check-again on screen: true; alerts 0; external results 0"
+    },
+    {
+      "check": "AX-106.03 on ?q=9780140449136",
+      "ok": true,
+      "detail": "no count shown"
+    },
+    {
+      "check": "outage (reset): partial-source warning visible",
+      "ok": true,
+      "detail": "warning and check-again on screen: true; alerts 0; external results 0"
+    },
+    {
+      "check": "AX-106.03 on ?q=9780140449136",
+      "ok": true,
+      "detail": "no count shown"
+    },
+    {
+      "check": "AX-106.03 on ?q=principia",
+      "ok": true,
+      "detail": "\"45 works match.\" above 20 results, 20 work links answered 200"
+    },
+    {
+      "check": "AX-106.03 on ?q=canterbery+tales",
+      "ok": true,
+      "detail": "\"5 works match.\" above 5 results, 5 work links answered 200"
+    },
+    {
+      "check": "AX-106.03 on ?q=qqxyzzy",
+      "ok": true,
+      "detail": "no count shown"
+    },
+    {
+      "check": "AX-106.03 on ?q=principia&language=lat",
+      "ok": true,
+      "detail": "\"6 works match.\" above 6 results, 6 work links answered 200"
+    },
+    {
+      "check": "AX-106.03 on /",
+      "ok": true,
+      "detail": "no count shown"
+    },
+    {
+      "check": "no other request left the web app",
+      "ok": true,
+      "detail": "none"
+    }
+  ],
+  "result": "PASS"
+}

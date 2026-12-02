@@ -684,3 +684,34 @@ Template: assignment, commit, requirements, changed paths, commands, results, ma
 
 **Next**
 - M03-T07: the end-to-end journey against the live-harvested catalogue (a known work found, its source link answering HTTP 200 at test time, an outage shown in the UI).
+
+## 2026-12-02 — M03-T07 end-to-end journey (Chief Engineering Agent)
+
+**Assignment**
+- M03-T07, after the founder's "Start T07". Founder decision from the M03 start: the link check requests the record's approved `.json` URL and checks that the UI link points at the record page; no HTML request.
+
+**Commits**
+- One local commit with the code, tests, evidence and records. Not pushed; origin is at `94d8551` (CI green on it, run 46857052393).
+
+**What was built**
+- `tools/m03/journey-e2e.ts`: the end-to-end journey on the M03 working set (the replay of the M02 live capture), in Chromium against the production build. It types gold query Q13 into the search page, checks the known work's result, source label, work page and provenance row against its source_record, follows the source link (answered locally), makes one live request to the record's `.json` endpoint, then simulates an Open Library outage (HTTP 503, then a dropped connection) and checks the warning on screen. On every search page it visits it runs the AX-106.03 check.
+- The search page offers "Check {source} again" for a source that could not be asked (`failed`), not only for one that answered too late.
+- Tests: an outage switch in the web test harness; "a source outage is a partial-source warning with check again" and "a count of matches is shown only above a working result list (AX-106.03)" in `pages.test.ts`; an outage state in the accessibility scan. `tools/m03/mutation-check-t07.mjs` holds 8 mutants.
+
+**Results**
+- Live journey (2026-12-02 10:13 UTC): 18/18 checks pass. Q13 found at rank 1 of 3; `GET https://openlibrary.org/works/OL606930W.json` → HTTP 200 in 1,229 ms, the same bytes as harvested. Outage: warning and check-again on screen in both modes, no error, no results.
+- 8/8 mutation checks caught. Full suite: PGlite 253 pass + 5 skipped; PostgreSQL 19.0 259/259; web tests 22/22 on both.
+
+**Interpretations the founder should know**
+- **Check again now also follows an outage.** Your D-10 decision covered a source that answered too late. I extended the link to a source that could not be asked at all (an HTTP error or a network failure), since the next try may succeed and failures are never cached. A source that is not permitted, or cannot take the query, still gets no link. Say if you want it limited to timeouts again.
+- **The outage is simulated.** It is injected at the transport the federation uses; Open Library was not down. Only the link check was live, and only for one work.
+- **Gold query Q62 was not used for the outage.** Its answer has been cached since the T04 probe (until 2026-12-03 04:51 UTC), so the outage would never reach the source. An ISBN that is neither held nor cached (9780140449136) was used instead, and the tool asserts both.
+- **A mislabelled counter in the evidence.** `journey.json` says "Open Library requests today: 3314 → 3315"; those are totals over all days. Today's row went 3 → 4 (the 3 are the T04 probe). The check is still right: exactly one request was made. The tool is fixed; I did not spend a second live request just to relabel it.
+- **Two things I noticed on the work page, not changed:** the provenance table lists the work record after its edition records, and its "State" column reads "External only" for a harvested record, which a reader may take to mean the record is not held here.
+
+**Know this**
+- Running the journey again makes one request to openlibrary.org and needs `ALEXANDRIA_HTTP_CONTACT` at run time; `--dry-run` skips the live request.
+- AX-106.03 also requires a deployed environment, which does not exist; the ledger records it as partially implemented.
+
+**Next**
+- M03 is complete in code: T01 to T07 are verified within scope. Next is the M03-end review and the founder's M03 decision. Pushing `main` needs your approval.

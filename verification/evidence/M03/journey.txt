@@ -1,0 +1,121 @@
+M03-T07 end-to-end journey against the M02 live-harvested catalogue
+Date: 2026-12-02 (UTC). Tree: HEAD 94d8551 plus the T07 work, committed after these runs with no
+source change after the final verification.
+Founder decision (M03 start, handovers/HANDOVER.md, M03 decisions): the outbound-link check requests the record's
+approved JSON endpoint (<record page>.json), and checks that the link the UI shows points at the
+record page; no HTML page is requested.
+Browser: Chromium 159.0.8154.6 (Playwright 1.65.2), headless, on the development machine (Windows 11,
+Node 26.13.1). Database: alexandria_m03_working on PostgreSQL 19.0, the M03 working set (an offline
+replay of the M02-T06 live capture, 997 works; see search-documents-working-set.txt).
+
+1. The journey run (tools/m03/journey-e2e.ts; output journey/journey.json and three screenshots)
+   DATABASE_URL=…/alexandria_m03_working ALEXANDRIA_HTTP_CONTACT=<founder contact, run time only>
+     node tools/m03/journey-e2e.ts verification/evidence/M03/journey
+   Against the web app's production build (`next start`) and the core API in the tool's process.
+   The browser may reach only the web app: the one outbound navigation (the source link) is
+   answered by the tool, and any other request is refused and counted (none were).
+   Run 2026-12-02T10:13:50.689Z to 10:13:55.525Z: 18/18 checks, result PASS.
+
+2. Acceptance 1: a known harvested work is found, its source label matches the source_record, and
+   the outbound link answers HTTP 200 at test time
+   The work: gold query Q13 ("division of labor in society", target OL606930W), fixed in the frozen
+   gold set (M03-T03) before the search code existed. Typed into the search page (keyboard fill
+   and submit, as a user would): "3 works match."; the target is rank 1 of 3, "De la division du
+   travail social" (work d03ee947-8005-4ad6-9361-18fc06dc13ea).
+   - Result's source label "Open Library OL606930W" = source_record source name + external id; its
+     link https://openlibrary.org/works/OL606930W = source_record.url.
+   - Work page h1 = the title; provenance row: link = source_record.url, kind Work, SHA-256
+     0aeff67e…dca8 = source_record.raw_sha256 (harvested 2026-12-01T19:16:13Z).
+   - Following the source link in the browser reaches https://openlibrary.org/works/OL606930W (the
+     record page; the request is answered locally).
+   - Live check, ONE request, through the production transport (approved registry record,
+     User-Agent with the founder's contact, the 60/min limiter and the daily budget, no retries,
+     15 s timeout, only URLs the Open Library endpoint check permits):
+       GET https://openlibrary.org/works/OL606930W.json → HTTP 200, application/json, 1229 ms,
+       2026-12-02T10:13:53.247Z; final URL unchanged (no redirect); key /works/OL606930W; title
+       "De la division du travail social"; 2,014 bytes with the same SHA-256 as the bytes harvested
+       on 2026-12-01 (the record has not changed since the harvest).
+   - Request counter: the evidence file reads "Open Library requests today: 3314 → 3315". The
+     label is wrong: the tool summed every day's row of source_request_day, not today's. The check
+     itself holds (the total over all days rose by exactly one, so exactly one request was made);
+     today's row (2026-12-02 UTC) went 3 → 4, the 3 being the M03-T04 live probe of 04:51 UTC
+     (federation.txt §5); 2026-12-01 is unchanged at 3,311. Fixed in the tool after the run (it now
+     reads today's UTC row, as the quota does); the run was not repeated, to avoid a second live
+     request for a labelling fix. journey.json is kept as the tool wrote it.
+
+3. Acceptance 2: a source outage is a visible partial-source warning
+   Simulated at the transport, not observed live (an outage cannot be produced at Open Library):
+   the federation in the tool's API is given a transport that answers HTTP 503 Service Unavailable,
+   then one that drops the connection (a network error), for every request.
+   Identifier: ISBN 9780140449136 (isbn10 0140449132), which the catalogue does not hold and the
+   federation cache has not stored (both asserted before the run), so Open Library must be asked.
+   Gold query Q62 (9783451312229) was not used: its answer has been cached since the T04 probe
+   (expires 2026-12-03 04:51 UTC), so the outage would never reach the transport.
+   Both modes: the transport was asked https://openlibrary.org/isbn/9780140449136.json once; the
+   page shows, on screen, "No work in the catalogue carries isbn13:9780140449136 or isbn10:
+   0140449132. This library's catalogue was searched. Open Library could not be asked (a network or
+   server error), so it may hold records for this identifier that are not shown." and a visible
+   "Check Open Library again" link; no error alert in the page's main region; no external results;
+   no "not found there". Screenshot: journey/journey-3-outage.png.
+   Change in T07: the check-again link was offered only for a source that answered too late (D-10);
+   it is now offered also for a source that could not be asked ("failed"), since an outage may be
+   over on the next try (packages/web/app/page.tsx). A source that is not permitted or cannot take
+   the query still gets no such link. This extension is a CEA reading of Doc VI's "retry"; the
+   founder may prefer otherwise. Failed lookups are not cached (M03-T04), so asking again does reach
+   the source.
+   Seeded tests (packages/web/e2e/pages.test.ts, accessibility.test.ts; harness.ts gained an outage
+   switch on its Open Library transport): for 503 and a reset the API reports coverage "failed" and
+   partial_coverage true; the page has the warning and one "Check Open Library again" link to the
+   same search, no role="alert", no external or local results; the warning and link are visible in
+   Chromium, and the page passes the axe scan at 1440, 375 and 320 px (a 17th state).
+
+4. Acceptance 3: release-blocker check AX-106.03 (no counts without a working result list)
+   On every search page the journey visited (8: the Q13 results, the outage pages, "principia",
+   "canterbery tales", "qqxyzzy", "principia" filtered to Latin, and the empty search page): a
+   count of matches appears only with results below it, the count is above zero, and every work
+   link in the list answers HTTP 200.
+     "3 works match." above 3 results (3 links 200) · "45 works match." above 20 results (the first
+     page; 20 links 200) · "5 works match." above 5 (5 links 200) · "6 works match." above 6 (6 links
+     200) · no count and no results on the no-results, outage and empty pages.
+   Seeded test "a count of matches is shown only above a working result list (AX-106.03)": nine
+   states (results, approximate only, no results, a refused filter, a filtered search, an
+   identifier held locally, a source outage, the catalogue unavailable, an unreadable API answer);
+   wherever a count appears there are results and all their work links answer 200; elsewhere there
+   are no work links; at least three states show a count.
+   The page code shows the count only inside the result list's own section, which is rendered only
+   when there are results (packages/web/app/page.tsx).
+
+5. Mutation checks (journey-mutation-checks.txt)
+   tools/m03/mutation-check-t07.mjs on PGlite: 8/8 caught, every touched file byte-identical
+   afterwards, the web app rebuilt from the restored sources.
+     check-again not offered for an outage (page) · an outage classed as not retryable (core
+     federation: "not_supported" for "failed") · the explanation hidden · the warning in the HTML but
+     hidden on screen (caught by the browser check only) · the harness's 503 and its reset each made
+     a no-op (the outage test then fails, so it does exercise both) · the result section and its
+     count shown with no results · result links that do not resolve under a count
+   The T05 runner's check-again mutant was re-pointed at the renamed variable and is still caught
+   (node tools/m03/mutation-check-t05.mjs check-again: 1/1).
+
+6. Full verification (2026-12-02)
+   npm run verify: exit 0 (typecheck core and web, lint, no-mock gate clean on 9 app files, core
+   PGlite 253 pass + 5 skipped, web build, web tests 22/22: 15 state, 3 accessibility, 4 contrast).
+   npm run test:pg: exit 0, 259/259 on PostgreSQL 19.0. Web tests on PostgreSQL 19.0
+   (DATABASE_URL=…/postgres node --test "packages/web/e2e/*.test.ts"): 22/22.
+   journey-e2e.ts is typechecked and linted with the suite; its last edit (the counter) came after
+   the live run and has not been run live again.
+
+7. Observations (no change made)
+   - The work page's provenance table lists the work record after its edition records; for a work
+     with many editions the record the result links to is at the bottom.
+   - The provenance column "State" reads "External only" for a harvested record. It is the
+     record's access state, not its source, but a reader may take it to mean the record is not held
+     here.
+
+8. Limitations
+   One known work and one live request at one moment: the outbound link is shown to answer for this
+   record, not for every record (each record was fetched from its JSON endpoint at harvest, M02-T06). The
+   outage is simulated at the transport, not observed at Open Library. The catalogue is the M03
+   working set, a replay of the M02 live capture, not a fresh harvest. Chromium only, on the
+   development machine; no deployed environment (AX-106.03 also asks for one, and for basic
+   features to work without the local PC: not yet). The screenshots are visual evidence only; the
+   assertions are in journey.json and the tests.

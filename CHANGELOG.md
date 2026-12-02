@@ -151,3 +151,11 @@ Newest last.
 - CI installs Playwright's pinned Chromium in both jobs.
 - 17/17 mutation checks caught. Full suite: PGlite 253 pass + 5 skipped; PostgreSQL 19.0 259/259; web tests 20/20 on both.
 - Ledger: AX-075.02 and AX-075.03 are PARTIALLY IMPLEMENTED (L3); AX-065.02 and AX-065.03 are extended.
+
+## 2026-12-02 — M03-T07 end-to-end journey on the live-harvested catalogue
+- `tools/m03/journey-e2e.ts`: the journey in Chromium against `next start` on the M03 working set. Gold query Q13 is typed into the search page and finds "De la division du travail social" (OL606930W) at rank 1; its source label and link equal its source_record; the work page's provenance row matches; the source link is followed (answered locally); and ONE live request to `https://openlibrary.org/works/OL606930W.json` answers HTTP 200 with the same bytes as harvested (founder decision: the approved .json endpoint, no HTML request). 18/18 checks pass.
+- Source outage: the search page now offers "Check {source} again" for a source that could not be asked (coverage `failed`) as well as one that answered too late. An outage (HTTP 503, a dropped connection), simulated at the transport, is shown on screen as a partial-source warning, never an error. The test harness gained an outage switch; new tests in `pages.test.ts` and an outage state in the accessibility scan.
+- AX-106.03 release-blocker check: a count of matches appears only above a non-empty result list whose work links answer HTTP 200, tested in 9 seeded states and on the 8 search pages of the live journey.
+- The journey tool's request counter summed all days; fixed after the run (the run made exactly one request; today's row went 3 → 4).
+- 8/8 mutation checks caught. Full suite: PGlite 253 pass + 5 skipped; PostgreSQL 19.0 259/259; web tests 22/22 on both.
+- Ledger: AX-106.03 is PARTIALLY IMPLEMENTED (L3); AX-043.01, AX-043.03 and AX-042.02 are extended.

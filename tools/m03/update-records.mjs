@@ -378,6 +378,67 @@ const LEDGER_T06 = {
   },
 };
 
+TASKS["M03-T07"] = [
+  "VERIFIED WITHIN SCOPE",
+  [
+    "Founder decision (M03 start): the outbound-link check requests the record's approved JSON endpoint (<record page>.json) and checks that the UI's link points at the record page; no HTML request.",
+    "Acceptance 1 (live, 2026-12-02, tools/m03/journey-e2e.ts on the M03 working set, Chromium against `next start`): gold query Q13 'division of labor in society' typed into the search page finds 'De la division du travail social' (OL606930W) at rank 1 of 3; its result's source label 'Open Library OL606930W' and link equal the source_record's source name, external id and URL; the work page's provenance row matches the source_record (record page, kind Work, SHA-256 of the harvested bytes); following the link reaches the record page (answered locally). One live request through the production transport: GET https://openlibrary.org/works/OL606930W.json → HTTP 200 in 1229 ms, key /works/OL606930W, no redirect, the same bytes (SHA-256) as harvested on 2026-12-01. 18/18 checks pass. The evidence's 'requests today 3314 → 3315' is an all-days total (tool bug, fixed after the run; today's row went 3 → 4); it still shows exactly one request.",
+    "Acceptance 2 (outage, simulated at the transport): HTTP 503 and a dropped connection for an ISBN neither held nor cached (9780140449136; Q62 is cached since the T04 probe): the page shows on screen 'Open Library could not be asked (a network or server error), so it may hold records for this identifier that are not shown.' and 'Check Open Library again'; no error alert, no external or local results. The check-again link, offered in T05 only for a source that answered too late (D-10), is now offered for a source that could not be asked (coverage 'failed'): a CEA interpretation. Seeded tests in pages.test.ts (503 and reset) and an outage state in accessibility.test.ts (visible, 0 axe violations at 3 widths).",
+    "Acceptance 3 (AX-106.03 release-blocker check): on all 8 search pages of the live journey and in 9 seeded states (including the outage, API failures and unreadable answers), a count of matches appears only above a non-empty result list whose every work link answers HTTP 200; with no count there are no work links.",
+    "Mutation checks 8/8 caught (check-again not offered for an outage; outage classed as not retryable; explanation hidden; warning hidden on screen; harness 503 and reset made no-ops; count shown without results; result links that do not resolve). Full suite: npm run verify exit 0 (core PGlite 253 pass + 5 skipped; web tests 22/22); npm run test:pg 259/259 on PostgreSQL 19.0; web tests 22/22 on PostgreSQL 19.0.",
+    "Limitations: one known work and one live request at one moment; the outage is simulated, not observed at Open Library; the catalogue is the working set (a replay of the M02 live capture), not a fresh harvest; Chromium only, development machine; no deployed environment (AX-106.03 also requires one).",
+  ],
+  [
+    `${E}/journey.txt`,
+    `${E}/journey-mutation-checks.txt`,
+    `${E}/journey/journey.json`,
+    `${E}/journey/journey-1-results.png`,
+    `${E}/journey/journey-2-work.png`,
+    `${E}/journey/journey-3-outage.png`,
+  ],
+];
+
+const T07 =
+  "M03-T07: end-to-end journey on the M02 live-harvested catalogue (working set): a known harvested work (gold Q13, OL606930W) found at rank 1 from the search page, its source label and link equal to its source_record, its provenance row matching, and its record answering HTTP 200 live (one request to the approved .json endpoint, same bytes as harvested); a source outage (HTTP 503 or a dropped connection, simulated at the transport) shown on screen as a partial-source warning with 'Check Open Library again', never an error; the AX-106.03 release-blocker check (no count of matches without a working result list) on 8 live and 9 seeded search pages; 8/8 mutation checks caught (verification/evidence/M03/journey.txt)";
+
+const LEDGER_T07 = {
+  "AX-043.01": {
+    tag: "M03-T07:",
+    note: T07,
+    merge: true,
+    paths: ["tools/m03/journey-e2e.ts"],
+    tests: ["packages/web/e2e/pages.test.ts"],
+    limitation:
+      "Implemented for permitted local records: exact titles, authors and identifiers, research filters (language, publication years, form, access status, source), results identifying the work, source, dates, language, form and access status, and empty states that explain what was and was not searched, including when only similar spellings matched (D-09 fixed). Identifiers the catalogue does not hold are looked up at Open Library and shown as external records with their source link and coverage. Since M03-T05 a search page shows all of this and links each result to its work page; since M03-T07 the journey from a typed query to a live source record is tested end to end on the live-harvested catalogue (one work), and a source outage is shown as a partial-source warning with check again. Not yet: external text search (identifiers only), quotations and full text (no text until M04), semantic queries and questions, excerpts, version-level results and an action to read (M04).",
+  },
+  "AX-043.03": {
+    tag: "M03-T07:",
+    note: T07,
+    merge: true,
+    paths: ["tools/m03/journey-e2e.ts", "packages/web/app/page.tsx"],
+    tests: ["packages/web/e2e/pages.test.ts"],
+    limitation:
+      "A diverse gold set and harness exist, and the M03 search has been evaluated once against it (all founder gates pass; topic and absent queries weak). Click-through to an accessible source is checked once, live, for one gold work (its record answers HTTP 200), and the gate against counts without useful results is a tested release blocker (AX-106.03). Not yet: click-through measured across the gold set, source coverage (one source), human judges, real user queries.",
+  },
+  "AX-042.02": {
+    tag: "M03-T07:",
+    note: T07,
+    merge: true,
+    paths: ["packages/web/app/page.tsx"],
+    tests: ["packages/web/e2e/pages.test.ts", "packages/web/e2e/accessibility.test.ts"],
+    limitation:
+      "Implemented for one adapter: identifier queries mapped to the source's record endpoints, a latency budget, the source's approved rate and daily budget, normalised results, source attribution and local/external/cached labels, partial results with a coverage notice that never reads a failure as no results, a cache of permitted metadata honouring expiry and withdrawal. Since M03-T07 a source outage (HTTP 503 or a dropped connection, simulated) is shown in the UI as a partial-source warning with check again. Not yet: mapping text or filters to source queries, grouping duplicates across sources, ranking external results with local ones (listed separately), more than one source, an outage observed live. A first ISBN lookup usually exceeds the 2.5 s budget (D-10, mitigated by check again).",
+  },
+  "AX-106.03": {
+    tag: "M03-T07:",
+    note: T07,
+    paths: ["packages/web/app/page.tsx", "tools/m03/journey-e2e.ts"],
+    tests: ["packages/web/e2e/pages.test.ts"],
+    limitation:
+      "The release blocker against counts without results is tested: the search page shows a count of matches only above a non-empty result list whose work links answer, in every seeded state and on the live-harvested catalogue; M03's acceptance tests run on real permitted data (the M02 live capture) and basic search uses no AI. Not yet: a deployed environment (nothing is deployed), operation without the local PC, the check in a deployed release gate.",
+  },
+};
+
 // tasks.yaml: text insertion so untouched tasks keep their formatting.
 const TASKS_FILE = "engineering/tasks.yaml";
 let text = readFileSync(TASKS_FILE, "utf8");
@@ -411,7 +472,7 @@ const union = (a, b) => [...new Set([...a, ...b])];
 // task's evidence line and takes the later task's paths, tests and limitation.
 let n = 0;
 let expected = 0;
-for (const map of [LEDGER, LEDGER_T02, LEDGER_T04, LEDGER_T05, LEDGER_T06]) {
+for (const map of [LEDGER, LEDGER_T02, LEDGER_T04, LEDGER_T05, LEDGER_T06, LEDGER_T07]) {
   expected += Object.keys(map).length;
   for (const item of doc.get("entries").items) {
     const m = map[item.get("id")];
