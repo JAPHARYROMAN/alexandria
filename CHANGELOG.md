@@ -191,3 +191,6 @@ Newest last.
 - 25/25 mutation checks caught (two first-run survivors, a store that returns other bytes and a damaged object already under the key, led to two new tests). Full suite: PGlite 302 pass + 6 skipped; PostgreSQL 19.0 with the S3 server 334/334; web tests 30/30.
 - Ledger: AX-025.02 and AX-031.01 are PARTIALLY IMPLEMENTED (L3); AX-030.02 is PARTIALLY IMPLEMENTED (L1, schema only).
 - M04-T01 is BLOCKED: every Gutenberg policy page answered HTTP 503 (Retry-After 21600) from three vantage points on 2026-12-02; nothing else was requested (B-03; `verification/evidence/M04/gutenberg-policy-retrieval-2026-12-02.txt`).
+
+## 2026-12-02 — M04-T02 pushed; CI green
+- Founder-approved push of `5f46d9b`, `9e8d5f4` and `2e534cb` to `main`. CI run 46915723328 passed both jobs. The PostgreSQL job started the pinned Versity S3 Gateway and required `ALEXANDRIA_TEST_S3`, so the S3 tests ran in CI for the first time.

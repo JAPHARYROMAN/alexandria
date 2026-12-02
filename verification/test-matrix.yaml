@@ -308,7 +308,7 @@ tests:
   actual: "Contract 10/10 on the filesystem and 10/10 on the S3 server (plus wrong credentials → 403 with no secret in the error); artifact cases 11/11 on each store set, plus the append-only fixity log and the database's record check. npm run verify exit 0 (core PGlite 302 pass + 6 skipped; web 30/30); npm run test:pg 334/334 on PostgreSQL 19.0 with the S3 server, none skipped. Mutations 25/25 caught (two first-run survivors led to two new tests)."
   evidence: verification/evidence/M04/storage-tests.txt; verification/evidence/M04/storage-mutation-checks.txt; architecture/decisions/ADR-009-artifact-storage.md
   reviewer: mutation checks (author-chosen, ad hoc); no independent review yet
-  limitations: "Synthetic bytes, no real artifact yet; local stores only (no cloud provider or second physical location until M05); Versity S3 Gateway stands in for S3; objects up to 64 MiB, held in memory; an unreferenced object can be left if the database transaction fails; no scheduled scan or alerting; CI not yet run for this commit."
+  limitations: "Synthetic bytes, no real artifact yet; local stores only (no cloud provider or second physical location until M05); Versity S3 Gateway stands in for S3; objects up to 64 MiB, held in memory; an unreferenced object can be left if the database transaction fails; no scheduled scan or alerting. CI green on 2e534cb (run 46915723328, both jobs; the PostgreSQL job ran the S3 server); CI job logs are not public, so the CI test counts are not recorded here."
 required_fields:
 - id
 - requirement_ids

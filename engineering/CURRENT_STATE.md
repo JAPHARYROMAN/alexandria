@@ -56,7 +56,7 @@ As of 2026-12-02: M01 complete (code at `ab7563f`); M02-T01 to T06 verified with
 - **M04-T02 (2026-12-02):** object store contract 10/10 on the filesystem and 10/10 on Versity S3 Gateway (wrong credentials → 403, no secret in the error). Artifact cases 11/11 on two filesystem stores and 11/11 on a filesystem primary with an S3 replica, plus the append-only fixity log and the database's record check. 25/25 mutation checks caught (two first-run survivors led to two new tests). `npm run verify` exit 0 (core PGlite 302 pass + 6 skipped; web tests 30/30); `npm run test:pg` with the S3 server 334/334 on PostgreSQL 19.0, none skipped (`verification/evidence/M04/storage-tests.txt`). CI now starts the S3 server in the PostgreSQL job. Synthetic bytes; local stores only.
 
 ## Version control
-- Git, branch `main`. Remote `origin` is a public GitHub repository; `main` was first pushed at `6d0a4e3` on 2026-12-01 and is pushed through `80506ab` (founder-approved pushes; CI green on `80506ab`, both jobs, run 46900742710, 2026-12-02). Later commits are local until the founder approves the next push.
+- Git, branch `main`. Remote `origin` is a public GitHub repository; `main` was first pushed at `6d0a4e3` on 2026-12-01 and is pushed through `2e534cb` (founder-approved pushes; CI green on `2e534cb`, both jobs, run 46915723328, 2026-12-02; the PostgreSQL job started the pinned S3 server and required `ALEXANDRIA_TEST_S3`, so the S3 tests ran there). Later commits are local until the founder approves the next push.
 
 ## Milestones
 | Milestone | Status |
