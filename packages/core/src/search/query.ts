@@ -8,7 +8,8 @@
 // the work, and trigram similarity of the name-normalised query to its creators. The score is a
 // fixed formula (scoreSql) chosen before the M03 benchmark ran; results are ordered by score, then
 // work id, and a cursor is the last (score, work id) seen, bound to the query and filters it came
-// from. Every result is a local catalogue record ("local"): federation is M03-T04.
+// from. Every result is a local catalogue record ("local"); other sources are asked by
+// federation.ts (M03-T04), which adds its own external results and coverage to this page.
 
 import { createHash } from "node:crypto";
 import { dateKey, keyYear } from "../catalogue/historical-date.ts";
@@ -93,8 +94,11 @@ export interface SearchExplanation {
   message: string;
   /** Matches of the query with no filters; set when the filters removed every match. */
   unfiltered_matches?: number;
-  /** M03-T02 searches the local catalogue only. */
-  federation: "not_queried";
+  /**
+   * Whether other sources were asked: "not_queried" by this local search (federation.ts sets
+   * "queried" when every applicable source answered, "partial" when one could not).
+   */
+  federation: "not_queried" | "queried" | "partial";
 }
 
 export interface SearchPage {
@@ -476,6 +480,9 @@ async function countOf(sql: Sql, cte: string, params: unknown[]): Promise<number
   return rows[0]?.n ?? 0;
 }
 
+/** The end of every local explanation; federation.ts replaces it with what each source said. */
+export const LOCAL_ONLY_TAIL = "Only this library's catalogue was searched; other sources were not queried.";
+
 function explain(
   n: Normalized,
   ids: string[],
@@ -484,7 +491,7 @@ function explain(
   notes: string[],
 ): SearchExplanation {
   const federation = "not_queried" as const;
-  const tail = "Only this library's catalogue was searched; other sources were not queried.";
+  const tail = LOCAL_ONLY_TAIL;
   if (paged)
     return { code: "end_of_results", message: "There are no more results for this query.", federation };
   if (unfiltered > 0)

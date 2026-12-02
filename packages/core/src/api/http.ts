@@ -7,6 +7,8 @@
 //       language, form, access_status and source take several values, repeated or comma-separated.
 //   GET /api/v1/health
 //
+// Search responses carry `partial_coverage`, per-source `coverage` and `external_results` (records at
+// other sources, never this library's works; federation.ts).
 // Every response is JSON with `correlation_id`; errors are {error: {code, message, field?}}. The
 // request log records method, path, status, time and correlation id, never the query string.
 
@@ -14,13 +16,8 @@ import { randomUUID } from "node:crypto";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import type { Database } from "../platform/db.ts";
 import { SEARCH_INDEX_VERSION } from "../search/documents.ts";
-import {
-  SEARCH_API_VERSION,
-  SearchError,
-  type SearchFilters,
-  type SearchRequest,
-  search,
-} from "../search/query.ts";
+import { type Federation, federatedSearch } from "../search/federation.ts";
+import { SEARCH_API_VERSION, SearchError, type SearchFilters, type SearchRequest } from "../search/query.ts";
 
 export type ApiErrorCode =
   | "invalid_query"
@@ -67,6 +64,11 @@ export interface ApiOptions {
   db: Database;
   /** One entry per request; defaults to a JSON line on stdout. */
   log?: (entry: RequestLogEntry) => void;
+  /**
+   * Sources asked when an identifier is not held locally (M03-T04). Absent or null: only this
+   * library's catalogue is searched, and responses carry an empty coverage list.
+   */
+  federation?: Federation | null;
 }
 
 /** A caller's correlation id is kept when it is a plain token; otherwise a new one is made. */
@@ -155,7 +157,11 @@ export function createApiHandler(options: ApiOptions) {
       const route = url.pathname.replace(/\/+$/, "");
       const routes: Record<string, () => Promise<unknown>> = {
         "/api/v1/search": async () => ({
-          ...(await search(options.db, parseSearchParams(url.searchParams))),
+          ...(await federatedSearch(
+            options.db,
+            parseSearchParams(url.searchParams),
+            options.federation ?? null,
+          )),
           correlation_id: correlationId,
         }),
         "/api/v1/health": async () => {
