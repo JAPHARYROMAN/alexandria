@@ -264,6 +264,15 @@ tests:
   evidence: verification/evidence/M03/federation.txt; verification/evidence/M03/federation-live.json; verification/evidence/M03/federation-live.txt
   reviewer: mutation checks (author-chosen, ad hoc); no independent review yet
   limitations: One source; identifiers only; external results listed apart from local ones; one live run of five queries; a first ISBN lookup usually exceeds the budget (D-10).
+- id: M03-V05
+  requirement_ids: [AX-024.02, AX-065.02, AX-065.03, AX-043.01]
+  fixture: the web app's production build (next start) in front of the real core API on a database seeded through the real harvest (RECORDED Open Library incunabula cohort), catalogue and rights code; RECORDED Open Library answers for federation (one served 900 ms late); a fault proxy injecting HTTP 503, dropped connections and unreadable bodies; screenshots on the M03 working set with federation off
+  command: npm run test:web (PGlite and DATABASE_URL=postgres://postgres@127.0.0.1:55432/postgres); node --test packages/core/test/catalogue/passport.test.ts packages/core/test/search/query.test.ts; npm run check:no-mock; npm run verify; npm run test:pg; node tools/m03/mutation-check-t05.mjs; DATABASE_URL=…/alexandria_m03_working node tools/m03/web-screenshots.ts verification/evidence/M03/screenshots
+  expected: Search and work pages render real database records with no hardcoded results (grep gate in CI); empty, partial-source, error and no-results states each have a test; screenshots at 375, 768 and 1440 px stored and labelled visual evidence only
+  actual: "npm run verify exit 0 (typecheck core and web, lint, no-mock gate: 9 app files clean, 9 planted variants caught; core PGlite 253 pass + 5 skipped; web build; web state tests 13/13). npm run test:pg exit 0: 259/259 on PostgreSQL 19.0; web state tests 13/13 on PostgreSQL 19.0. Passport and query tests pass on both. Mutations 25/25 caught. One earlier verify run failed a T04 timing test under parallel load (D-12). 12 screenshots taken and inspected."
+  evidence: verification/evidence/M03/web.txt; verification/evidence/M03/web-mutation-checks.txt; verification/evidence/M03/screenshots/README.md; verification/evidence/M03/screenshots/manifest.json
+  reviewer: mutation checks (author-chosen, ad hoc); no independent review yet
+  limitations: A missing work's 404 body needs JavaScript (D-11); design tokens are a draft; no loading or offline state; accessibility not checked (M03-T06); no deployed environment.
 required_fields:
 - id
 - requirement_ids

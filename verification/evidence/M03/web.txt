@@ -1,0 +1,133 @@
+M03-T05 web app: search and work pages
+Date: 2026-12-02 (UTC). Tree: HEAD 6209c2c plus the T05 work, committed after these runs with no
+source change after the final verification.
+Founder decisions applied: Next.js and React installed with exact pins and a lockfile, Playwright
+for screenshots (M03 start); D-10 handled by a "check again" action in the UI (2026-12-02).
+
+1. What was built
+   packages/web (ADR-008): Next.js 16.4.6, React/React DOM 19.3.1, pinned exactly; Playwright 1.65.2
+     (dev). The app reads only the core API (ALEXANDRIA_API_URL): GET /api/v1/search and
+     GET /api/v1/works/{id}. Pages render on the server for each request (force-dynamic,
+     cache no-store); app code imports only types from packages/core. Next.js telemetry is off for
+     every run (packages/web/next-cli.mjs; `next telemetry status` reports Disabled).
+   Search page (app/page.tsx):
+     - Form with filters (language, years, access) inside a <search> landmark.
+     - Results: title linked to the work page, creators, years, languages, form, access label and
+       match label ("Similar spelling" for approximate matches). Each result links the work's own
+       source record and counts its edition records ("N edition records", linking to the work
+       page's provenance table).
+     - The API's explanation as a notice (no results, identifier not held, approximate only).
+     - Coverage: when coverage is partial and there is no explanation, the message of each source
+       that was not fully asked; for a timed-out source, "Check {source} again", a link that repeats
+       the same search (founder decision on D-10).
+     - External results in their own section: "Not held by this library", record kind, date,
+       languages, publishers, source and id, retrieval time ("by an earlier lookup" from the cache).
+     - Errors: an unreachable API, an error status or an unreadable answer is "The search is
+       unavailable right now … This is not the same as there being no results", with the
+       correlation id and Try again; a refused search shows the API's message and Start again.
+   Work page (app/works/[id]/page.tsx) and the Knowledge Passport subset:
+     - core catalogue/passport.ts (passport_version 1), served by GET /api/v1/works/{id}: built in a
+       read-only transaction from the work's search document (so field-level rights apply), its
+       source records (retrieval time, SHA-256 of the bytes received, connector version, state),
+       domains, current (not superseded) assessments, preservation priority and rights evaluated
+       for every action. Each optional field is {status: "known", value} or {status: unknown |
+       not_assessed | not_held | not_yet_available, note}. Content hashes are not_held; related
+       works and citations are not_yet_available. Raw payloads and withheld editions never appear.
+     - A merged work answers 404 with moved_to; the page links to the survivor. Unknown, invalid
+       and unindexable ids are 404 (notFound()).
+   Search API additions (search/query.ts): explanation code approximate_only when no result on the
+     page is an identifier or full-text match (D-09 fixed; results and ranking unchanged); each
+     result source carries source_name and record_kind.
+   Design tokens (app/globals.css): DRAFT, pending founder approval of the brand identity (Doc VI).
+     Warm ivory, ink navy, restrained gold; system font stacks; 4 px spacing; focus ring; reduced
+     motion. Contrast is computed in M03-T06, not assumed here.
+
+2. Acceptance 1: real database records, no hardcoded results
+   - The web state tests seed a database through the real harvest (RECORDED Open Library
+     incunabula cohort, M02 fixtures), createWork/createEdition and reviewer rights grants, run the
+     real core API in front of it, and compare each page with the API's own answer for the same
+     request: one result item per API result, every work link and source link, every source
+     record's SHA-256 on the work page.
+   - Gate tools/check-no-mock-data.mjs (npm run check:no-mock; in npm run verify and the CI verify
+     job) scans packages/web/app, packages/web/lib and next.config.mjs. It fails on made-up-data
+     words (mock, sample, lorem, fake, dummy, stub, seed and their forms, also inside identifiers),
+     fixture or test imports, data-file imports and literal arrays of records, and on finding no
+     files at all. Result: 9 app files scanned, nothing found (exit 0).
+   - Gate check with planted files (each in a temporary root): `const results = [{ title: … }]`,
+     a fixture import, a .json import, a "sample results" comment, MOCK_WORK, mockResults,
+     fakeWorks, `export const works = [ {`, SampleData: all 9 exit 1; an empty root exits 1.
+
+3. Acceptance 2: each state has a test (packages/web/e2e/pages.test.ts, 13 tests)
+   Setup (harness.ts): `next start` on the production build → a fault proxy → the core API →
+   PGlite or PostgreSQL. Federation uses RECORDED Open Library answers; one identifier can be made
+   to answer 900 ms late against a 600 ms budget. Faults: HTTP 503 with a correlation id, a
+   dropped connection, an unreadable 200 body.
+     ✔ with no query the search page shows the form and nothing else
+     ✔ results are the API's records for the query, linked to their work pages and sources
+     ✔ no results is an explanation from the API, not an empty list or an error
+     ✔ when every result is only a similar spelling the page says so (D-09)
+     ✔ a source that answers too late is named, and checking again shows its late answer (D-10)
+     ✔ an API that fails, drops the connection or answers garbage is an error, never 'no results'
+     ✔ a search the API refuses says why and offers to start again
+     ✔ a work page shows the passport: known fields, editions, provenance, rights, nothing withheld
+     ✔ a harvested work's page lists every edition and each source record's retrieval and hash
+     ✔ a work with little recorded shows each missing field as unknown, with the reason
+     ✔ an address that matches no page is a 404 with the not-found page in the HTML
+     ✔ an unknown, invalid or unindexable work is not found; a merged work points to its survivor
+     ✔ a work page whose API fails says the record is unavailable, not that it does not exist
+   PGlite: 13/13 (npm run test:web inside npm run verify, exit 0).
+   PostgreSQL 19.0 (DATABASE_URL=postgres://postgres@127.0.0.1:55432/postgres): 13/13, exit 0.
+   Core: passport.test.ts 4/4 (harvested passport, controlled work with a domain, a revised
+   assessment and a withheld edition, bare work with explicit unknowns, hidden / nonexistent /
+   invalid / merged ids, and the HTTP route); query.test.ts 10/10 with the approximate_only,
+   source_name and record_kind checks.
+
+4. Acceptance 3: screenshots (verification/evidence/M03/screenshots/, VISUAL EVIDENCE ONLY)
+   tools/m03/web-screenshots.ts on the M03 working set (997 works), federation off, production
+   build, Chromium 159.0.8154.6 via Playwright, full page: empty search, results for "principia",
+   approximate-only results for "canterbery tales", and the first result's work page (Principia
+   ethica), each at 375×812, 768×1024 and 1440×900. manifest.json records the hashes and each page's
+   width; the tool fails when a page is wider than its viewport. I looked at earlier sets and
+   changed three things before the final screenshots:
+   - The 375 px results page was 11,920 px tall: every edition record was listed as a source link.
+     Results now link the work's record and count edition records: 5,704 px.
+   - The work page was 905 px wide at 375 px and 913 px at 768 px: grid items kept their
+     min-content width, so the provenance table widened the whole page. Grid items may now shrink
+     (the table scrolls in its own box; long values wrap). The width check, added then, failed on
+     the old build and passes on all 12 final pages.
+   - The empty page's hint said identifiers "are" looked up at Open Library, untrue with federation
+     off; it now says "may be".
+
+5. Mutation checks (verification/evidence/M03/web-mutation-checks.txt)
+   tools/m03/mutation-check-t05.mjs: 25/25 caught on PGlite: 12 core mutants (passport fields,
+   rights, hashes, retrieval time, unknowns, superseded assessments, id validation, the route's
+   moved_to and parameter check, approximate_only, source_name, record_kind) and 13 web mutants,
+   each rebuilt and run against the web state tests (failures shown as no results or success,
+   every failure called invalid, check-again link, explanation, external results and their
+   label, edition records listed, blank missing fields, provenance hash, merged and failing work
+   pages, filters not forwarded). Earlier runs found one survivor and one pattern that was not
+   applied; both closed (details in the file).
+
+6. Full verification (2026-12-02)
+   npm run verify: exit 0, run again after the last change (the CSS width fix in §4). Typecheck (core and web), lint, no-mock gate, core suite PGlite 253 pass
+     + 5 skipped (258), web build, web state tests 13/13.
+   An earlier `npm run verify` on the same code failed 1 test: T04's "a blocked source … within
+     the budget" measured "HTTP answered in 717 ms" against its 700 ms bound while the suite's
+     files ran in parallel. The file alone passed 3/3 and the next full run passed. Recorded as
+     D-12 (open, low); the T04 threshold was not changed in T05.
+   npm run test:pg: exit 0, 259/259 on PostgreSQL 19.0.
+
+7. Findings
+   - D-11 (open, low): Next.js 16.4.6 answers notFound() with HTTP 404 and an empty HTML shell; the
+     not-found text is in the React payload and drawn by the browser. Reproduced with a one-line
+     page that only calls notFound(), with and without force-dynamic, generateMetadata and a
+     segment not-found.tsx. Without JavaScript a missing work's page is blank; the status, noindex
+     and the text in the response are correct and tested.
+   - D-12 (open, low): see §6.
+   - The search API now returns record_kind on result sources (additive to API v1).
+
+8. Limitations
+   No loading or offline state; nothing restricted to show; no reading or access actions (M04);
+   accessibility not checked (M03-T06); design tokens are a draft; no deployed environment; the
+   screenshots and runs are on the development machine (Windows 11, Node 26.13.1); mutation checks
+   ad hoc on PGlite; one source.

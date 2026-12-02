@@ -1,0 +1,461 @@
+/*
+ * ALEXANDRIA design tokens: DRAFT (M03-T05).
+ * Pending founder approval of the brand identity (Doc VI: "Obtain founder approval of identity
+ * before freezing brand tokens"). Doc VI proposes warm ivory, ink navy and restrained gold; a serif
+ * display face and a legible sans-serif interface face with multilingual fallbacks; a 4 px spacing
+ * base. Values here are a first proposal. Contrast is computed in M03-T06, not assumed.
+ * No web fonts are downloaded: system font stacks only (fast on slow connections, no third party).
+ */
+:root {
+  /* Colour (semantic) */
+  --color-surface: #fbf7ee; /* warm ivory */
+  --color-surface-raised: #ffffff;
+  --color-surface-sunken: #f3ecdc;
+  --color-ink: #1b2a41; /* ink navy: body text */
+  --color-ink-muted: #4a5568;
+  --color-accent: #7a5c12; /* restrained gold, darkened for text use */
+  --color-accent-soft: #efe3c2;
+  --color-border: #d9cfb8;
+  --color-link: #1f3f73;
+  --color-notice: #fff6dc;
+  --color-notice-border: #c9a64a;
+  --color-error: #8b1e1e;
+  --color-error-surface: #fbeaea;
+  --color-focus: #1b2a41;
+
+  /* Typography */
+  --font-display:
+    "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Noto Serif",
+    "Times New Roman", serif;
+  --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-md: 1.0625rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.625rem;
+  --text-2xl: 2.25rem;
+  --leading-body: 1.6;
+  --leading-tight: 1.25;
+
+  /* Spacing (4 px base) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+
+  /* Borders, focus, motion */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --border-width: 1px;
+  --focus-ring: 3px solid var(--color-focus);
+  --focus-offset: 2px;
+  --motion-fast: 120ms;
+  --measure: 72ch;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-fast: 0ms;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-family: var(--font-ui);
+  font-size: var(--text-md);
+  line-height: var(--leading-body);
+}
+
+a {
+  color: var(--color-link);
+  text-underline-offset: 0.15em;
+}
+
+a:hover {
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  line-height: var(--leading-tight);
+  font-weight: 600;
+}
+
+.skip-link {
+  position: absolute;
+  left: var(--space-4);
+  top: -3rem;
+  background: var(--color-surface-raised);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-sm);
+}
+
+.skip-link:focus {
+  top: var(--space-2);
+}
+
+.site-header {
+  border-bottom: var(--border-width) solid var(--color-border);
+  padding: var(--space-4) var(--space-6);
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+
+.wordmark {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  letter-spacing: 0.06em;
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.site-header p {
+  margin: 0;
+  color: var(--color-ink-muted);
+  font-size: var(--text-sm);
+}
+
+main {
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-6) var(--space-12);
+}
+
+.site-footer {
+  border-top: var(--border-width) solid var(--color-border);
+  padding: var(--space-6);
+  color: var(--color-ink-muted);
+  font-size: var(--text-xs);
+}
+
+.site-footer p {
+  max-width: var(--measure);
+  margin: 0 auto;
+}
+
+/* Search form */
+.search-form {
+  display: grid;
+  gap: var(--space-3);
+  margin-bottom: var(--space-8);
+}
+
+.search-form label {
+  font-weight: 600;
+}
+
+.search-row {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+input,
+select,
+button {
+  font: inherit;
+  color: inherit;
+}
+
+input[type="search"],
+input[type="text"],
+input[type="number"],
+select {
+  border: var(--border-width) solid var(--color-ink-muted);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-raised);
+  padding: var(--space-2) var(--space-3);
+  min-height: 2.75rem;
+}
+
+input[type="search"] {
+  flex: 1 1 16rem;
+  font-size: var(--text-lg);
+}
+
+button,
+.button {
+  border: var(--border-width) solid var(--color-ink);
+  background: var(--color-ink);
+  color: var(--color-surface);
+  border-radius: var(--radius-sm);
+  padding: var(--space-2) var(--space-6);
+  min-height: 2.75rem;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+}
+
+.button-secondary {
+  background: var(--color-surface-raised);
+  color: var(--color-ink);
+}
+
+details.filters {
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface-raised);
+}
+
+details.filters summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.filter-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}
+
+.filter-grid label {
+  display: grid;
+  gap: var(--space-1);
+  font-weight: 400;
+  font-size: var(--text-sm);
+}
+
+.hint {
+  color: var(--color-ink-muted);
+  font-size: var(--text-sm);
+}
+
+/* Declared before the notice rules so that no later, less specific "p" rule overrides them. */
+.result p {
+  margin: 0;
+}
+
+/* Notices and states */
+.notice {
+  border: var(--border-width) solid var(--color-notice-border);
+  background: var(--color-notice);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+  margin: var(--space-4) 0;
+}
+
+.notice p {
+  margin: 0 0 var(--space-2);
+}
+
+.notice p:last-child {
+  margin-bottom: 0;
+}
+
+.notice-quiet {
+  border-color: var(--color-border);
+  background: var(--color-surface-sunken);
+  font-size: var(--text-sm);
+}
+
+.notice-error {
+  border-color: var(--color-error);
+  background: var(--color-error-surface);
+}
+
+.notice-error h2 {
+  color: var(--color-error);
+  margin-top: 0;
+}
+
+.notice ul {
+  margin: 0;
+  padding-left: var(--space-6);
+}
+
+/* Results */
+.result-count {
+  color: var(--color-ink-muted);
+  font-size: var(--text-sm);
+}
+
+.results {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: var(--space-4);
+}
+
+.result {
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+  padding: var(--space-4);
+}
+
+.result h3 {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-lg);
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  color: var(--color-ink-muted);
+  font-size: var(--text-sm);
+  margin-top: var(--space-2);
+}
+
+.label {
+  display: inline-block;
+  font-size: var(--text-xs);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 0 var(--space-2);
+  background: var(--color-surface-sunken);
+  color: var(--color-ink);
+}
+
+.label-accent {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
+
+.external {
+  margin-top: var(--space-8);
+}
+
+.pager {
+  margin-top: var(--space-6);
+}
+
+/* Work page */
+.work-title {
+  font-size: var(--text-2xl);
+  margin: 0 0 var(--space-2);
+}
+
+.byline {
+  font-size: var(--text-lg);
+  margin: 0 0 var(--space-6);
+}
+
+.passport {
+  display: grid;
+  gap: var(--space-8);
+}
+
+.passport section h2 {
+  font-size: var(--text-xl);
+  border-bottom: var(--border-width) solid var(--color-border);
+  padding-bottom: var(--space-1);
+}
+
+dl.fields {
+  display: grid;
+  grid-template-columns: minmax(9rem, 14rem) 1fr;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+}
+
+dl.fields dt {
+  font-weight: 600;
+}
+
+dl.fields dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.missing {
+  color: var(--color-ink-muted);
+  font-style: italic;
+}
+
+.hash {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: var(--text-sm);
+}
+
+th,
+td {
+  text-align: left;
+  padding: var(--space-2);
+  border-bottom: var(--border-width) solid var(--color-border);
+  vertical-align: top;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+.editions {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: var(--space-4);
+}
+
+@media (max-width: 40rem) {
+  main {
+    padding: var(--space-6) var(--space-4) var(--space-12);
+  }
+
+  dl.fields {
+    grid-template-columns: 1fr;
+    gap: 0 var(--space-4);
+  }
+
+  dl.fields dd {
+    margin-bottom: var(--space-3);
+  }
+
+  .work-title {
+    font-size: var(--text-xl);
+  }
+}
+
+ul.plain {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+/* Grid items default to min-width: auto, so a wide table or an unbroken identifier would widen the
+   whole page on a phone. Let them shrink; wide content scrolls in .table-scroll or wraps instead. */
+.passport > *,
+.editions > *,
+.results > * {
+  min-width: 0;
+}
+
+.hash,
+dl.fields dd {
+  overflow-wrap: anywhere;
+}

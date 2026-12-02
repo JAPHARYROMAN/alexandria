@@ -615,3 +615,37 @@ Template: assignment, commit, requirements, changed paths, commands, results, ma
 - M03-T05: the Next.js web app over this API (show external results, partial coverage, D-09 and D-10 states).
 
 **Founder decision after T04 (2026-12-02):** D-10 is handled in the UI: "Check again in UI". The 2.5 s budget and the approved rate stay. T05 shows a "check again" action for a source with status `timed_out`; asking again joins the lookup still running or is answered from the cache.
+
+## 2026-12-02 — M03-T05 web app: search and work pages (Chief Engineering Agent)
+
+**Assignment**
+- M03-T05, after the founder's "Start T05". Includes the founder's D-10 decision (a "check again" action) and the D-09 notice.
+
+**Commits**
+- One local commit with the code, tests, evidence and records. Not pushed; origin is at `6209c2c`.
+
+**What was built**
+- `packages/web`: a Next.js 16.4.6 app (pinned exactly with React 19.3.1, as approved; ADR-008). It is a client of the core API and renders on the server. Next.js telemetry is switched off for every run.
+- Search page: filters, results with source and access labels, the API's explanation, per-source coverage, "Check Open Library again" for a source that timed out, external results in their own section marked "Not held by this library", paging, and error states that never read as "no results".
+- Work page: a Knowledge Passport subset from the new `GET /api/v1/works/{id}`: about the work, editions, sources with retrieval time and SHA-256, rights per action, assessments and links. Every missing field says why (Unknown, Not assessed, Not held, Not available yet).
+- API additions: the `approximate_only` explanation (D-09 fixed, ranking unchanged), and `source_name` and `record_kind` on each result source.
+- Gates: a no-mock-data check of the app code, and web state tests against the production build, in `npm run verify` and in both CI jobs.
+
+**Results**
+- Web state tests 13/13 on PGlite and PostgreSQL 19.0; 25/25 mutation checks caught. Full suite: PGlite 253 pass + 5 skipped (an earlier full run failed one T04 timing test under parallel load, 717 ms against 700 ms; D-12, open); PostgreSQL 19.0 259/259; web state tests 13/13 on both.
+- 12 screenshots (375, 768 and 1440 px) on the working set, visual evidence only: `verification/evidence/M03/screenshots/`.
+
+**Interpretations the founder should know**
+- **Design tokens are a DRAFT** (ivory, ink navy, restrained gold, system fonts). They need your approval of the brand identity before they are frozen (Doc VI). The screenshots show them.
+- **D-11 (open, low): a missing work's 404 page needs JavaScript.** Next.js 16.4.6 answers 404 correctly but sends an empty HTML body for `notFound()` and draws the text in the browser; I reproduced it with a one-line page. Fix options are in KNOWN_DEFECTS; to be decided with T06 (accessibility).
+- **Search results count edition records instead of listing them.** A work with 20 editions showed 20 source links per result and made a phone page 11,920 px tall. Each result now links the work's own source record and says "N edition records", linking to the work page's provenance table.
+- **Phones: the work page no longer scrolls sideways.** The screenshots showed it 905 px wide at 375 px (the provenance table stretched the page). Fixed in CSS; the screenshot tool now fails if any page is wider than its viewport.
+- **Text searches show a quiet note** that Open Library is not searched by text (your decision), styled as a notice, not as an error.
+
+**Know this**
+- Run the API, then the web app: `ALEXANDRIA_API_URL=http://127.0.0.1:8787 npm run start -w @alexandria/web` after `npm run build:web`.
+- `npm run test:web` builds the app and starts its own API and database; it needs no running services.
+- Screenshots: `tools/m03/web-screenshots.ts` (federation off, so nothing leaves the machine).
+
+**Next**
+- M03-T06: accessibility (axe scan, keyboard journey, computed contrast of the draft tokens), and the D-11 decision.

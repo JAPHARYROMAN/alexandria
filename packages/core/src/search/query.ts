@@ -82,7 +82,16 @@ export interface SearchResult {
   access_status: SearchDocument["accessStatus"];
   /** Always "local" here: a catalogue record held by this library (metadata only, no content). */
   result_kind: "local";
-  sources: Array<{ source_id: string; external_id: string; url: string | null; retrieved_at: string | null }>;
+  sources: Array<{
+    source_id: string;
+    /** The source's name in the registry. */
+    source_name: string;
+    external_id: string;
+    /** "work" or "edition": which of the source's records this is. */
+    record_kind: string;
+    url: string | null;
+    retrieved_at: string | null;
+  }>;
   /** When the most recent source record of this work was retrieved from its source. */
   retrieved_at: string | null;
   match: { kind: MatchKind; identifier?: string };
@@ -90,7 +99,11 @@ export interface SearchResult {
 }
 
 export interface SearchExplanation {
-  code: "no_match" | "identifier_not_held" | "filtered_out" | "end_of_results";
+  /**
+   * approximate_only: there are results, but none matched the words or the identifier; every one is
+   * a similar spelling or title (trigram). The other codes mean this page has no results.
+   */
+  code: "no_match" | "identifier_not_held" | "filtered_out" | "end_of_results" | "approximate_only";
   message: string;
   /** Matches of the query with no filters; set when the filters removed every match. */
   unfiltered_matches?: number;
@@ -325,6 +338,8 @@ interface Row {
   kind: MatchKind;
   matched: string | null;
   total: number;
+  /** Matches (after filters) that are identifier or full-text matches, not approximate ones. */
+  exact: number;
 }
 
 /** The filter conditions as SQL, numbering their parameters from `first`. */
@@ -382,11 +397,23 @@ async function retrievedAt(sql: Sql, docs: SearchDocument[]): Promise<Map<string
   return new Map(rows.map((r) => [r.k, new Date(r.at).toISOString()]));
 }
 
-function toResult(r: Row, seen: Map<string, string>): SearchResult {
+async function sourceNames(sql: Sql, docs: SearchDocument[]): Promise<Map<string, string>> {
+  const ids = [...new Set(docs.flatMap((d) => d.sources.map((s) => s.sourceId)))];
+  if (ids.length === 0) return new Map();
+  const { rows } = await sql.query<{ id: string; name: string }>(
+    "select id, name from source where id = any($1::text[])",
+    [ids],
+  );
+  return new Map(rows.map((r) => [r.id, r.name]));
+}
+
+function toResult(r: Row, seen: Map<string, string>, names: Map<string, string>): SearchResult {
   const d = r.document;
   const sources = d.sources.map((s) => ({
     source_id: s.sourceId,
+    source_name: names.get(s.sourceId) ?? s.sourceId,
     external_id: s.externalId,
+    record_kind: s.recordKind,
     url: s.url,
     retrieved_at: seen.get(`${s.sourceId} ${s.externalId}`) ?? null,
   }));
@@ -436,8 +463,11 @@ export async function search(sql: Sql, req: SearchRequest): Promise<SearchPage> 
     }
     params.push(n.limit + 1);
     const { rows } = await tx.query<Row>(
-      `with m as (${filtered}), counted as (select m.*, count(*) over ()::int as total from m)
-       select work_id::text, document, access_status, score::text as score, kind, matched, total
+      `with m as (${filtered}),
+            counted as (select m.*, count(*) over ()::int as total,
+                               (count(*) filter (where kind <> 'approximate') over ())::int as exact
+                          from m)
+       select work_id::text, document, access_status, score::text as score, kind, matched, total, exact
          from counted ${page}
         order by score desc, work_id
         limit $${params.length}`,
@@ -449,11 +479,26 @@ export async function search(sql: Sql, req: SearchRequest): Promise<SearchPage> 
       tx,
       shown.map((r) => r.document),
     );
+    const names = await sourceNames(
+      tx,
+      shown.map((r) => r.document),
+    );
     const last = shown.at(-1);
     const next =
       rows.length > n.limit && last ? encodeCursor(hash, { score: last.score, workId: last.work_id }) : null;
 
     let explanation: SearchExplanation | null = null;
+    if (shown.length > 0 && rows[0]?.exact === 0) {
+      const what =
+        total === 1
+          ? "the result is a similar spelling or title"
+          : `all ${total} results are similar spellings or titles`;
+      explanation = {
+        code: "approximate_only",
+        message: `Nothing in the catalogue matches "${n.q}" exactly; ${what}. ${LOCAL_ONLY_TAIL}`,
+        federation: "not_queried",
+      };
+    }
     if (shown.length === 0) {
       const unfiltered = f.where.length > 0 ? await countOf(tx, m.cte, m.params) : 0;
       explanation = explain(n, ids, unfiltered, position !== null, interpreted.notes);
@@ -467,7 +512,7 @@ export async function search(sql: Sql, req: SearchRequest): Promise<SearchPage> 
         identifiers: ids,
         notes: interpreted.notes,
       },
-      results: shown.map((r) => toResult(r, seen)),
+      results: shown.map((r) => toResult(r, seen, names)),
       total_matches: total,
       next_cursor: next,
       explanation,

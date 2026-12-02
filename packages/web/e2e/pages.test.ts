@@ -1,0 +1,224 @@
+// M03-T05 acceptance: the search and work pages render real catalogue records, and each state
+// (empty, results, no results, approximate only, partial source, external results, error) is shown
+// as itself. See harness.ts for the setup and where the data comes from.
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { after, before, test } from "node:test";
+import type { FederatedPage } from "../../core/src/search/federation.ts";
+import { apiJson, BUDGET_MS, links, linksNamed, page, type Site, SLOW_MS, startSite } from "./harness.ts";
+
+const PRINCIPIA_ISBN13 = "9780520009288"; // recorded: an Open Library edition this library does not hold
+
+let site: Site;
+
+before(async () => {
+  site = await startSite();
+});
+
+after(async () => {
+  await site?.close();
+});
+
+const search = (q: string, extra = "") => `/?${new URLSearchParams({ q })}${extra}`;
+
+test("with no query the search page shows the form and nothing else: no results, counts or errors", async () => {
+  const p = await page(site, "/");
+  assert.equal(p.status, 200);
+  assert.match(p.html, /<search>\s*<form[^>]*action="\/"/);
+  assert.match(p.text, /Enter a title, an author or an identifier/);
+  assert.doesNotMatch(p.text, /In this library|match|unavailable|could not/);
+  assert.doesNotMatch(p.html, /role="alert"/);
+});
+
+test("results are the API's records for the query, linked to their work pages and sources", async () => {
+  const p = await page(site, search("summa"));
+  const api = await apiJson<FederatedPage>(site, "/api/v1/search?q=summa");
+  assert.equal(p.status, 200);
+  assert.ok(api.results.length > 0);
+  assert.match(p.text, /In this library/);
+  assert.match(p.text, new RegExp(`${api.total_matches} works? match`));
+  const items = p.html.match(/<li class="result">/g) ?? [];
+  assert.equal(items.length, api.results.length, "one item per API result, no more");
+  const hrefs = links(p.html);
+  for (const r of api.results) {
+    assert.ok(hrefs.includes(`/works/${r.work_id}`), `link to ${r.title}`);
+    assert.ok(p.text.includes(r.title), r.title);
+    // The work's own source record is linked; its edition records are counted, and listed on the work page.
+    for (const s of r.sources) if (s.url && s.record_kind === "work") assert.ok(hrefs.includes(s.url), s.url);
+    const editions = r.sources.filter((s) => s.record_kind === "edition").length;
+    if (editions > 0 && r.sources.some((s) => s.record_kind === "work"))
+      assert.deepEqual(
+        linksNamed(p.html, new RegExp(`^${editions} edition records?$`)).filter((h) => h.includes(r.work_id)),
+        [`/works/${r.work_id}#sources-heading`],
+        r.title,
+      );
+  }
+  assert.match(p.text, /Source: Open Library OL15314568W ?, 2 edition records/);
+  assert.match(p.text, /Description only|Access not yet determined/);
+  assert.ok(api.results.some((r) => r.work_id === site.ids.harvested));
+});
+
+test("no results is an explanation from the API, not an empty list or an error", async () => {
+  const p = await page(site, search("qqxyzzy"));
+  const api = await apiJson<FederatedPage>(site, "/api/v1/search?q=qqxyzzy");
+  assert.equal(p.status, 200);
+  assert.ok(api.explanation);
+  assert.ok(p.text.includes(api.explanation.message), api.explanation.message);
+  assert.doesNotMatch(p.text, /In this library|unavailable/);
+  assert.doesNotMatch(p.html, /role="alert"/);
+});
+
+test("when every result is only a similar spelling the page says so (D-09)", async () => {
+  const p = await page(site, search("bleek house"));
+  assert.match(p.text, /Nothing in the catalogue matches "bleek house" exactly; the result is a similar/);
+  assert.match(p.text, /Bleak House/);
+  assert.match(p.text, /Similar spelling/);
+  const exact = await page(site, search("bleak house"));
+  assert.doesNotMatch(exact.text, /Nothing in the catalogue matches/);
+});
+
+test("a source that answers too late is named, and checking again shows its late answer (D-10)", async () => {
+  site.source.slow.add(PRINCIPIA_ISBN13);
+  try {
+    const p = await page(site, search(PRINCIPIA_ISBN13));
+    assert.equal(p.status, 200);
+    assert.ok(p.text.includes(`Open Library did not answer within ${BUDGET_MS} ms`));
+    assert.match(p.text, /Check Open Library again/);
+    const again = linksNamed(p.html, /^Check Open Library again$/);
+    assert.deepEqual(again, [search(PRINCIPIA_ISBN13)], "check again repeats the same search");
+    assert.doesNotMatch(p.text, /Found at other sources/);
+    assert.doesNotMatch(p.html, /role="alert"/, "a partial answer is not an error");
+    // The late answer arrives after the page was sent, and is cached.
+    await new Promise((r) => setTimeout(r, SLOW_MS - BUDGET_MS + 300));
+  } finally {
+    site.source.slow.delete(PRINCIPIA_ISBN13);
+  }
+
+  // Checking again shows the record the late answer brought, labelled as not held here.
+  const p = await page(site, search(PRINCIPIA_ISBN13));
+  assert.match(p.text, /Found at other sources/);
+  assert.match(p.text, /Principia: Vol\. 1 The Motion of Bodies/);
+  assert.match(p.text, /Not held by this library/);
+  assert.match(
+    p.text,
+    /At Open Library \(OL7708128M\), retrieved \d{4}-\d\d-\d\d \d\d:\d\d UTC by an earlier lookup/,
+  );
+  assert.ok(links(p.html).includes("https://openlibrary.org/books/OL7708128M"));
+  assert.doesNotMatch(p.text, /Check Open Library again|In this library/);
+});
+
+test("an API that fails, drops the connection or answers garbage is an error, never 'no results'", async () => {
+  for (const [fault, reference] of [
+    ["unavailable", "proxy-fault-0001"],
+    ["reset", null],
+    ["unreadable", "proxy-fault-0002"],
+  ] as const) {
+    site.fault = fault;
+    try {
+      const p = await page(site, search("principia", "&language=lat"));
+      assert.match(p.html, /role="alert"/, fault);
+      assert.match(p.text, /The search is unavailable right now/, fault);
+      assert.match(p.text, /This is not the same as there being no results/, fault);
+      assert.doesNotMatch(p.text, /In this library|injected/, `${fault}: no results and no internal detail`);
+      if (reference) assert.match(p.text, new RegExp(`Reference for reports: ${reference}`), fault);
+      else assert.doesNotMatch(p.text, /Reference for reports/, fault);
+      assert.ok(links(p.html).includes(search("principia", "&language=lat")), `${fault}: try again`);
+    } finally {
+      site.fault = "none";
+    }
+  }
+});
+
+test("a search the API refuses says why and offers to start again", async () => {
+  const p = await page(site, search("principia", "&published_from=soon"));
+  assert.match(p.html, /role="alert"/);
+  assert.match(p.text, /This search could not be run/);
+  assert.match(p.text, /published_from/);
+  assert.ok(links(p.html).includes(search("principia")), "start again keeps only the words");
+});
+
+test("a work page shows the passport: known fields, editions, provenance, rights, and nothing withheld", async () => {
+  const p = await page(site, `/works/${site.ids.controlled}`);
+  assert.equal(p.status, 200);
+  assert.match(p.text, /Tractatus de sphaera/);
+  assert.match(p.text, /Original title De sphaera mundi/);
+  assert.match(p.text, /Creators Johannes de Sacrobosco \(author\)/);
+  assert.match(p.text, /Created About 1230/);
+  assert.match(p.text, /Original language Latin/);
+  assert.match(p.text, /F\.02 /);
+  assert.match(p.text, /Sphaera mundi/);
+  assert.match(p.text, /Publisher Ratdolt/);
+  assert.match(p.text, /OCLC 12345678/);
+  assert.match(p.text, /Preservation priority High\. test: only early printed copy/);
+  assert.match(p.text, /Index its description Yes A recorded rights decision allows it/);
+  assert.match(p.text, /Share copies No Not allowed: the rights have not been determined/);
+  assert.match(p.text, /Related works Not available yet\./);
+  assert.match(p.text, /Citations Not available yet\./);
+  assert.match(p.text, /Content fingerprints Not held\./);
+  assert.match(p.text, /entered in this library directly/);
+  assert.doesNotMatch(p.html, /Withheld Sphaera|Secret Press/, "an edition without rights is absent");
+});
+
+test("a harvested work's page lists every edition and each source record's retrieval and hash", async () => {
+  const p = await page(site, `/works/${site.ids.harvested}`);
+  const { work } = await apiJson<{
+    work: { editions: unknown[]; sources: Array<{ record_sha256: string; external_id: string }> };
+  }>(site, `/api/v1/works/${site.ids.harvested}`);
+  assert.equal(p.status, 200);
+  assert.match(p.text, /Summa Theologica/);
+  const editionItems = p.html.match(/<li class="result">/g) ?? [];
+  assert.equal(editionItems.length, work.editions.length);
+  assert.ok(work.sources.length > 0);
+  for (const s of work.sources) {
+    assert.ok(p.text.includes(s.record_sha256), s.external_id);
+    assert.ok(p.text.includes(`Open Library ${s.external_id}`), s.external_id);
+  }
+  assert.ok(links(p.html).includes("https://openlibrary.org/works/OL15314568W"));
+});
+
+test("a work with little recorded shows each missing field as unknown, with the reason", async () => {
+  const p = await page(site, `/works/${site.ids.bare}`);
+  assert.equal(p.status, 200);
+  assert.match(p.text, /Anonymous fragment/);
+  assert.match(p.text, /Creators Unknown\. /);
+  assert.match(p.text, /Created Unknown\. The sources do not state a date\./);
+  assert.match(p.text, /Knowledge domains Not assessed\. /);
+  assert.match(p.text, /Preservation priority Not assessed\. /);
+  assert.match(p.text, /No editions are recorded for this work\./);
+  assert.doesNotMatch(p.html, /class="byline"/, "no byline is invented");
+});
+
+test("an address that matches no page is a 404 with the not-found page in the HTML", async () => {
+  const p = await page(site, "/no-such-page");
+  assert.equal(p.status, 404);
+  assert.match(p.text, /Not in this catalogue/);
+});
+
+test("an unknown, invalid or unindexable work is not found; a merged work points to its survivor", async () => {
+  for (const id of [randomUUID(), "not-a-work", site.ids.hidden]) {
+    const p = await page(site, `/works/${id}`);
+    assert.equal(p.status, 404, id);
+    assert.ok(p.html.includes('<meta name="robots" content="noindex"/>'), id);
+    // D-11: Next.js 16.4.6 sends the not-found UI for notFound() in the page's React payload, which
+    // the browser renders; the server HTML is an empty shell. The text must still be in the response.
+    assert.ok(p.html.includes("Not in this catalogue"), id);
+    assert.doesNotMatch(p.html, /Not indexable/, "the hidden work's title never appears");
+  }
+  const merged = await page(site, `/works/${site.ids.merged}`);
+  assert.match(merged.text, /This work has been merged/);
+  assert.ok(links(merged.html).includes(`/works/${site.ids.survivor}`));
+  assert.doesNotMatch(merged.text, /Merged duplicate/);
+});
+
+test("a work page whose API fails says the record is unavailable, not that it does not exist", async () => {
+  site.fault = "unavailable";
+  try {
+    const p = await page(site, `/works/${site.ids.controlled}`);
+    assert.match(p.html, /role="alert"/);
+    assert.match(p.text, /The work record is unavailable right now/);
+    assert.doesNotMatch(p.text, /Not in this catalogue|Tractatus/);
+    assert.ok(links(p.html).includes(`/works/${site.ids.controlled}`));
+  } finally {
+    site.fault = "none";
+  }
+});

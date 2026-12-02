@@ -244,6 +244,77 @@ const LEDGER_T04 = {
   },
 };
 
+TASKS["M03-T05"] = [
+  "VERIFIED WITHIN SCOPE",
+  [
+    "Web app (packages/web, ADR-008): Next.js 16.4.6 and React 19.3.1 pinned exactly (founder-approved install), validated with next build and next start; telemetry off through packages/web/next-cli.mjs; types checked by the repository's TypeScript 7.0.2. The app is a client of the core HTTP API (ALEXANDRIA_API_URL): pages render on the server per request and never read the database. Design tokens (app/globals.css) are a DRAFT pending founder approval of the brand identity (Doc VI); system font stacks, no web fonts.",
+    "Search page: query form with filters (language, years, access); results from GET /api/v1/search with a title link to the work page, creators, years, languages, form, access label and match label ('Similar spelling' for approximate matches), the work's source record linked and its edition records counted; the API's explanation shown (including approximate_only, D-09); per-source coverage when partial and 'Check {source} again' for a timed-out source (founder decision on D-10); external results in their own section labelled 'Not held by this library' with source link and retrieval time; next-page and back links; an error state that names an unavailable catalogue (never 'no results'), shows the correlation id and offers a retry; a refused search shows the API's reason.",
+    "Work page and Knowledge Passport subset (catalogue/passport.ts, GET /api/v1/works/{id}): generated from the work's search document (rights applied field by field), its source records (retrieval time, SHA-256 of the bytes received, connector version, state), domains, current assessments and rights evaluated for every action. Every optional field is known or missing with a reason (unknown, not assessed, not held, not available yet); raw payloads and withheld editions never appear. A merged work answers 404 with moved_to and the page links to the survivor; unknown, invalid and unindexable ids are 404.",
+    "Search API additions: explanation approximate_only when no result on the page is an identifier or full-text match (D-09 fixed, ranking unchanged); each result source carries source_name and record_kind.",
+    "Acceptance 1 (real records, no hardcoded results): the web state tests compare every rendered result and source hash with the API's answer for the same request, on a database seeded through the real harvest (RECORDED Open Library incunabula cohort), catalogue and rights code. tools/check-no-mock-data.mjs fails on made-up-data words, fixture or test imports, data-file imports or literal record arrays in app code (9 planted variants caught); it runs in npm run verify and CI.",
+    "Acceptance 2 (states): packages/web/e2e/pages.test.ts 13/13 on PGlite and PostgreSQL 19.0 against next start: empty, results, no results, approximate only, partial source (a source answering 900 ms late against a 600 ms budget) with check again then the external result from the cache, API 503 / dropped connection / unreadable body shown as errors, refused filter, work page known and unknown fields, unmatched address, unknown / invalid / unindexable / merged work, work page with the API down.",
+    "Acceptance 3 (screenshots): 12 full-page screenshots (empty, results, approximate only, work page; 375, 768 and 1440 px) from the production build on the M03 working set with federation off, with a manifest of hashes; labelled visual evidence only.",
+    "Mutation checks 25/25 caught (core passport, route and search additions; web states). Full suite: PGlite 253 pass + 5 skipped (an earlier full run failed one T04 timing test under parallel load, 717 ms against 700 ms; D-12, open); PostgreSQL 19.0 259/259; web state tests 13/13 on both.",
+    "Limitations: a missing work's 404 body is drawn by the browser (Next.js 16.4.6; D-11, open); design tokens are a draft; no loading or offline state; no reading or access actions (M04); accessibility not yet checked (M03-T06); no deployed environment; screenshots on the development machine only; mutation checks ad hoc on PGlite.",
+  ],
+  [
+    `${E}/web.txt`,
+    `${E}/web-mutation-checks.txt`,
+    `${E}/screenshots/README.md`,
+    `${E}/screenshots/manifest.json`,
+    "architecture/decisions/ADR-008-web-app-nextjs.md",
+  ],
+];
+
+const T05 =
+  "M03-T05: web app (packages/web, Next.js 16.4.6 pinned, ADR-008) with a search page and a work page showing a Knowledge Passport subset (catalogue/passport.ts, GET /api/v1/works/{id}) generated from normalised records with explicit missing fields; approximate_only explanation (D-09 fixed); check again for a timed-out source (D-10); web state tests 13/13 on PGlite and PostgreSQL 19.0 against the production build and the real API; no-mock gate in verify and CI; 25/25 mutation checks caught; 12 screenshots at 375/768/1440 px as visual evidence only (verification/evidence/M03/web.txt; D-11 open)";
+
+const LEDGER_T05 = {
+  "AX-024.02": {
+    tag: "M03-T05:",
+    note: T05,
+    paths: [
+      "packages/core/src/catalogue/passport.ts",
+      "packages/core/src/api/http.ts",
+      "packages/web/app/works/[id]/page.tsx",
+    ],
+    tests: ["packages/core/test/catalogue/passport.test.ts", "packages/web/e2e/pages.test.ts"],
+    limitation:
+      "Implemented as a subset for one work at a time, as a page and as JSON (GET /api/v1/works/{id}, passport_version 1): title, original title, creators, domains, form, original language, dates with precision, editions, source references with retrieval time and hash, rights per action for the work, identifiers, access status, assessments and preservation priority; every missing field says why. Not yet: rights per edition or artifact (only the work's), hashes of stored content (none is stored), related works and citations (marked not yet available), a public export format, contributor privacy rules beyond not exposing reviewer identities.",
+  },
+  "AX-065.02": {
+    tag: "M03-T05:",
+    note: T05,
+    paths: ["packages/web/app/globals.css", "packages/web/app/layout.tsx", "packages/web/app/ui.tsx"],
+    tests: ["packages/web/e2e/pages.test.ts"],
+    limitation:
+      "A first set of semantic tokens (colour, type, spacing, radius, focus ring, motion with reduced motion) and two surfaces (Search, Work/Passport); navigation exposes nothing else. The tokens are a DRAFT pending founder approval of the brand identity (Doc VI). Not yet: a component state catalogue, a keyboard interaction spec and accessibility verification (M03-T06), the other core surfaces.",
+  },
+  "AX-065.03": {
+    tag: "M03-T05:",
+    note: T05,
+    paths: [
+      "packages/web/app/page.tsx",
+      "packages/web/app/ui.tsx",
+      "packages/web/app/works/[id]/page.tsx",
+      "packages/web/app/error.tsx",
+      "packages/web/app/not-found.tsx",
+    ],
+    tests: ["packages/web/e2e/pages.test.ts"],
+    limitation:
+      "Source type, access and match kind are distinguished with a few labels (source name and record, 'Description only', 'Similar spelling', 'Not held by this library'); empty, no-results, approximate-only, partial-source, error and not-found states exist and are tested; page content is rendered on the server, without client JavaScript. Not yet: loading and offline states, a restricted state (nothing restricted is shown), generated summaries and evidence status (none exist), measurement on affordable phones or slow connections, accessibility checks (M03-T06). A missing work's 404 body needs JavaScript (D-11).",
+  },
+  "AX-043.01": {
+    tag: "M03-T05:",
+    note: T05,
+    merge: true,
+    paths: ["packages/web/app/page.tsx", "packages/core/src/search/query.ts"],
+    tests: ["packages/web/e2e/pages.test.ts"],
+    limitation:
+      "Implemented for permitted local records: exact titles, authors and identifiers, research filters (language, publication years, form, access status, source), results identifying the work, source, dates, language, form and access status, and empty states that explain what was and was not searched, including when only similar spellings matched (D-09 fixed). Identifiers the catalogue does not hold are looked up at Open Library and shown as external records with their source link and coverage. Since M03-T05 a search page shows all of this and links each result to its work page. Not yet: external text search (identifiers only), quotations and full text (no text until M04), semantic queries and questions, excerpts, version-level results and an action to read (M04).",
+  },
+};
+
 // tasks.yaml: text insertion so untouched tasks keep their formatting.
 const TASKS_FILE = "engineering/tasks.yaml";
 let text = readFileSync(TASKS_FILE, "utf8");
@@ -277,7 +348,7 @@ const union = (a, b) => [...new Set([...a, ...b])];
 // task's evidence line and takes the later task's paths, tests and limitation.
 let n = 0;
 let expected = 0;
-for (const map of [LEDGER, LEDGER_T02, LEDGER_T04]) {
+for (const map of [LEDGER, LEDGER_T02, LEDGER_T04, LEDGER_T05]) {
   expected += Object.keys(map).length;
   for (const item of doc.get("entries").items) {
     const m = map[item.get("id")];

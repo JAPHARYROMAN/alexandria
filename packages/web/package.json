@@ -1,0 +1,22 @@
+{
+  "name": "@alexandria/web",
+  "private": true,
+  "description": "ALEXANDRIA web app (M03-T05): search and work pages, a client of the core HTTP API",
+  "license": "UNLICENSED",
+  "type": "module",
+  "scripts": {
+    "dev": "node next-cli.mjs dev",
+    "build": "node next-cli.mjs build",
+    "start": "node next-cli.mjs start"
+  },
+  "dependencies": {
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "playwright": "1.65.2"
+  }
+}

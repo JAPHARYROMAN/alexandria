@@ -608,6 +608,23 @@ tasks:
   - Search and work pages render real database records. No hardcoded results (grep gate in CI for mock/sample data in app code).
   - Empty, partial-source, error and no-results states each have a test.
   - Screenshots are taken at 375, 768 and 1440 px and stored as evidence, labelled as visual evidence only.
+  status: VERIFIED WITHIN SCOPE
+  status_notes:
+  - "Web app (packages/web, ADR-008): Next.js 16.4.6 and React 19.3.1 pinned exactly (founder-approved install), validated with next build and next start; telemetry off through packages/web/next-cli.mjs; types checked by the repository's TypeScript 7.0.2. The app is a client of the core HTTP API (ALEXANDRIA_API_URL): pages render on the server per request and never read the database. Design tokens (app/globals.css) are a DRAFT pending founder approval of the brand identity (Doc VI); system font stacks, no web fonts."
+  - "Search page: query form with filters (language, years, access); results from GET /api/v1/search with a title link to the work page, creators, years, languages, form, access label and match label ('Similar spelling' for approximate matches), the work's source record linked and its edition records counted; the API's explanation shown (including approximate_only, D-09); per-source coverage when partial and 'Check {source} again' for a timed-out source (founder decision on D-10); external results in their own section labelled 'Not held by this library' with source link and retrieval time; next-page and back links; an error state that names an unavailable catalogue (never 'no results'), shows the correlation id and offers a retry; a refused search shows the API's reason."
+  - "Work page and Knowledge Passport subset (catalogue/passport.ts, GET /api/v1/works/{id}): generated from the work's search document (rights applied field by field), its source records (retrieval time, SHA-256 of the bytes received, connector version, state), domains, current assessments and rights evaluated for every action. Every optional field is known or missing with a reason (unknown, not assessed, not held, not available yet); raw payloads and withheld editions never appear. A merged work answers 404 with moved_to and the page links to the survivor; unknown, invalid and unindexable ids are 404."
+  - "Search API additions: explanation approximate_only when no result on the page is an identifier or full-text match (D-09 fixed, ranking unchanged); each result source carries source_name and record_kind."
+  - "Acceptance 1 (real records, no hardcoded results): the web state tests compare every rendered result and source hash with the API's answer for the same request, on a database seeded through the real harvest (RECORDED Open Library incunabula cohort), catalogue and rights code. tools/check-no-mock-data.mjs fails on made-up-data words, fixture or test imports, data-file imports or literal record arrays in app code (9 planted variants caught); it runs in npm run verify and CI."
+  - "Acceptance 2 (states): packages/web/e2e/pages.test.ts 13/13 on PGlite and PostgreSQL 19.0 against next start: empty, results, no results, approximate only, partial source (a source answering 900 ms late against a 600 ms budget) with check again then the external result from the cache, API 503 / dropped connection / unreadable body shown as errors, refused filter, work page known and unknown fields, unmatched address, unknown / invalid / unindexable / merged work, work page with the API down."
+  - "Acceptance 3 (screenshots): 12 full-page screenshots (empty, results, approximate only, work page; 375, 768 and 1440 px) from the production build on the M03 working set with federation off, with a manifest of hashes; labelled visual evidence only."
+  - "Mutation checks 25/25 caught (core passport, route and search additions; web states). Full suite: PGlite 253 pass + 5 skipped (an earlier full run failed one T04 timing test under parallel load, 717 ms against 700 ms; D-12, open); PostgreSQL 19.0 259/259; web state tests 13/13 on both."
+  - "Limitations: a missing work's 404 body is drawn by the browser (Next.js 16.4.6; D-11, open); design tokens are a draft; no loading or offline state; no reading or access actions (M04); accessibility not yet checked (M03-T06); no deployed environment; screenshots on the development machine only; mutation checks ad hoc on PGlite."
+  evidence:
+  - verification/evidence/M03/web.txt
+  - verification/evidence/M03/web-mutation-checks.txt
+  - verification/evidence/M03/screenshots/README.md
+  - verification/evidence/M03/screenshots/manifest.json
+  - architecture/decisions/ADR-008-web-app-nextjs.md
 - id: M03-T06
   milestone: M03
   requirements: [AX-075, AX-065]

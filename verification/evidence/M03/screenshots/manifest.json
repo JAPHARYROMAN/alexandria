@@ -1,0 +1,171 @@
+{
+  "evidence": "M03-T05 web screenshots: VISUAL EVIDENCE ONLY (behaviour is verified by packages/web/e2e)",
+  "taken_at": "2026-12-02T06:44:14.916Z",
+  "database": "M03 working set (alexandria_m03_working); federation off",
+  "browser": "Chromium 159.0.8154.6 via Playwright",
+  "design_tokens": "DRAFT, pending founder approval of the brand identity (Doc VI)",
+  "query": "principia",
+  "approximate_query": "canterbery tales",
+  "work": {
+    "id": "22663191-9d1d-4341-92f8-77a6653fd253",
+    "title": "Principia ethica"
+  },
+  "shots": [
+    {
+      "file": "search-empty-375.png",
+      "page": "search-empty",
+      "path": "/",
+      "note": "search page before a query",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "page_width": 375,
+      "sha256": "cf4e791c501abe2529be937fc9f523c12670a93a8a72c6442764da3e17721d55",
+      "bytes": 30756
+    },
+    {
+      "file": "search-results-375.png",
+      "page": "search-results",
+      "path": "/?q=principia",
+      "note": "results for \"principia\"",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "page_width": 375,
+      "sha256": "ea234be3b85aaf880ef48ea4ecc19d269d2ccea1d6cde1b54a1001147673792f",
+      "bytes": 277917
+    },
+    {
+      "file": "search-approximate-375.png",
+      "page": "search-approximate",
+      "path": "/?q=canterbery%20tales",
+      "note": "\"canterbery tales\": only similar spellings (D-09 notice)",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "page_width": 375,
+      "sha256": "40b92f3e1b5b8870c7477176f91208ed21dcf249a19e1c18e97c33b13abfa765",
+      "bytes": 103883
+    },
+    {
+      "file": "work-375.png",
+      "page": "work",
+      "path": "/works/22663191-9d1d-4341-92f8-77a6653fd253",
+      "note": "work page: Principia ethica",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "page_width": 375,
+      "sha256": "8add9e4bbedbaaf104cde7f013bd6e713212903156a62e22d8d1066313fa29e1",
+      "bytes": 833305
+    },
+    {
+      "file": "search-empty-768.png",
+      "page": "search-empty",
+      "path": "/",
+      "note": "search page before a query",
+      "viewport": {
+        "width": 768,
+        "height": 1024
+      },
+      "page_width": 768,
+      "sha256": "d0595955fa92442f713d6cf91fb3069071b051115b607f271439345ece57d911",
+      "bytes": 34859
+    },
+    {
+      "file": "search-results-768.png",
+      "page": "search-results",
+      "path": "/?q=principia",
+      "note": "results for \"principia\"",
+      "viewport": {
+        "width": 768,
+        "height": 1024
+      },
+      "page_width": 768,
+      "sha256": "a039df247be9d11a830355d02461ca36253f3e72ad746b133d3f0d31e74743ee",
+      "bytes": 285807
+    },
+    {
+      "file": "search-approximate-768.png",
+      "page": "search-approximate",
+      "path": "/?q=canterbery%20tales",
+      "note": "\"canterbery tales\": only similar spellings (D-09 notice)",
+      "viewport": {
+        "width": 768,
+        "height": 1024
+      },
+      "page_width": 768,
+      "sha256": "3328a66f333333d8d843444ee594df0cbb7372d45c13c1cb0ef79bc9f915e5a7",
+      "bytes": 106851
+    },
+    {
+      "file": "work-768.png",
+      "page": "work",
+      "path": "/works/22663191-9d1d-4341-92f8-77a6653fd253",
+      "note": "work page: Principia ethica",
+      "viewport": {
+        "width": 768,
+        "height": 1024
+      },
+      "page_width": 768,
+      "sha256": "ffd0524e6602af43dcd5fb75d0ae3785495ce0032c6d95bc49b469ec4317fccb",
+      "bytes": 851167
+    },
+    {
+      "file": "search-empty-1440.png",
+      "page": "search-empty",
+      "path": "/",
+      "note": "search page before a query",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "page_width": 1440,
+      "sha256": "7e175b47fc4cf3cab2831d270d2a88cc098522fad8ed07126497fa18a97d09ba",
+      "bytes": 36873
+    },
+    {
+      "file": "search-results-1440.png",
+      "page": "search-results",
+      "path": "/?q=principia",
+      "note": "results for \"principia\"",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "page_width": 1440,
+      "sha256": "6c9aa8d2cc6223f7deffc48433bf87ba9401af06156656a7a484e3702d721d6d",
+      "bytes": 301779
+    },
+    {
+      "file": "search-approximate-1440.png",
+      "page": "search-approximate",
+      "path": "/?q=canterbery%20tales",
+      "note": "\"canterbery tales\": only similar spellings (D-09 notice)",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "page_width": 1440,
+      "sha256": "39d98a248cf65f04870e1f09b6522eae3785d32ec01de4d574442c000ca31ac6",
+      "bytes": 112690
+    },
+    {
+      "file": "work-1440.png",
+      "page": "work",
+      "path": "/works/22663191-9d1d-4341-92f8-77a6653fd253",
+      "note": "work page: Principia ethica",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "page_width": 1440,
+      "sha256": "8a834a6298c39f866f76fd65320a85ba55ea92f58fcc49a97e4177aa4b3ff882",
+      "bytes": 873585
+    }
+  ]
+}

@@ -5,6 +5,7 @@
 //   GET /api/v1/search?q=…[&limit=][&cursor=][&language=][&published_from=][&published_to=]
 //                       [&form=][&access_status=][&source=]
 //       language, form, access_status and source take several values, repeated or comma-separated.
+//   GET /api/v1/works/{work id}     the work's Knowledge Passport subset (catalogue/passport.ts)
 //   GET /api/v1/health
 //
 // Search responses carry `partial_coverage`, per-source `coverage` and `external_results` (records at
@@ -14,6 +15,7 @@
 
 import { randomUUID } from "node:crypto";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
+import { workPassport } from "../catalogue/passport.ts";
 import type { Database } from "../platform/db.ts";
 import { SEARCH_INDEX_VERSION } from "../search/documents.ts";
 import { type Federation, federatedSearch } from "../search/federation.ts";
@@ -43,11 +45,14 @@ const STATUS: Record<ApiErrorCode, number> = {
 export class ApiError extends Error {
   readonly code: ApiErrorCode;
   readonly field: string | undefined;
-  constructor(code: ApiErrorCode, message: string, field?: string) {
+  /** For a merged work: the work it now lives under. */
+  readonly movedTo: string | undefined;
+  constructor(code: ApiErrorCode, message: string, field?: string, movedTo?: string) {
     super(message);
     this.name = "ApiError";
     this.code = code;
     this.field = field;
+    this.movedTo = movedTo;
   }
 }
 
@@ -175,7 +180,27 @@ export function createApiHandler(options: ApiOptions) {
           };
         },
       };
-      const handler = routes[route];
+      const workRoute = /^\/api\/v1\/works\/([^/]+)$/.exec(route);
+      const handler =
+        routes[route] ??
+        (workRoute
+          ? async () => {
+              for (const name of url.searchParams.keys())
+                throw new ApiError("invalid_parameter", `unknown parameter "${name}"`, name);
+              const id = workRoute[1] ?? "";
+              const found = await workPassport(options.db, id);
+              if (found.kind === "merged")
+                throw new ApiError(
+                  "not_found",
+                  `work ${id} was merged into ${found.into}`,
+                  undefined,
+                  found.into,
+                );
+              if (found.kind === "not_found")
+                throw new ApiError("not_found", `no work ${id} in the catalogue`);
+              return { api_version: SEARCH_API_VERSION, work: found.passport, correlation_id: correlationId };
+            }
+          : undefined);
       if (!handler) throw new ApiError("not_found", `no resource at ${url.pathname}`);
       if (req.method !== "GET" && req.method !== "HEAD")
         throw new ApiError("method_not_allowed", `${req.method} is not allowed; use GET`);
@@ -196,7 +221,12 @@ export function createApiHandler(options: ApiOptions) {
       status = STATUS[err.code];
       errorCode = err.code;
       const body = {
-        error: { code: err.code, message: err.message, ...(err.field ? { field: err.field } : {}) },
+        error: {
+          code: err.code,
+          message: err.message,
+          ...(err.field ? { field: err.field } : {}),
+          ...(err.movedTo ? { moved_to: err.movedTo } : {}),
+        },
         correlation_id: correlationId,
       };
       send(res, status, body, err.code === "method_not_allowed" ? { allow: "GET, HEAD" } : {});

@@ -130,3 +130,13 @@ Newest last.
 - Contract tests 13/13 on PGlite and PostgreSQL 19.0; 36/36 mutation checks caught. Full suite: PGlite 249 pass + 5 skipped; PostgreSQL 19.0 255/255.
 - Live check (3 requests): an absent work id came back as an external record with its link; an absent ISBN timed out at the budget and its late answer was served from the cache on the repeat query (D-10, open).
 - Ledger: AX-042.01, AX-042.02 and AX-042.03 are PARTIALLY IMPLEMENTED (L3); AX-043.01 is extended.
+
+## 2026-12-02 — M03-T05 web app: search and work pages
+- `packages/web` (ADR-008): Next.js 16.4.6 and React 19.3.1, pinned exactly; telemetry off (`next-cli.mjs`); a server-rendered client of the core API. Design tokens are a DRAFT pending founder approval of the brand identity.
+- Search page: filters, source and access labels, the API's explanations, per-source coverage, "Check {source} again" for a timed-out source (D-10, founder decision), external results labelled "Not held by this library", paging, and error states that never read as no results.
+- Work page and `catalogue/passport.ts` with `GET /api/v1/works/{id}`: a Knowledge Passport subset (editions, sources with retrieval time and SHA-256, rights per action, assessments, preservation priority) with every missing field stated with its reason; merged works point to their survivor.
+- Search API: `approximate_only` explanation (D-09 fixed); `source_name` and `record_kind` on result sources.
+- Gates: `npm run check:no-mock` and `npm run test:web` (13 state tests against `next start`) in `npm run verify` and in both CI jobs; typecheck covers the web app.
+- 25/25 mutation checks caught. Full suite: PGlite 253 pass + 5 skipped (an earlier full run failed one T04 timing test under parallel load, 717 ms against 700 ms; D-12, open); PostgreSQL 19.0 259/259; web state tests 13/13 on both.
+- 12 screenshots at 375, 768 and 1440 px (visual evidence only); they showed the work page 905 px wide on a phone, fixed in CSS, and the screenshot tool now fails on any page wider than its viewport. D-11 opened: a missing work's 404 body needs JavaScript (Next.js 16.4.6).
+- Ledger: AX-024.02, AX-065.02 and AX-065.03 are PARTIALLY IMPLEMENTED (L3); AX-043.01 is extended.

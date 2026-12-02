@@ -662,14 +662,24 @@ entries:
   limitations:
   - Work/Edition/Artifact/Source/Agent/Identifier implemented; Claim, Evidence, Concept, Relationship, Question, Experience deferred to M08.
 - id: AX-024.02
-  status: NOT STARTED
+  status: PARTIALLY IMPLEMENTED
   generation: G1
-  milestones: [M01]
-  maturity: L0
+  milestones: [M01, M03]
+  maturity: L3
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
-  owner: null
+  - "M03-T05: web app (packages/web, Next.js 16.4.6 pinned, ADR-008) with a search page and a work page showing a Knowledge Passport subset (catalogue/passport.ts, GET /api/v1/works/{id}) generated from normalised records with explicit missing fields; approximate_only explanation (D-09 fixed); check again for a timed-out source (D-10); web state tests 13/13 on PGlite and PostgreSQL 19.0 against the production build and the real API; no-mock gate in verify and CI; 25/25 mutation checks caught; 12 screenshots at 375/768/1440 px as visual evidence only (verification/evidence/M03/web.txt; D-11 open)"
+  owner: CEA
   blockers: []
+  implementation_paths:
+  - packages/core/src/catalogue/passport.ts
+  - packages/core/src/api/http.ts
+  - packages/web/app/works/[id]/page.tsx
+  test_ids:
+  - packages/core/test/catalogue/passport.test.ts
+  - packages/web/e2e/pages.test.ts
+  limitations:
+  - "Implemented as a subset for one work at a time, as a page and as JSON (GET /api/v1/works/{id}, passport_version 1): title, original title, creators, domains, form, original language, dates with precision, editions, source references with retrieval time and hash, rights per action for the work, identifiers, access status, assessments and preservation priority; every missing field says why. Not yet: rights per edition or artifact (only the work's), hashes of stored content (none is stored), related works and citations (marked not yet available), a public export format, contributor privacy rules beyond not exposing reviewer identities."
 - id: AX-024.03
   status: PARTIALLY IMPLEMENTED
   generation: G1
@@ -1332,6 +1342,7 @@ entries:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   - "M03-T02: versioned search API (migration 0007 pg_trgm, search/query.ts, api/http.ts): exact identifiers, full text and trigram matching, five filters, opaque keyset cursors, correlation ids and explicit error codes; contract tests 10/10 on PGlite and PostgreSQL 19.0 (ISBN at rank 1, typo in top 10, complete pagination, a negative test per filter, explained zero results); 32/32 mutation checks caught; full suite PGlite 236 pass + 5 skipped, PostgreSQL 19.0 242/242; first gold-set run passes all 9 founder gates (recall@10 0.891, nDCG@10 0.896, p95 55.5 ms; verification/evidence/M03/search-api.txt)"
   - "M03-T04: bounded federation by identifier (migration 0008, search/federation.ts, ADR-007): an identifier not held locally is asked of Open Library (/isbn/, /books/, /works/ JSON only) within a 2.5 s budget; answers are external results (held_locally false, source link), coverage per source and partial_coverage on every response, a permitted-metadata cache with expiry; contract tests 13/13 on PGlite and PostgreSQL 19.0 (reachable: labelled external with link; blocked by fault injection: partial_coverage within the budget; expiry with an injected clock); 36/36 mutation checks caught; full suite PGlite 249 pass + 5 skipped, PostgreSQL 19.0 255/255; one live check of five queries (verification/evidence/M03/federation.txt; D-10 open)"
+  - "M03-T05: web app (packages/web, Next.js 16.4.6 pinned, ADR-008) with a search page and a work page showing a Knowledge Passport subset (catalogue/passport.ts, GET /api/v1/works/{id}) generated from normalised records with explicit missing fields; approximate_only explanation (D-09 fixed); check again for a timed-out source (D-10); web state tests 13/13 on PGlite and PostgreSQL 19.0 against the production build and the real API; no-mock gate in verify and CI; 25/25 mutation checks caught; 12 screenshots at 375/768/1440 px as visual evidence only (verification/evidence/M03/web.txt; D-11 open)"
   owner: CEA
   blockers: []
   implementation_paths:
@@ -1339,11 +1350,13 @@ entries:
   - packages/core/src/api/http.ts
   - db/migrations/0007_search_trigram.sql
   - packages/core/src/search/federation.ts
+  - packages/web/app/page.tsx
   test_ids:
   - packages/core/test/search/query.test.ts
   - packages/core/test/search/federation.test.ts
+  - packages/web/e2e/pages.test.ts
   limitations:
-  - "Implemented for permitted local records: exact titles, authors and identifiers, research filters (language, publication years, form, access status, source), results identifying the work, source, dates, language, form and access status, and empty states that explain what was and was not searched. Since M03-T04, identifiers the catalogue does not hold are looked up at Open Library and shown as external records with their source link and coverage. Not yet: external text search (identifiers only), quotations and full text (no text until M04), semantic queries and questions, excerpts, version-level results and an action to read or visit (no UI until M03-T05). Text queries with no real match return approximate matches rather than the explanation (D-09)."
+  - "Implemented for permitted local records: exact titles, authors and identifiers, research filters (language, publication years, form, access status, source), results identifying the work, source, dates, language, form and access status, and empty states that explain what was and was not searched, including when only similar spellings matched (D-09 fixed). Identifiers the catalogue does not hold are looked up at Open Library and shown as external records with their source link and coverage. Since M03-T05 a search page shows all of this and links each result to its work page. Not yet: external text search (identifiers only), quotations and full text (no text until M04), semantic queries and questions, excerpts, version-level results and an action to read (M04)."
 - id: AX-043.02
   status: PARTIALLY IMPLEMENTED
   generation: G1
@@ -1971,23 +1984,43 @@ entries:
   owner: null
   blockers: []
 - id: AX-065.02
-  status: NOT STARTED
+  status: PARTIALLY IMPLEMENTED
   generation: G1
   milestones: [M03, M06]
-  maturity: L0
+  maturity: L3
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
-  owner: null
+  - "M03-T05: web app (packages/web, Next.js 16.4.6 pinned, ADR-008) with a search page and a work page showing a Knowledge Passport subset (catalogue/passport.ts, GET /api/v1/works/{id}) generated from normalised records with explicit missing fields; approximate_only explanation (D-09 fixed); check again for a timed-out source (D-10); web state tests 13/13 on PGlite and PostgreSQL 19.0 against the production build and the real API; no-mock gate in verify and CI; 25/25 mutation checks caught; 12 screenshots at 375/768/1440 px as visual evidence only (verification/evidence/M03/web.txt; D-11 open)"
+  owner: CEA
   blockers: []
+  implementation_paths:
+  - packages/web/app/globals.css
+  - packages/web/app/layout.tsx
+  - packages/web/app/ui.tsx
+  test_ids:
+  - packages/web/e2e/pages.test.ts
+  limitations:
+  - "A first set of semantic tokens (colour, type, spacing, radius, focus ring, motion with reduced motion) and two surfaces (Search, Work/Passport); navigation exposes nothing else. The tokens are a DRAFT pending founder approval of the brand identity (Doc VI). Not yet: a component state catalogue, a keyboard interaction spec and accessibility verification (M03-T06), the other core surfaces."
 - id: AX-065.03
-  status: NOT STARTED
+  status: PARTIALLY IMPLEMENTED
   generation: G1
   milestones: [M03, M06]
-  maturity: L0
+  maturity: L3
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
-  owner: null
+  - "M03-T05: web app (packages/web, Next.js 16.4.6 pinned, ADR-008) with a search page and a work page showing a Knowledge Passport subset (catalogue/passport.ts, GET /api/v1/works/{id}) generated from normalised records with explicit missing fields; approximate_only explanation (D-09 fixed); check again for a timed-out source (D-10); web state tests 13/13 on PGlite and PostgreSQL 19.0 against the production build and the real API; no-mock gate in verify and CI; 25/25 mutation checks caught; 12 screenshots at 375/768/1440 px as visual evidence only (verification/evidence/M03/web.txt; D-11 open)"
+  owner: CEA
   blockers: []
+  implementation_paths:
+  - packages/web/app/page.tsx
+  - packages/web/app/ui.tsx
+  - packages/web/app/works/[id]/page.tsx
+  - packages/web/app/error.tsx
+  - packages/web/app/not-found.tsx
+  test_ids:
+  - packages/web/e2e/pages.test.ts
+  limitations:
+  - "Source type, access and match kind are distinguished with a few labels (source name and record, 'Description only', 'Similar spelling', 'Not held by this library'); empty, no-results, approximate-only, partial-source, error and not-found states exist and are tested; page content is rendered on the server, without client JavaScript. Not yet: loading and offline states, a restricted state (nothing restricted is shown), generated summaries and evidence status (none exist), measurement on affordable phones or slow connections, accessibility checks (M03-T06). A missing work's 404 body needs JavaScript (D-11)."
 - id: AX-066.01
   status: NOT STARTED
   generation: G1

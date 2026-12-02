@@ -362,6 +362,29 @@ test("no result is a response with an explanation, never an error", async () => 
 
   const some = await run({ q: "bleak house" });
   assert.equal(some.explanation, null);
+
+  // D-09: results that are all approximate say that nothing matched exactly, on every page.
+  const near = await run({ q: "bleek house" });
+  assert.ok(near.results.length > 0);
+  assert.ok(near.results.every((r) => r.match.kind === "approximate"));
+  assert.equal(near.explanation?.code, "approximate_only");
+  assert.match(
+    near.explanation?.message ?? "",
+    new RegExp(
+      `^Nothing in the catalogue matches "bleek house" exactly; all ${near.total_matches} results are similar`,
+    ),
+  );
+  assert.equal(near.explanation?.federation, "not_queried");
+  const second = await run({
+    q: "bleek house",
+    limit: 1,
+    cursor: (await run({ q: "bleek house", limit: 1 })).next_cursor,
+  });
+  assert.equal(second.explanation?.code, "approximate_only");
+  // A result set with exact matches is not approximate-only.
+  const mixed = await run({ q: "bleak", limit: 1 });
+  assert.ok(mixed.total_matches > 0);
+  assert.equal(mixed.explanation, null);
 });
 
 test("results carry the contract fields and say they are local catalogue records", async () => {
@@ -376,6 +399,9 @@ test("results carry the contract fields and say they are local catalogue records
   const src = r.sources.find((s) => s.external_id === "OL104736W");
   assert.ok(src, "the work's own source record");
   assert.equal(src.source_id, "open-library");
+  assert.equal(src.source_name, "Open Library");
+  assert.equal(src.record_kind, "work");
+  assert.ok(r.sources.some((s) => s.record_kind === "edition"));
   const observed = await db.query<{ at: Date | string }>(
     "select observed_at as at from source_record where source_id = 'open-library' and external_id = 'OL104736W'",
   );
