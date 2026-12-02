@@ -1,0 +1,7 @@
+9783451312229: 2523 ms, local 0, external 0, partial true, open-library timed_out
+OL66554W: 2000 ms, local 0, external 1, partial false, open-library queried
+9780618394784: 15 ms, local 1, external 0, partial false, open-library not_needed
+legenda aurea: 78 ms, local 10, external 0, partial true, open-library not_supported
+9783451312229: 9 ms, local 0, external 1, partial false, open-library cached
+requests counted against the daily budget: 3
+report written to verification/evidence/M03/federation-live.json

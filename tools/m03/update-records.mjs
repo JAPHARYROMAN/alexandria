@@ -74,6 +74,28 @@ TASKS["M03-T02"] = [
 const T02 =
   "M03-T02: versioned search API (migration 0007 pg_trgm, search/query.ts, api/http.ts): exact identifiers, full text and trigram matching, five filters, opaque keyset cursors, correlation ids and explicit error codes; contract tests 10/10 on PGlite and PostgreSQL 19.0 (ISBN at rank 1, typo in top 10, complete pagination, a negative test per filter, explained zero results); 32/32 mutation checks caught; full suite PGlite 236 pass + 5 skipped, PostgreSQL 19.0 242/242; first gold-set run passes all 9 founder gates (recall@10 0.891, nDCG@10 0.896, p95 55.5 ms; verification/evidence/M03/search-api.txt)";
 
+TASKS["M03-T04"] = [
+  "VERIFIED WITHIN SCOPE",
+  [
+    "Federation (search/federation.ts, migration 0008, ADR-007): an identifier query that matches nothing locally (no match, no filtered-out match, first page, no filters) is asked of every source with an adapter in parallel within one budget (2,500 ms). Open Library adapter: /isbn/, /books/, /works/ JSON records only (M02 allowlist on every hop); ISBN-13 preferred; 404/410 and /type/delete are no record; /type/redirect followed once; the answer must carry the ISBN asked for. Production lookups use the approved registry transport (60/min limiter shared with the harvest, concurrency 1, daily budget), one attempt, timeout within the time left; without ALEXANDRIA_HTTP_CONTACT the source is unavailable.",
+    "Responses: external_results (result_kind external, held_locally false, source page link, retrieved_at, from_cache; no work id invented), never merged into the local results; coverage per source (queried, cached, not_needed, not_supported, timed_out, failed, unavailable) with a message; partial_coverage unless every source answered or was not needed; the explanation names what each source said and never reads a failure as no results. Text, filtered and unsupported identifier queries are not sent and are marked partial (founder decision: identifiers only).",
+    "Cache (federation_cache): a fixed projection of permitted metadata; found 24 h, not found 1 h from retrieval; failures and timeouts never cached; older adapter versions not served; expired rows removed on write; a source no longer approved has its rows deleted; no 'discover' = not asked; no 'index_metadata' = not cached. Late answers are cached; concurrent lookups shared.",
+    "Acceptance: contract tests 13/13 on PGlite and PostgreSQL 19.0 on RECORDED responses (and SYNTHETIC /type/redirect and /type/delete bodies): with the source reachable, external results are labelled external and carry the source link; with the source blocked by fault injection in a real HttpTransport (DNS failure, private address, DNS never answering), local results return with partial_coverage=true within the 400 ms test budget (each < 700 ms, over HTTP too); the cache honours expiry with an injected clock. Mutation checks 36/36 caught. Full suite at 2022538: PGlite 249 pass + 5 skipped; PostgreSQL 19.0 255/255.",
+    "Live check (tools/m03/federation-probe.ts on the working set, code committed at 2022538 first, recorded unedited; 3 requests): an absent work id answered in 2.0 s with one external work and its link; a held ISBN and a text query were not sent; an absent ISBN timed out at 2,523 ms (budget 2,500) with partial_coverage true, its answer arrived at about 3.45 s, was cached, and the repeat query returned it from the cache. Finding D-10: /isbn/ costs two requests 1 s apart under the approved limiter, so a first ISBN lookup usually exceeds the budget.",
+    "Limitations: one source; identifiers only; external results listed apart from local ones, not merged or ranked together; no creator names on external results; budget and TTLs are engineering defaults; one live run of five queries; mutation checks ad hoc on PGlite; a first ISBN lookup usually times out (D-10, open).",
+  ],
+  [
+    `${E}/federation.txt`,
+    `${E}/federation-live.json`,
+    `${E}/federation-live.txt`,
+    "db/migrations/0008_federation_cache.sql",
+    "architecture/decisions/ADR-007-federation-by-identifier.md",
+  ],
+];
+
+const T04 =
+  "M03-T04: bounded federation by identifier (migration 0008, search/federation.ts, ADR-007): an identifier not held locally is asked of Open Library (/isbn/, /books/, /works/ JSON only) within a 2.5 s budget; answers are external results (held_locally false, source link), coverage per source and partial_coverage on every response, a permitted-metadata cache with expiry; contract tests 13/13 on PGlite and PostgreSQL 19.0 (reachable: labelled external with link; blocked by fault injection: partial_coverage within the budget; expiry with an injected clock); 36/36 mutation checks caught; full suite PGlite 249 pass + 5 skipped, PostgreSQL 19.0 255/255; one live check of five queries (verification/evidence/M03/federation.txt; D-10 open)";
+
 const T03 =
   "M03-T03: gold query set (62 queries, 107 judgements, provenance recorded; verification/benchmarks/m03-search/) and evaluation harness (search/evaluation.ts: recall@10, nDCG@10, latency p50/p95, duplicates, failures, per category; founder thresholds checked gate by gate); committed before any evaluation run; harness tests 8/8, 14/14 mutation checks caught; full suite PGlite 226 pass + 5 skipped, PostgreSQL 19.0 232/232 (verification/evidence/M03/gold-set.txt); no search has been evaluated yet (M03-T02)";
 
@@ -186,6 +208,42 @@ const LEDGER_T02 = {
   },
 };
 
+const LEDGER_T04 = {
+  "AX-042.01": {
+    tag: "M03-T04:",
+    note: T04,
+    paths: [`${S}/federation.ts`, "db/migrations/0008_federation_cache.sql"],
+    tests: [`${T}/federation.test.ts`],
+    limitation:
+      "Both capabilities exist side by side: the local catalogue (harvested records, stable work ids) and federation that asks an external index without storing its contents (only a cached projection of permitted metadata, with expiry). Not yet: more than one source, free-text federation (identifiers only, founder decision), federation nodes exchanging queries between institutions.",
+  },
+  "AX-042.02": {
+    tag: "M03-T04:",
+    note: T04,
+    paths: [`${S}/federation.ts`, "packages/core/src/api/http.ts", "db/migrations/0008_federation_cache.sql"],
+    tests: [`${T}/federation.test.ts`],
+    limitation:
+      "Implemented for one adapter: identifier queries mapped to the source's record endpoints, a latency budget, the source's approved rate and daily budget, normalised results, source attribution and local/external/cached labels, partial results with a coverage notice that never reads a failure as no results, a cache of permitted metadata honouring expiry and withdrawal. Not yet: mapping text or filters to source queries, grouping duplicates across sources, ranking external results with local ones (listed separately), more than one source. A first ISBN lookup usually exceeds the 2.5 s budget (D-10).",
+  },
+  "AX-042.03": {
+    tag: "M03-T04:",
+    note: T04,
+    paths: [`${S}/federation.ts`],
+    tests: [`${T}/federation.test.ts`],
+    limitation:
+      "A transient federated answer gets no Alexandria id (it carries the source's id and link only), and sources are reached through a documented adapter contract (FederationAdapter) rather than a shared storage engine. Not yet: promoting a federated record into the catalogue (it can only arrive through a harvest), acquisition, inter-institution federation contracts.",
+  },
+  "AX-043.01": {
+    tag: "M03-T04:",
+    note: T04,
+    merge: true,
+    paths: [`${S}/federation.ts`],
+    tests: [`${T}/federation.test.ts`],
+    limitation:
+      "Implemented for permitted local records: exact titles, authors and identifiers, research filters (language, publication years, form, access status, source), results identifying the work, source, dates, language, form and access status, and empty states that explain what was and was not searched. Since M03-T04, identifiers the catalogue does not hold are looked up at Open Library and shown as external records with their source link and coverage. Not yet: external text search (identifiers only), quotations and full text (no text until M04), semantic queries and questions, excerpts, version-level results and an action to read or visit (no UI until M03-T05). Text queries with no real match return approximate matches rather than the explanation (D-09).",
+  },
+};
+
 // tasks.yaml: text insertion so untouched tasks keep their formatting.
 const TASKS_FILE = "engineering/tasks.yaml";
 let text = readFileSync(TASKS_FILE, "utf8");
@@ -219,7 +277,7 @@ const union = (a, b) => [...new Set([...a, ...b])];
 // task's evidence line and takes the later task's paths, tests and limitation.
 let n = 0;
 let expected = 0;
-for (const map of [LEDGER, LEDGER_T02]) {
+for (const map of [LEDGER, LEDGER_T02, LEDGER_T04]) {
   expected += Object.keys(map).length;
   for (const item of doc.get("entries").items) {
     const m = map[item.get("id")];

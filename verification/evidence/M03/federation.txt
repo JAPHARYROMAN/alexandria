@@ -1,0 +1,152 @@
+M03-T04 bounded federation by identifier
+Date: 2026-12-02 (UTC). Code commit 2022538 (committed before the live check; this file, the live
+check's outputs and the records are added by the following records commit).
+Founder decision at M03 start: federation by identifier only, through the approved Open Library JSON
+record endpoints (/isbn/, /books/, /works/); no /search, no /api; free text is not federated and is
+shown as partial coverage.
+
+1. What was built
+   db/migrations/0008_federation_cache.sql: federation_cache (source, lookup "type:value", adapter
+     version, outcome found | not_found, records jsonb, retrieved_at, expires_at). Checks: outcome
+     'found' exactly when records is non-empty; expiry after retrieval. Never a source_record or a
+     work.
+   search/federation.ts:
+     - Federation.complete(page, request): when an identifier query matches nothing locally (no
+       match, no filtered-out match, no cursor) and carries no filters, every source with an
+       adapter is asked in parallel within one budget (default 2,500 ms from the start of
+       federation). Otherwise the source is not asked: "not_needed" (the catalogue matched) or
+       "not_supported" (text, filters, an identifier type the source lacks).
+     - Coverage per source: queried | cached | not_needed | not_supported | timed_out | failed |
+       unavailable, with a message. partial_coverage is true for every status except queried,
+       cached and not_needed. The explanation's local-only sentence is replaced by what each source
+       said; explanation.federation is "queried", "partial" or "not_queried". A failure or timeout
+       says the source "may hold records for this identifier that are not shown".
+     - External results (a separate list, never merged into the local results): result_kind
+       "external", held_locally false, source_id and source_name, the source's own record page
+       (url), record kind and id, title, subtitle, date as stated with its years, languages,
+       publishers, identifiers, the source's work ids, match (identifier), retrieved_at,
+       from_cache. No work id is created for them (AX-042.03).
+     - Cache: a fixed projection (EXTERNAL_RECORD_FIELDS) is stored and served; found answers kept
+       24 h, not-found answers 1 h (from the retrieval time, against an injectable clock); failures
+       and timeouts never cached; rows of an older adapter version not served; expired rows of the
+       source deleted when a new answer is stored. A source that is not approved has its rows
+       deleted and is reported unavailable; a source without 'discover' is not asked; without
+       'index_metadata' its answers are used but not cached.
+     - Lookups for one source and identifier in progress are shared by concurrent queries; a lookup
+       that outlives its query's budget completes in the background and is cached for the next one.
+     - OpenLibraryFederation: asks for ISBN-13, else ISBN-10, else edition id, else work id
+       (/isbn/{n}.json, /books/{id}.json, /works/{id}.json); every URL and redirect hop checked
+       against the M02 endpoint allowlist; 404/410 and /type/delete are "no record"; /type/redirect
+       followed once; the answer must carry the ISBN asked for; the M02 mapper builds the record.
+       In production each lookup builds its transport from the approved registry record (host
+       allowlist, 60/min limiter shared with the harvest, concurrency 1, daily request budget) with
+       one attempt and a request timeout no longer than the time left; without
+       ALEXANDRIA_HTTP_CONTACT it is unavailable.
+   search/query.ts: LOCAL_ONLY_TAIL exported; explanation.federation widened.
+   api/http.ts: /api/v1/search answers through federatedSearch (createApiServer option federation;
+     absent = local only, coverage []). api/serve-cli.ts enables Open Library federation.
+   tools/m03/federation-probe.ts: the live check (section 5).
+
+2. Contract tests (packages/core/test/search/federation.test.ts, 13 tests)
+   Data: RECORDED Open Library responses (isbn-redirect, edition-isbn-1966, principia-work) served
+   by URL through a FixtureTransport; for faults, a real HttpTransport built from the approved
+   registry record (testOnlyTransportForSource) with a fault injected at DNS or address level.
+   SYNTHETIC bodies: /type/redirect and /type/delete (Open Library's documented forms, none
+   recorded) and one recorded edition served at another ISBN's URL.
+   PGlite:            node --test packages/core/test/search/federation.test.ts -> tests 13, pass 13, fail 0
+   PostgreSQL 19.0:   DATABASE_URL=postgres://postgres@127.0.0.1:55432/postgres (same) -> tests 13, pass 13, fail 0
+   ✔ an identifier the catalogue does not hold is asked of the source and labelled external
+       (ISBN-13 with an "ISBN" prefix, ISBN-10, edition id and work id; result_kind external,
+        held_locally false, url https://openlibrary.org/books/OL7708128M; explanation names the
+        source and says the library does not hold it)
+   ✔ each lookup gets the time left and the endpoint policy, and one attempt in production
+   ✔ a source with no such record says so, without implying that nothing exists elsewhere
+   ✔ the cache keeps only permitted metadata (no subjects, subject_people, covers, weight,
+       dimensions, source_records, goodreads ids or authors from the recorded bodies)
+   ✔ the cache honours expiry (injected clock: cached at 24 h - 1 ms, asked again at 24 h; not
+       found cached at 1 h - 1 ms, asked again at 1 h; expired rows removed; older adapter version
+       not served)
+   ✔ a blocked source: local results return with partial_coverage=true within the budget
+       (budget 400 ms; DNS failure -> failed, private address refused by the transport -> failed,
+        DNS never answers -> timed_out; each answered in < 700 ms; over HTTP too; nothing cached;
+        a text query returns its local result with partial_coverage=true)
+   ✔ server errors and wrong answers are failures, never empty results (503; an answer not
+       carrying the ISBN; a redirect to /search.json refused before it is followed)
+   ✔ a merged record is followed once to the record it now lives under
+   ✔ a record the source deleted is reported as no record
+   ✔ an answer that arrives after the budget is cached for the next query
+   ✔ concurrent queries for one identifier share one request
+   ✔ the source is not asked when the catalogue matches, for text, with filters or for other
+       identifiers (DOI, author id); without federation the page says other sources were not queried
+   ✔ a source that cannot or may not be asked is reported unavailable, and its cache is withdrawn
+       (no contact; discover only: asked, not cached; index_metadata only: not asked; disabled:
+        cache deleted, nothing served)
+
+3. Mutation checks (ad hoc, dirty tree before 2022538, PGlite; CAUGHT only if the run exits non-zero
+   and a test fails)
+   result_kind not external: CAUGHT               held_locally true: CAUGHT
+   source link is the JSON URL: CAUGHT            unprojected records cached and returned: CAUGHT
+   not_supported not partial: CAUGHT              timed_out not partial: CAUGHT
+   budget not enforced: CAUGHT                    lookup not given the time left: CAUGHT
+   cache expiry ignored: CAUGHT                   not-found answers kept as long as found: CAUGHT
+   adapter version not checked: CAUGHT            expired rows never removed: CAUGHT
+   withdrawn source cache kept: CAUGHT            unapproved source asked: CAUGHT
+   discover permission ignored: CAUGHT            cached without index_metadata: CAUGHT
+   unavailable adapter asked: CAUGHT              text queries sent to the source path: CAUGHT
+   local matches ignored: CAUGHT                  filtered-out local matches ignored: CAUGHT
+   filters ignored: CAUGHT                        ISBN not checked against the answer: CAUGHT
+   merged record not followed: CAUGHT             deleted record treated as found: CAUGHT
+   404 treated as failure: CAUGHT                 no shared in-flight lookups: CAUGHT
+   ISBN-10 asked before ISBN-13: CAUGHT           work id asked at the edition endpoint: CAUGHT
+   from_cache always false: CAUGHT                explanation still says not queried: CAUGHT
+   explanation never partial: CAUGHT              failure reasons not named: CAUGHT
+   endpoint policy not passed to the transport: CAUGHT
+   production lookups retried: CAUGHT             failed lookups reported as no record: CAUGHT
+   HTTP API without federation: CAUGHT
+   Result: 36/36 caught. Gaps closed before the run (tests added after reading the first test
+   version, not after a survivor): discover-only and index_metadata-only policies, /type/delete,
+   the endpoint policy and time budget passed to the transport, one attempt in production.
+
+4. Full suite at 2022538 (tree identical to the commit)
+   PGlite: npm run verify -> exit 0; tests 254, pass 249, fail 0, skipped 5
+   PostgreSQL 19.0: DATABASE_URL=postgres://postgres@127.0.0.1:55432/postgres npm run test:pg -> exit 0; tests 255, pass 255
+
+5. Live check against openlibrary.org (the only run; recorded unedited)
+   DATABASE_URL=postgres://postgres@127.0.0.1:55432/alexandria_m03_working npm run migrate -> applied ["0008"]
+   DATABASE_URL=…/alexandria_m03_working ALEXANDRIA_HTTP_CONTACT=<founder contact, run time only>
+     node tools/m03/federation-probe.ts verification/evidence/M03/federation-live.json
+   Output: federation-live.txt (console, via tee) and federation-live.json (every answer's coverage,
+   external results, explanation and time; the cache rows). The User-Agent is not written; neither
+   file contains the contact (checked).
+   Production adapter and transport, budget 2,500 ms, 2026-12-02T04:51:55Z:
+     9783451312229 (gold Q62, absent)  2523 ms  timed_out, partial_coverage true
+     OL66554W (absent work)            2000 ms  queried: 1 external work "Pride and Prejudice",
+                                                url https://openlibrary.org/works/OL66554W
+     9780618394784 (held)                15 ms  not_needed (not asked)
+     legenda aurea (text)                78 ms  not_supported, partial_coverage true; 10 local results
+     9783451312229 again                  9 ms  cached: 1 external edition OL30829131M "Legenda
+                                                aurea" (2014, ger, works OL813733W), retrieved
+                                                04:51:58.847Z, i.e. after the first query's budget
+   Requests counted against the daily budget: 3 (/isbn/9783451312229.json, its redirect hop to
+   /books/OL30829131M.json, /works/OL66554W.json), all approved endpoints.
+   run.uncommittedChanges is true: the only change at that moment was the two output files, created
+   when the run started (tee opened federation-live.txt first).
+
+6. Reading the live result (after the run; nothing was changed because of it)
+   - Both acceptance behaviours appeared live: a reachable source's answer labelled external with
+     its link (OL66554W; the cached ISBN answer), and a source that could not answer in time giving
+     the local result with partial_coverage true at the budget (2523 ms for 2500 ms).
+   - The ISBN lookup took about 3.45 s: /isbn/ always answers with a redirect to /books/, so it
+     costs two requests, and the approved 60/min limiter spaces them at least 1 s apart. With the
+     2.5 s budget a first ISBN lookup will usually time out; the answer is cached and the next
+     query shows it. The work-id query waited for the limiter slot the ISBN lookup still held
+     (concurrency 1), hence 2.0 s. Open as defect D-10; the fix is a founder choice (budget or a
+     "check again" path in the UI).
+   - Open Library states "1853" as the first publish date of Pride and Prejudice; it is shown as the
+     source states it, never corrected.
+
+Limitations: one source (Open Library); identifier queries only (free text is not federated:
+founder decision); external results are listed apart from local results, not merged or ranked
+together; no creator names on external results (an edition names authors only by key, and fetching
+them would cost more requests); one live run of five queries; ad-hoc mutation checks on PGlite;
+budget and TTLs are engineering defaults, not founder thresholds.

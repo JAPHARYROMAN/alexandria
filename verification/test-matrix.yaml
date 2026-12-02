@@ -255,6 +255,15 @@ tests:
   evidence: verification/evidence/M03/search-api.txt; verification/benchmarks/m03-search/runs/run-1.json; verification/benchmarks/m03-search/runs/run-1.txt
   reviewer: mutation checks (author-chosen, ad hoc); founder's thresholds; no independent review yet
   limitations: Local catalogue only; the known-item queries are rule-written from stored titles and judged by the search's author; latency on the development machine, one query at a time, in-process server; approximate-only answers are not explained (D-09).
+- id: M03-V04
+  requirement_ids: [AX-042.01, AX-042.02, AX-042.03, AX-043.01]
+  fixture: RECORDED Open Library responses served by URL (FixtureTransport); a real HttpTransport from the approved registry record with faults injected at DNS and address level; SYNTHETIC /type/redirect and /type/delete bodies; one live check on the M03 working set
+  command: node --test packages/core/test/search/federation.test.ts (PGlite and DATABASE_URL=postgres://postgres@127.0.0.1:55432/postgres); npm run verify; npm run test:pg; ad-hoc mutation checks (36); DATABASE_URL=…/alexandria_m03_working ALEXANDRIA_HTTP_CONTACT=… node tools/m03/federation-probe.ts verification/evidence/M03/federation-live.json
+  expected: With the source reachable, external results are labelled external and carry the source link; with the source blocked, local results return with partial_coverage=true within the timeout budget; the cache honours expiry (injected clock)
+  actual: "Exit 0. Contract tests 13/13 on PGlite and PostgreSQL 19.0; mutations 36/36 caught. Full suite at 2022538: PGlite 249 pass + 5 skipped; PostgreSQL 19.0 255/255. Blocked (DNS failure, private address, DNS never answering): partial_coverage true, each answered in < 700 ms for a 400 ms budget. Live (3 requests): absent work id answered with one external record and its link (2.0 s); absent ISBN timed out at 2,523 ms for 2,500 ms, answer cached late and returned by the repeat query (D-10)."
+  evidence: verification/evidence/M03/federation.txt; verification/evidence/M03/federation-live.json; verification/evidence/M03/federation-live.txt
+  reviewer: mutation checks (author-chosen, ad hoc); no independent review yet
+  limitations: One source; identifiers only; external results listed apart from local ones; one live run of five queries; a first ISBN lookup usually exceeds the budget (D-10).
 required_fields:
 - id
 - requirement_ids

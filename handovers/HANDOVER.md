@@ -580,3 +580,36 @@ Template: assignment, commit, requirements, changed paths, commands, results, ma
 **Next**
 - M03-T04: federation by identifier (founder decision: identifiers only).
 - M03-T05: the Next.js web app over this API (downloads approved); show approximate matches as such (D-09).
+
+## 2026-12-02 — M03-T04 bounded federation by identifier (Chief Engineering Agent)
+
+**Assignment**
+- M03-T04, after the founder's "Start T04". Scope from the founder's M03 decision: identifiers only, approved JSON record endpoints only.
+
+**Commits**
+- `2022538` (local): migration 0008, `search/federation.ts`, API wiring, contract tests and the live check tool. Committed before the live check, so the check names a clean commit.
+- A second local commit: the live check's outputs, the evidence, ADR-007 and the records.
+- Neither is pushed. Origin is at `dd062ee`.
+
+**What was built**
+- An identifier query the catalogue does not hold is asked of Open Library within 2.5 s, through the approved registry transport (same limiter and daily budget as the harvest).
+- Answers come back as `external_results`, separate from local results: held_locally false, the Open Library page link, retrieval time. No work is created.
+- Every search response now has `coverage` (what each source did) and `partial_coverage`. Text and filtered queries are not federated and say so.
+- A cache of permitted metadata only (24 h found, 1 h not found; failures never cached; withdrawn with the source).
+
+**Results**
+- Contract tests 13/13 on PGlite and PostgreSQL 19.0; 36/36 mutation checks caught.
+- Full suite: PGlite 249 pass + 5 skipped; PostgreSQL 19.0 255/255.
+- Live check (3 requests): see `verification/evidence/M03/federation.txt` §5.
+
+**Interpretations the founder should know**
+- **D-10 (open, medium): a first ISBN lookup usually times out.** Open Library answers `/isbn/` with a redirect, so a lookup is two requests, and the approved 1 request/second limit spaces them by a second; live, the answer took about 3.45 s against the 2.5 s budget. The page says Open Library did not answer in time, the late answer is cached, and asking again shows it. Options: a longer budget, a "check again" action in the UI, or a higher approved rate. This is your choice.
+- **Partial coverage is shown on every text query.** Open Library is never searched by text (your decision), so every text response says so. The UI (T05) should show this quietly, not as an error.
+- **Open Library's own data is shown as stated,** e.g. "1853" as the first publish date of Pride and Prejudice.
+
+**Know this**
+- After migrating a database to 0008 nothing needs rebuilding; the cache fills as identifiers are asked.
+- `serve-cli.ts` asks Open Library only when `ALEXANDRIA_HTTP_CONTACT` is set; otherwise responses say Open Library is unavailable.
+
+**Next**
+- M03-T05: the Next.js web app over this API (show external results, partial coverage, D-09 and D-10 states).

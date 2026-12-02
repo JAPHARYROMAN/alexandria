@@ -1273,32 +1273,56 @@ entries:
   owner: null
   blockers: []
 - id: AX-042.01
-  status: NOT STARTED
+  status: PARTIALLY IMPLEMENTED
   generation: G1–G4
   milestones: [M03, M07, M12]
-  maturity: L0
+  maturity: L3
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
-  owner: null
+  - "M03-T04: bounded federation by identifier (migration 0008, search/federation.ts, ADR-007): an identifier not held locally is asked of Open Library (/isbn/, /books/, /works/ JSON only) within a 2.5 s budget; answers are external results (held_locally false, source link), coverage per source and partial_coverage on every response, a permitted-metadata cache with expiry; contract tests 13/13 on PGlite and PostgreSQL 19.0 (reachable: labelled external with link; blocked by fault injection: partial_coverage within the budget; expiry with an injected clock); 36/36 mutation checks caught; full suite PGlite 249 pass + 5 skipped, PostgreSQL 19.0 255/255; one live check of five queries (verification/evidence/M03/federation.txt; D-10 open)"
+  owner: CEA
   blockers: []
+  implementation_paths:
+  - packages/core/src/search/federation.ts
+  - db/migrations/0008_federation_cache.sql
+  test_ids:
+  - packages/core/test/search/federation.test.ts
+  limitations:
+  - "Both capabilities exist side by side: the local catalogue (harvested records, stable work ids) and federation that asks an external index without storing its contents (only a cached projection of permitted metadata, with expiry). Not yet: more than one source, free-text federation (identifiers only, founder decision), federation nodes exchanging queries between institutions."
 - id: AX-042.02
-  status: NOT STARTED
+  status: PARTIALLY IMPLEMENTED
   generation: G1–G4
   milestones: [M03, M07, M12]
-  maturity: L0
+  maturity: L3
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
-  owner: null
+  - "M03-T04: bounded federation by identifier (migration 0008, search/federation.ts, ADR-007): an identifier not held locally is asked of Open Library (/isbn/, /books/, /works/ JSON only) within a 2.5 s budget; answers are external results (held_locally false, source link), coverage per source and partial_coverage on every response, a permitted-metadata cache with expiry; contract tests 13/13 on PGlite and PostgreSQL 19.0 (reachable: labelled external with link; blocked by fault injection: partial_coverage within the budget; expiry with an injected clock); 36/36 mutation checks caught; full suite PGlite 249 pass + 5 skipped, PostgreSQL 19.0 255/255; one live check of five queries (verification/evidence/M03/federation.txt; D-10 open)"
+  owner: CEA
   blockers: []
+  implementation_paths:
+  - packages/core/src/search/federation.ts
+  - packages/core/src/api/http.ts
+  - db/migrations/0008_federation_cache.sql
+  test_ids:
+  - packages/core/test/search/federation.test.ts
+  limitations:
+  - "Implemented for one adapter: identifier queries mapped to the source's record endpoints, a latency budget, the source's approved rate and daily budget, normalised results, source attribution and local/external/cached labels, partial results with a coverage notice that never reads a failure as no results, a cache of permitted metadata honouring expiry and withdrawal. Not yet: mapping text or filters to source queries, grouping duplicates across sources, ranking external results with local ones (listed separately), more than one source. A first ISBN lookup usually exceeds the 2.5 s budget (D-10)."
 - id: AX-042.03
-  status: NOT STARTED
+  status: PARTIALLY IMPLEMENTED
   generation: G1–G4
   milestones: [M03, M07, M12]
-  maturity: L0
+  maturity: L3
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
-  owner: null
+  - "M03-T04: bounded federation by identifier (migration 0008, search/federation.ts, ADR-007): an identifier not held locally is asked of Open Library (/isbn/, /books/, /works/ JSON only) within a 2.5 s budget; answers are external results (held_locally false, source link), coverage per source and partial_coverage on every response, a permitted-metadata cache with expiry; contract tests 13/13 on PGlite and PostgreSQL 19.0 (reachable: labelled external with link; blocked by fault injection: partial_coverage within the budget; expiry with an injected clock); 36/36 mutation checks caught; full suite PGlite 249 pass + 5 skipped, PostgreSQL 19.0 255/255; one live check of five queries (verification/evidence/M03/federation.txt; D-10 open)"
+  owner: CEA
   blockers: []
+  implementation_paths:
+  - packages/core/src/search/federation.ts
+  test_ids:
+  - packages/core/test/search/federation.test.ts
+  limitations:
+  - "A transient federated answer gets no Alexandria id (it carries the source's id and link only), and sources are reached through a documented adapter contract (FederationAdapter) rather than a shared storage engine. Not yet: promoting a federated record into the catalogue (it can only arrive through a harvest), acquisition, inter-institution federation contracts."
 - id: AX-043.01
   status: PARTIALLY IMPLEMENTED
   generation: G1
@@ -1307,16 +1331,19 @@ entries:
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   - "M03-T02: versioned search API (migration 0007 pg_trgm, search/query.ts, api/http.ts): exact identifiers, full text and trigram matching, five filters, opaque keyset cursors, correlation ids and explicit error codes; contract tests 10/10 on PGlite and PostgreSQL 19.0 (ISBN at rank 1, typo in top 10, complete pagination, a negative test per filter, explained zero results); 32/32 mutation checks caught; full suite PGlite 236 pass + 5 skipped, PostgreSQL 19.0 242/242; first gold-set run passes all 9 founder gates (recall@10 0.891, nDCG@10 0.896, p95 55.5 ms; verification/evidence/M03/search-api.txt)"
+  - "M03-T04: bounded federation by identifier (migration 0008, search/federation.ts, ADR-007): an identifier not held locally is asked of Open Library (/isbn/, /books/, /works/ JSON only) within a 2.5 s budget; answers are external results (held_locally false, source link), coverage per source and partial_coverage on every response, a permitted-metadata cache with expiry; contract tests 13/13 on PGlite and PostgreSQL 19.0 (reachable: labelled external with link; blocked by fault injection: partial_coverage within the budget; expiry with an injected clock); 36/36 mutation checks caught; full suite PGlite 249 pass + 5 skipped, PostgreSQL 19.0 255/255; one live check of five queries (verification/evidence/M03/federation.txt; D-10 open)"
   owner: CEA
   blockers: []
   implementation_paths:
   - packages/core/src/search/query.ts
   - packages/core/src/api/http.ts
   - db/migrations/0007_search_trigram.sql
+  - packages/core/src/search/federation.ts
   test_ids:
   - packages/core/test/search/query.test.ts
+  - packages/core/test/search/federation.test.ts
   limitations:
-  - "Implemented for permitted local records: exact titles, authors and identifiers, research filters (language, publication years, form, access status, source), results identifying the work, source, dates, language, form and access status, and empty states that explain what was and was not searched. Not yet: external sources through federation (M03-T04), quotations and full text (no text until M04), semantic queries and questions, excerpts, version-level results and an action to read or visit (no UI until M03-T05). Text queries with no real match return approximate matches rather than the explanation (D-09)."
+  - "Implemented for permitted local records: exact titles, authors and identifiers, research filters (language, publication years, form, access status, source), results identifying the work, source, dates, language, form and access status, and empty states that explain what was and was not searched. Since M03-T04, identifiers the catalogue does not hold are looked up at Open Library and shown as external records with their source link and coverage. Not yet: external text search (identifiers only), quotations and full text (no text until M04), semantic queries and questions, excerpts, version-level results and an action to read or visit (no UI until M03-T05). Text queries with no real match return approximate matches rather than the explanation (D-09)."
 - id: AX-043.02
   status: PARTIALLY IMPLEMENTED
   generation: G1

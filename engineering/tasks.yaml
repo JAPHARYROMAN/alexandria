@@ -581,6 +581,20 @@ tasks:
   - With the source reachable, external results are labelled external and carry the source link.
   - With the source blocked (fault injection), local results return with partial_coverage=true within the timeout budget.
   - The cache honours expiry (test with an injected clock).
+  status: VERIFIED WITHIN SCOPE
+  status_notes:
+  - "Federation (search/federation.ts, migration 0008, ADR-007): an identifier query that matches nothing locally (no match, no filtered-out match, first page, no filters) is asked of every source with an adapter in parallel within one budget (2,500 ms). Open Library adapter: /isbn/, /books/, /works/ JSON records only (M02 allowlist on every hop); ISBN-13 preferred; 404/410 and /type/delete are no record; /type/redirect followed once; the answer must carry the ISBN asked for. Production lookups use the approved registry transport (60/min limiter shared with the harvest, concurrency 1, daily budget), one attempt, timeout within the time left; without ALEXANDRIA_HTTP_CONTACT the source is unavailable."
+  - "Responses: external_results (result_kind external, held_locally false, source page link, retrieved_at, from_cache; no work id invented), never merged into the local results; coverage per source (queried, cached, not_needed, not_supported, timed_out, failed, unavailable) with a message; partial_coverage unless every source answered or was not needed; the explanation names what each source said and never reads a failure as no results. Text, filtered and unsupported identifier queries are not sent and are marked partial (founder decision: identifiers only)."
+  - "Cache (federation_cache): a fixed projection of permitted metadata; found 24 h, not found 1 h from retrieval; failures and timeouts never cached; older adapter versions not served; expired rows removed on write; a source no longer approved has its rows deleted; no 'discover' = not asked; no 'index_metadata' = not cached. Late answers are cached; concurrent lookups shared."
+  - "Acceptance: contract tests 13/13 on PGlite and PostgreSQL 19.0 on RECORDED responses (and SYNTHETIC /type/redirect and /type/delete bodies): with the source reachable, external results are labelled external and carry the source link; with the source blocked by fault injection in a real HttpTransport (DNS failure, private address, DNS never answering), local results return with partial_coverage=true within the 400 ms test budget (each < 700 ms, over HTTP too); the cache honours expiry with an injected clock. Mutation checks 36/36 caught. Full suite at 2022538: PGlite 249 pass + 5 skipped; PostgreSQL 19.0 255/255."
+  - "Live check (tools/m03/federation-probe.ts on the working set, code committed at 2022538 first, recorded unedited; 3 requests): an absent work id answered in 2.0 s with one external work and its link; a held ISBN and a text query were not sent; an absent ISBN timed out at 2,523 ms (budget 2,500) with partial_coverage true, its answer arrived at about 3.45 s, was cached, and the repeat query returned it from the cache. Finding D-10: /isbn/ costs two requests 1 s apart under the approved limiter, so a first ISBN lookup usually exceeds the budget."
+  - "Limitations: one source; identifiers only; external results listed apart from local ones, not merged or ranked together; no creator names on external results; budget and TTLs are engineering defaults; one live run of five queries; mutation checks ad hoc on PGlite; a first ISBN lookup usually times out (D-10, open)."
+  evidence:
+  - verification/evidence/M03/federation.txt
+  - verification/evidence/M03/federation-live.json
+  - verification/evidence/M03/federation-live.txt
+  - db/migrations/0008_federation_cache.sql
+  - architecture/decisions/ADR-007-federation-by-identifier.md
 - id: M03-T05
   milestone: M03
   requirements: [AX-065, AX-024.02, AX-043.01]

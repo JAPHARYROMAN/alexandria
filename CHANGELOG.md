@@ -122,3 +122,11 @@ Newest last.
 - Contract tests 10/10 on PGlite and PostgreSQL 19.0; 32/32 mutation checks caught. Full suite: PGlite 236 pass + 5 skipped; PostgreSQL 19.0 242/242.
 - First gold-set run (code committed at `1c231d5` before it, recorded unedited in `verification/benchmarks/m03-search/runs/`): all 9 founder gates pass (recall@10 0.891, nDCG@10 0.896, p95 55.5 ms). Topic queries weak (0.211); absent queries return approximate matches (D-09, open).
 - Ledger: AX-043.01 and AX-091.01 are PARTIALLY IMPLEMENTED (L3); AX-043.02, AX-091.02, AX-043.03 and AX-110.02 are extended.
+
+## 2026-12-02 — M03-T04 bounded federation by identifier
+- Migration 0008: `federation_cache` (permitted-metadata projection, outcome, retrieval and expiry times, adapter version).
+- `search/federation.ts` (ADR-007): an identifier the catalogue does not hold is asked of Open Library (`/isbn/`, `/books/`, `/works/` JSON only) within a 2.5 s budget through the approved registry transport; answers are `external_results` (held_locally false, source link, retrieval time); every search response carries `coverage` per source and `partial_coverage`; text and filtered queries are not federated and are marked partial; answers cached 24 h (found) or 1 h (not found), failures never; a source no longer approved has its cache withdrawn.
+- `api/http.ts` answers through federation; `api/serve-cli.ts` enables Open Library when it is approved and a contact is set. `tools/m03/federation-probe.ts` is the live check.
+- Contract tests 13/13 on PGlite and PostgreSQL 19.0; 36/36 mutation checks caught. Full suite: PGlite 249 pass + 5 skipped; PostgreSQL 19.0 255/255.
+- Live check (3 requests): an absent work id came back as an external record with its link; an absent ISBN timed out at the budget and its late answer was served from the cache on the repeat query (D-10, open).
+- Ledger: AX-042.01, AX-042.02 and AX-042.03 are PARTIALLY IMPLEMENTED (L3); AX-043.01 is extended.

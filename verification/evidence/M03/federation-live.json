@@ -1,0 +1,270 @@
+{
+  "run": {
+    "startedAt": "2026-12-02T04:51:55.393Z",
+    "database": "alexandria_m03_working",
+    "commit": "20225386c3664fedd4ce41ca1b5a303f543e8477",
+    "uncommittedChanges": true,
+    "budgetMs": 2500,
+    "requestsCountedAgainstDailyBudget": 3
+  },
+  "answers": [
+    {
+      "q": "9783451312229",
+      "ms": 2523,
+      "interpreted_as": "identifier",
+      "identifiers": [
+        "isbn13:9783451312229",
+        "isbn10:3451312220"
+      ],
+      "local_results": 0,
+      "total_matches": 0,
+      "partial_coverage": true,
+      "coverage": [
+        {
+          "source_id": "open-library",
+          "source_name": "Open Library",
+          "status": "timed_out",
+          "message": "Open Library did not answer within 2500 ms, so it may hold records for this identifier that are not shown."
+        }
+      ],
+      "external_results": [],
+      "explanation": {
+        "code": "identifier_not_held",
+        "message": "No work in the catalogue carries isbn13:9783451312229 or isbn10:3451312220. This library's catalogue was searched. Open Library did not answer within 2500 ms, so it may hold records for this identifier that are not shown.",
+        "federation": "partial"
+      }
+    },
+    {
+      "q": "OL66554W",
+      "ms": 2000,
+      "interpreted_as": "identifier",
+      "identifiers": [
+        "olid_work:OL66554W"
+      ],
+      "local_results": 0,
+      "total_matches": 0,
+      "partial_coverage": false,
+      "coverage": [
+        {
+          "source_id": "open-library",
+          "source_name": "Open Library",
+          "status": "queried",
+          "message": "Open Library was asked for olid_work:OL66554W and has 1 record, listed as external results; this library does not hold it.",
+          "found": 1,
+          "retrieved_at": "2026-12-02T04:51:59.912Z"
+        }
+      ],
+      "external_results": [
+        {
+          "record_kind": "work",
+          "external_id": "OL66554W",
+          "url": "https://openlibrary.org/works/OL66554W",
+          "title": "Pride and Prejudice",
+          "subtitle": null,
+          "published": {
+            "text": "1853",
+            "earliest_year": 1853,
+            "latest_year": 1853
+          },
+          "languages": [],
+          "publishers": [],
+          "identifiers": [
+            "olid_work:OL66554W"
+          ],
+          "works": [],
+          "result_kind": "external",
+          "held_locally": false,
+          "source_id": "open-library",
+          "source_name": "Open Library",
+          "match": {
+            "kind": "identifier",
+            "identifier": "olid_work:OL66554W"
+          },
+          "retrieved_at": "2026-12-02T04:51:59.912Z",
+          "from_cache": false
+        }
+      ],
+      "explanation": {
+        "code": "identifier_not_held",
+        "message": "No work in the catalogue carries olid_work:OL66554W. This library's catalogue was searched. Open Library was asked for olid_work:OL66554W and has 1 record, listed as external results; this library does not hold it.",
+        "federation": "queried"
+      }
+    },
+    {
+      "q": "9780618394784",
+      "ms": 15,
+      "interpreted_as": "identifier",
+      "identifiers": [
+        "isbn13:9780618394784",
+        "isbn10:0618394788"
+      ],
+      "local_results": 1,
+      "total_matches": 1,
+      "partial_coverage": false,
+      "coverage": [
+        {
+          "source_id": "open-library",
+          "source_name": "Open Library",
+          "status": "not_needed",
+          "message": "This library's catalogue matched the identifier, so Open Library was not asked."
+        }
+      ],
+      "external_results": [],
+      "explanation": null
+    },
+    {
+      "q": "legenda aurea",
+      "ms": 78,
+      "interpreted_as": "text",
+      "identifiers": [],
+      "local_results": 10,
+      "total_matches": 16,
+      "partial_coverage": true,
+      "coverage": [
+        {
+          "source_id": "open-library",
+          "source_name": "Open Library",
+          "status": "not_supported",
+          "message": "Open Library is asked only for identifiers (ISBN-10, ISBN-13 and Open Library work and edition ids); it was not searched for this text."
+        }
+      ],
+      "external_results": [],
+      "explanation": null
+    },
+    {
+      "q": "9783451312229",
+      "ms": 9,
+      "interpreted_as": "identifier",
+      "identifiers": [
+        "isbn13:9783451312229",
+        "isbn10:3451312220"
+      ],
+      "local_results": 0,
+      "total_matches": 0,
+      "partial_coverage": false,
+      "coverage": [
+        {
+          "source_id": "open-library",
+          "source_name": "Open Library",
+          "status": "cached",
+          "message": "Open Library was asked for isbn13:9783451312229 and has 1 record, listed as external results; this library does not hold it. (Answer retrieved 2026-12-02T04:51:58.847Z, reused from the cache.)",
+          "found": 1,
+          "retrieved_at": "2026-12-02T04:51:58.847Z"
+        }
+      ],
+      "external_results": [
+        {
+          "record_kind": "edition",
+          "external_id": "OL30829131M",
+          "url": "https://openlibrary.org/books/OL30829131M",
+          "title": "Legenda aurea",
+          "subtitle": "Legendae sanctorum",
+          "published": {
+            "text": "2014",
+            "earliest_year": 2014,
+            "latest_year": 2014
+          },
+          "languages": [
+            "ger"
+          ],
+          "publishers": [
+            "Herder",
+            "Herder Verlag GmbH"
+          ],
+          "identifiers": [
+            "isbn13:9783451312229",
+            "lccn:2015391889",
+            "oclc:896814764",
+            "olid_edition:OL30829131M"
+          ],
+          "works": [
+            "OL813733W"
+          ],
+          "result_kind": "external",
+          "held_locally": false,
+          "source_id": "open-library",
+          "source_name": "Open Library",
+          "match": {
+            "kind": "identifier",
+            "identifier": "isbn13:9783451312229"
+          },
+          "retrieved_at": "2026-12-02T04:51:58.847Z",
+          "from_cache": true
+        }
+      ],
+      "explanation": {
+        "code": "identifier_not_held",
+        "message": "No work in the catalogue carries isbn13:9783451312229 or isbn10:3451312220. This library's catalogue was searched. Open Library was asked for isbn13:9783451312229 and has 1 record, listed as external results; this library does not hold it. (Answer retrieved 2026-12-02T04:51:58.847Z, reused from the cache.)",
+        "federation": "queried"
+      }
+    }
+  ],
+  "cache": [
+    {
+      "source_id": "open-library",
+      "lookup": "isbn13:9783451312229",
+      "adapter_version": "1",
+      "outcome": "found",
+      "records": [
+        {
+          "url": "https://openlibrary.org/books/OL30829131M",
+          "title": "Legenda aurea",
+          "works": [
+            "OL813733W"
+          ],
+          "subtitle": "Legendae sanctorum",
+          "languages": [
+            "ger"
+          ],
+          "published": {
+            "text": "2014",
+            "latest_year": 2014,
+            "earliest_year": 2014
+          },
+          "publishers": [
+            "Herder",
+            "Herder Verlag GmbH"
+          ],
+          "external_id": "OL30829131M",
+          "identifiers": [
+            "isbn13:9783451312229",
+            "lccn:2015391889",
+            "oclc:896814764",
+            "olid_edition:OL30829131M"
+          ],
+          "record_kind": "edition"
+        }
+      ],
+      "retrieved_at": "2026-12-02T04:51:58.847Z",
+      "expires_at": "2026-12-03T04:51:58.847Z"
+    },
+    {
+      "source_id": "open-library",
+      "lookup": "olid_work:OL66554W",
+      "adapter_version": "1",
+      "outcome": "found",
+      "records": [
+        {
+          "url": "https://openlibrary.org/works/OL66554W",
+          "title": "Pride and Prejudice",
+          "works": [],
+          "subtitle": null,
+          "languages": [],
+          "published": {
+            "text": "1853",
+            "latest_year": 1853,
+            "earliest_year": 1853
+          },
+          "publishers": [],
+          "external_id": "OL66554W",
+          "identifiers": [
+            "olid_work:OL66554W"
+          ],
+          "record_kind": "work"
+        }
+      ],
+      "retrieved_at": "2026-12-02T04:51:59.912Z",
+      "expires_at": "2026-12-03T04:51:59.912Z"
+    }
+  ]
+}
