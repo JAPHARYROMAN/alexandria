@@ -724,7 +724,7 @@ Template: assignment, commit, requirements, changed paths, commands, results, ma
 **Commits**
 - `b292307`: fixes for the 18 findings of the two auditors (migrations 0009 and 0010).
 - `c5f377f`: fixes for the re-audit's N1–N12 and survivors S1–S4 (migration 0011); two corrected tests for survivors in the mutation run.
-- The records commit follows. Not pushed: origin is at `5aceb1d` (CI green, run 46863712247).
+- `80506ab`: the records. Pushed on the founder's approval (2026-12-02); CI green on `80506ab`, both jobs (run 46900742710).
 
 **What ran**
 - Auditor A covered search documents, the query API, federation, the passport and the gold-set method. Auditor B covered the web app, the no-mock gate, accessibility and the journey evidence. Both were independent read-only agent sessions with scratch reproductions; neither contacted openlibrary.org.
@@ -743,6 +743,6 @@ Template: assignment, commit, requirements, changed paths, commands, results, ma
 
 **Decisions for the founder**
 1. M03 sign-off.
-2. Pushing `main` (`b292307`, `c5f377f` and the records commit) to the public remote.
+2. (Done: pushed through `80506ab`; CI green.)
 3. Whether the N5 interpretation (503 until fixed by hand) stands.
 4. C-14 and C-15 still await your confirmation (C-14 implemented on the conservative reading, C-15 per the M01-T11 acceptance).

@@ -54,7 +54,7 @@ As of 2026-12-02: M01 complete (code at `ab7563f`); M02-T01 to T06 verified with
 - **M03-end independent review (2026-12-02):** two read-only agent auditors (search, federation, API and passport; web app, gates and evidence) found 1 high, 9 medium and 8 low defects, fixed in `b292307`. A third session re-audited the corrections and found 1 high, 4 medium and 7 low more, plus mutation survivors, fixed in `c5f377f` (`verification/evidence/M03/review-findings.md`). New tests race the consumer loop against the API on real PostgreSQL and edit the API’s real answers in front of the web app. Mutation checks: 58/58 caught. Full suite at `c5f377f`: PGlite 275 pass + 6 skipped; PostgreSQL 19.0 285/285; web tests 30/30 on both. Open parts are in D-13.
 
 ## Version control
-- Git, branch `main`. Remote `origin` is a public GitHub repository; `main` was first pushed at `6d0a4e3` on 2026-12-01 and is pushed through `5aceb1d` (founder-approved pushes; CI green on `5aceb1d`, both jobs, run 46863712247). Later commits are local until the founder approves the next push.
+- Git, branch `main`. Remote `origin` is a public GitHub repository; `main` was first pushed at `6d0a4e3` on 2026-12-01 and is pushed through `80506ab` (founder-approved pushes; CI green on `80506ab`, both jobs, run 46900742710, 2026-12-02). Later commits are local until the founder approves the next push.
 
 ## Milestones
 | Milestone | Status |
