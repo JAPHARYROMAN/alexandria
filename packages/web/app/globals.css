@@ -3,7 +3,9 @@
  * Pending founder approval of the brand identity (Doc VI: "Obtain founder approval of identity
  * before freezing brand tokens"). Doc VI proposes warm ivory, ink navy and restrained gold; a serif
  * display face and a legible sans-serif interface face with multilingual fallbacks; a 4 px spacing
- * base. Values here are a first proposal. Contrast is computed in M03-T06, not assumed.
+ * base. Values here are a first proposal. Contrast is computed, not assumed: every colour pair used
+ * here is listed in e2e/contrast-pairs.ts and checked against WCAG 2.2 AA (e2e/contrast.test.ts);
+ * rendered text is measured in the browser (e2e/accessibility.test.ts). Colours outside :root fail.
  * No web fonts are downloaded: system font stacks only (fast on slow connections, no third party).
  */
 :root {
@@ -193,6 +195,12 @@ select {
   min-height: 2.75rem;
 }
 
+/* The browser's own placeholder grey is not a token and may fall below 4.5:1; set it. */
+::placeholder {
+  color: var(--color-ink-muted);
+  opacity: 1;
+}
+
 input[type="search"] {
   flex: 1 1 16rem;
   font-size: var(--text-lg);
@@ -280,9 +288,11 @@ details.filters summary {
   background: var(--color-error-surface);
 }
 
+.notice-error h1,
 .notice-error h2 {
   color: var(--color-error);
   margin-top: 0;
+  font-size: var(--text-xl);
 }
 
 .notice ul {

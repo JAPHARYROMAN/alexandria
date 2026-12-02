@@ -320,7 +320,14 @@ export default async function WorkPage({ params }: Props) {
         </section>
       );
     if (found.status === 404) notFound();
-    return <ErrorState failure={found} retryHref={`/works/${encodeURIComponent(id)}`} what="work record" />;
+    return (
+      <ErrorState
+        failure={found}
+        retryHref={`/works/${encodeURIComponent(id)}`}
+        what="work record"
+        heading="h1"
+      />
+    );
   }
   const w = found.body.work;
   return (

@@ -199,9 +199,11 @@ test("an unknown, invalid or unindexable work is not found; a merged work points
     const p = await page(site, `/works/${id}`);
     assert.equal(p.status, 404, id);
     assert.ok(p.html.includes('<meta name="robots" content="noindex"/>'), id);
-    // D-11: Next.js 16.4.6 sends the not-found UI for notFound() in the page's React payload, which
-    // the browser renders; the server HTML is an empty shell. The text must still be in the response.
-    assert.ok(p.html.includes("Not in this catalogue"), id);
+    // D-11 (fixed in M03-T06): the not-found page is in the server-rendered HTML, readable without
+    // JavaScript (visibleText drops <script> content, where Next.js otherwise put it).
+    assert.match(p.text, /Not in this catalogue There is no record at this address/, id);
+    assert.match(p.html, /<title>Not found · Alexandria<\/title>/, id);
+    assert.doesNotMatch(p.html, /id="__next_error__"/, `${id}: not the empty error shell`);
     assert.doesNotMatch(p.html, /Not indexable/, "the hidden work's title never appears");
   }
   const merged = await page(site, `/works/${site.ids.merged}`);

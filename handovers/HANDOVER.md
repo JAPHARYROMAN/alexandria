@@ -649,3 +649,38 @@ Template: assignment, commit, requirements, changed paths, commands, results, ma
 
 **Next**
 - M03-T06: accessibility (axe scan, keyboard journey, computed contrast of the draft tokens), and the D-11 decision.
+
+## 2026-12-02 — M03-T06 accessibility (Chief Engineering Agent)
+
+**Assignment**
+- M03-T06, after the founder's "Start T06". Founder decisions at the start: install axe-core 4.14.1, and fix D-11 with Next.js Proxy.
+
+**Commits**
+- One local commit with the code, tests, evidence and records. Not pushed; origin is at `88f6d9b` (CI green on it).
+
+**What was built**
+- Accessibility tests (`packages/web/e2e/accessibility.test.ts`, Chromium through Playwright):
+  - an axe-core scan of 16 page states at 1440, 375 and 320 px, with a reflow check;
+  - the keyboard-only journey search → filter → open work → follow source link, with and without JavaScript;
+  - the computed contrast of every rendered text.
+- Token contrast (`contrast.test.ts`, `contrast-pairs.ts`): every colour pair the stylesheet uses, computed from `globals.css` against WCAG 2.2 AA.
+- D-11 fixed: `packages/web/proxy.ts` answers a missing work before React renders, so the 404 page is in the server HTML.
+- `tools/m03/web-a11y-scan.ts` runs the same scan on the working set; `tools/m03/mutation-check-t06.mjs` holds the 17 mutants.
+
+**Results**
+- axe: 0 violations of any impact in 48 test scans and 24 working-set scans. Keyboard journey: complete in both runs, with a visible focus at every stop. Contrast: 26/26 token pairs meet AA (lowest text pair 4.88:1, the gold label); every rendered text meets its ratio. 17/17 mutation checks caught.
+- Full suite: PGlite 253 pass + 5 skipped; PostgreSQL 19.0 259/259; web tests 20/20 on both.
+
+**Interpretations the founder should know**
+- **This is automated checking, not a conformance claim.** No screen reader was used and no person reviewed the pages; axe finds only part of WCAG failures. A screen-reader pass is the natural next check.
+- **The gold accent is the tightest pair** (4.88:1 against 4.5:1 needed). If the brand palette lightens the gold, the tests will fail and say which pair.
+- **The gate is stricter than asked:** the test fails on any axe violation, not only serious or critical ones. One moderate one was found and fixed (no level-1 heading on the work page when the API fails).
+- **The work page now makes two API requests** (the Proxy's existence check, then the page). That is the cost of D-11's fix.
+- **CI now downloads Chromium** (Playwright's pinned build) in both jobs, which adds time to each run.
+
+**Know this**
+- `npm run test:web` now runs 20 tests and needs Playwright's Chromium (`npx playwright install chromium`, already done on this machine).
+- With `ALEXANDRIA_A11Y_EVIDENCE=<dir>` the web tests write the scan, the journey and the contrast tables as JSON.
+
+**Next**
+- M03-T07: the end-to-end journey against the live-harvested catalogue (a known work found, its source link answering HTTP 200 at test time, an outage shown in the UI).

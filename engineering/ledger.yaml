@@ -1991,16 +1991,20 @@ entries:
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   - "M03-T05: web app (packages/web, Next.js 16.4.6 pinned, ADR-008) with a search page and a work page showing a Knowledge Passport subset (catalogue/passport.ts, GET /api/v1/works/{id}) generated from normalised records with explicit missing fields; approximate_only explanation (D-09 fixed); check again for a timed-out source (D-10); web state tests 13/13 on PGlite and PostgreSQL 19.0 against the production build and the real API; no-mock gate in verify and CI; 25/25 mutation checks caught; 12 screenshots at 375/768/1440 px as visual evidence only (verification/evidence/M03/web.txt; D-11 open)"
+  - "M03-T06: accessibility of the search and work pages: axe-core 4.14.1 (WCAG 2.2 A/AA and best practices) finds 0 violations in 16 states at 1440, 375 and 320 px (no page wider than its window) and on 8 working-set pages at 375/768/1440 px; the keyboard-only journey search → filter → open work → follow source link completes with and without JavaScript, with a visible 3 px focus indicator (≥13.5:1) at every stop; the 26 token colour pairs meet WCAG 2.2 AA (computed; lowest text 4.88:1) and every rendered text meets its ratio; D-11 fixed (missing work rendered on the server via Next.js Proxy); 17/17 mutation checks caught (verification/evidence/M03/accessibility.txt)"
   owner: CEA
   blockers: []
   implementation_paths:
   - packages/web/app/globals.css
   - packages/web/app/layout.tsx
   - packages/web/app/ui.tsx
+  - packages/web/e2e/contrast-pairs.ts
   test_ids:
   - packages/web/e2e/pages.test.ts
+  - packages/web/e2e/accessibility.test.ts
+  - packages/web/e2e/contrast.test.ts
   limitations:
-  - "A first set of semantic tokens (colour, type, spacing, radius, focus ring, motion with reduced motion) and two surfaces (Search, Work/Passport); navigation exposes nothing else. The tokens are a DRAFT pending founder approval of the brand identity (Doc VI). Not yet: a component state catalogue, a keyboard interaction spec and accessibility verification (M03-T06), the other core surfaces."
+  - "A first set of semantic tokens (colour, type, spacing, radius, focus ring, motion with reduced motion) and two surfaces (Search, Work/Passport); navigation exposes nothing else. Since M03-T06 the colour pairs are computed to meet WCAG 2.2 AA, and the keyboard interaction of the search-to-source journey is tested with a visible focus indicator at every stop. The tokens are a DRAFT pending founder approval of the brand identity (Doc VI), and are measured again when they change. Not yet: a component state catalogue, a written keyboard interaction spec beyond the tested journey, the other core surfaces."
 - id: AX-065.03
   status: PARTIALLY IMPLEMENTED
   generation: G1
@@ -2009,6 +2013,7 @@ entries:
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   - "M03-T05: web app (packages/web, Next.js 16.4.6 pinned, ADR-008) with a search page and a work page showing a Knowledge Passport subset (catalogue/passport.ts, GET /api/v1/works/{id}) generated from normalised records with explicit missing fields; approximate_only explanation (D-09 fixed); check again for a timed-out source (D-10); web state tests 13/13 on PGlite and PostgreSQL 19.0 against the production build and the real API; no-mock gate in verify and CI; 25/25 mutation checks caught; 12 screenshots at 375/768/1440 px as visual evidence only (verification/evidence/M03/web.txt; D-11 open)"
+  - "M03-T06: accessibility of the search and work pages: axe-core 4.14.1 (WCAG 2.2 A/AA and best practices) finds 0 violations in 16 states at 1440, 375 and 320 px (no page wider than its window) and on 8 working-set pages at 375/768/1440 px; the keyboard-only journey search → filter → open work → follow source link completes with and without JavaScript, with a visible 3 px focus indicator (≥13.5:1) at every stop; the 26 token colour pairs meet WCAG 2.2 AA (computed; lowest text 4.88:1) and every rendered text meets its ratio; D-11 fixed (missing work rendered on the server via Next.js Proxy); 17/17 mutation checks caught (verification/evidence/M03/accessibility.txt)"
   owner: CEA
   blockers: []
   implementation_paths:
@@ -2017,10 +2022,12 @@ entries:
   - packages/web/app/works/[id]/page.tsx
   - packages/web/app/error.tsx
   - packages/web/app/not-found.tsx
+  - packages/web/proxy.ts
   test_ids:
   - packages/web/e2e/pages.test.ts
+  - packages/web/e2e/accessibility.test.ts
   limitations:
-  - "Source type, access and match kind are distinguished with a few labels (source name and record, 'Description only', 'Similar spelling', 'Not held by this library'); empty, no-results, approximate-only, partial-source, error and not-found states exist and are tested; page content is rendered on the server, without client JavaScript. Not yet: loading and offline states, a restricted state (nothing restricted is shown), generated summaries and evidence status (none exist), measurement on affordable phones or slow connections, accessibility checks (M03-T06). A missing work's 404 body needs JavaScript (D-11)."
+  - "Source type, access and match kind are distinguished with a few labels (source name and record, 'Description only', 'Similar spelling', 'Not held by this library'); empty, no-results, approximate-only, partial-source, error and not-found states exist, are tested, and pass an automated accessibility scan (M03-T06); every page, including a missing work, is rendered on the server and reads without client JavaScript (D-11 fixed). Not yet: loading and offline states, a restricted state (nothing restricted is shown), generated summaries and evidence status (none exist), measurement on affordable phones or slow connections."
 - id: AX-066.01
   status: NOT STARTED
   generation: G1
@@ -2274,23 +2281,43 @@ entries:
   owner: null
   blockers: []
 - id: AX-075.02
-  status: NOT STARTED
+  status: PARTIALLY IMPLEMENTED
   generation: G1
-  milestones: [M06]
-  maturity: L0
+  milestones: [M06, M03]
+  maturity: L3
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
-  owner: null
+  - "M03-T06: accessibility of the search and work pages: axe-core 4.14.1 (WCAG 2.2 A/AA and best practices) finds 0 violations in 16 states at 1440, 375 and 320 px (no page wider than its window) and on 8 working-set pages at 375/768/1440 px; the keyboard-only journey search → filter → open work → follow source link completes with and without JavaScript, with a visible 3 px focus indicator (≥13.5:1) at every stop; the 26 token colour pairs meet WCAG 2.2 AA (computed; lowest text 4.88:1) and every rendered text meets its ratio; D-11 fixed (missing work rendered on the server via Next.js Proxy); 17/17 mutation checks caught (verification/evidence/M03/accessibility.txt)"
+  owner: CEA
   blockers: []
+  implementation_paths:
+  - packages/web/proxy.ts
+  - packages/web/app/page.tsx
+  - packages/web/app/works/[id]/page.tsx
+  test_ids:
+  - packages/web/e2e/accessibility.test.ts
+  - packages/web/e2e/pages.test.ts
+  limitations:
+  - "Pages are rendered on the server, and the search-to-source journey (search, filter, open a work, follow its source link) and the not-found page are tested with JavaScript disabled: the fallback stays usable when scripts fail. No images, media, graph views or model inference are loaded. Not yet: responsive images (none exist), caching of permitted assets, a service worker or offline state, IndexedDB or SQLite WASM packages, measured transfer sizes."
 - id: AX-075.03
-  status: NOT STARTED
+  status: PARTIALLY IMPLEMENTED
   generation: G1
-  milestones: [M06]
-  maturity: L0
+  milestones: [M06, M03]
+  maturity: L3
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
-  owner: null
+  - "M03-T06: accessibility of the search and work pages: axe-core 4.14.1 (WCAG 2.2 A/AA and best practices) finds 0 violations in 16 states at 1440, 375 and 320 px (no page wider than its window) and on 8 working-set pages at 375/768/1440 px; the keyboard-only journey search → filter → open work → follow source link completes with and without JavaScript, with a visible 3 px focus indicator (≥13.5:1) at every stop; the 26 token colour pairs meet WCAG 2.2 AA (computed; lowest text 4.88:1) and every rendered text meets its ratio; D-11 fixed (missing work rendered on the server via Next.js Proxy); 17/17 mutation checks caught (verification/evidence/M03/accessibility.txt)"
+  owner: CEA
   blockers: []
+  implementation_paths:
+  - packages/web/app/globals.css
+  - packages/web/app/layout.tsx
+  - packages/web/e2e/a11y.ts
+  test_ids:
+  - packages/web/e2e/accessibility.test.ts
+  - packages/web/e2e/contrast.test.ts
+  limitations:
+  - "For the search and work pages: screen-reader semantics checked by an automated scan (axe-core, WCAG 2.2 A/AA: landmarks, labels, headings, language, names), keyboard operation tested along the search-to-source journey, contrast computed to WCAG 2.2 AA, browser zoom not blocked and sizes in rem, and the core journey works without scripts or visual effects. Not yet: testing with a real screen reader or by people who use assistive technology, a high-contrast mode and text-size setting of our own, captions and transcripts (no media), performance budgets measured on affordable devices and constrained networks, the Lite mode itself (AX-075.01)."
 - id: AX-076.01
   status: NOT STARTED
   generation: G2–G3

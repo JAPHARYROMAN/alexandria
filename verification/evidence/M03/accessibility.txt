@@ -1,0 +1,133 @@
+M03-T06 accessibility of the search and work pages
+Date: 2026-12-02 (UTC). Tree: HEAD 88f6d9b plus the T06 work, committed after these runs with no
+source change after the final verification.
+Founder decisions (2026-12-02): install axe-core 4.14.1 (exact pin, dev dependency of packages/web,
+injected through the already pinned Playwright 1.65.2, no @axe-core/playwright wrapper); fix D-11
+with Next.js Proxy.
+Browser: Chromium 159.0.8154.6 (Playwright 1.65.2), headless, on the development machine (Windows 11,
+Node 26.13.1). Design tokens: the T05 DRAFT, pending founder approval of the brand identity.
+
+1. Acceptance 1: automated axe scan, 0 serious or critical violations
+   packages/web/e2e/accessibility.test.ts, against the production build (`next start`), the real
+   core API and the seeded test database (harness.ts, as in T05). axe-core 4.14.1, tags wcag2a,
+   wcag2aa, wcag21a, wcag21aa, wcag22aa and best-practice. Each of 16 page states is loaded once and
+   scanned at 1440×900, 375×812 and 320×568 (the page is resized, not reloaded, because some
+   states depend on timing or the federation cache): 48 scans. At each width the test also checks
+   that the page is no wider than the window (SC 1.4.10 reflow, 320 CSS px): a wide table scrolls
+   inside its own box.
+     search: empty · results · filters open · no results · approximate only · a source timed out
+     (check again) · an external result · catalogue unavailable (HTTP 503 from the API) · refused
+     filter
+     work: controlled (domain, assessment, withheld edition) · harvested · little recorded · merged ·
+     not found (HTTP 404) · catalogue unavailable
+     an address that matches no page (HTTP 404)
+   Result: 0 violations of any impact in 48 scans (accessibility/axe-scan.json; 33 to 43 rules
+   passed per scan); no page wider than its window. The test fails on any violation, not only on serious or critical ones.
+   Found and fixed in T06: when the API failed, the work page had no level-1 heading (the error
+   state used h2; axe page-has-heading-one, moderate). ErrorState now takes the heading level; the
+   work page passes h1.
+   Left for review by axe ("incomplete"): color-contrast for the provenance table's cells that are
+   scrolled out of view at 375 and 320 px (axe cannot see their background). The computed sweep (§3b)
+   measures those cells: they meet their ratios.
+   Working set: tools/m03/web-a11y-scan.ts on alexandria_m03_working (997 works; API in process,
+   federation off; the browser may reach only the web app): search empty, results for "principia",
+   filtered results, approximate only ("canterbery tales"), no results, the first result's work page,
+   the work with the most source records, and a missing work, at 375, 768 and 1440 px: 24
+   scans, 0 violations, 3,990 texts measured, lowest ratio 4.88:1
+   (accessibility/working-set-scan.json).
+
+2. Acceptance 2: the keyboard-only journey (accessibility/keyboard-journey.json)
+   search → filter → open work → follow source link, at 1280×800, run twice: with JavaScript and with
+   JavaScript disabled. After the first page load only the keyboard is used:
+     Tab: skip link "Skip to content" (it appears when focused); Enter; Tab: search field; type
+     "summa"; Tab: Search; Tab: Filters; Enter (the filters open); Tab ×4: Language code, Published
+     from, Published to, Access; ArrowDown to the work's access status ("Description only"); Shift+Tab;
+     Enter (the form is submitted with q=summa&access_status=metadata_only). On the results page, Tab
+     to the work's title link (Summa Theologica), Enter. On the work page, Tab to its Open Library
+     source link (https://openlibrary.org/works/OL15314568W), Enter.
+   At every stop the test checks: :focus-visible matches, a solid outline of at least 2 px (3 px
+   measured), contrast of the outline against what is around it at least 3:1 (13.51:1 on the page,
+   14.44:1 in the filters and cards), and the element is inside the viewport. Each run records 30 steps (22 of them Tab presses), and the two runs
+   are identical.
+   The outbound navigation is answered by the test (a Playwright route) and recorded; no request
+   reached Open Library (the envelope forbids HTML requests) and no other request left the web app.
+
+3. Acceptance 3: contrast of the design tokens, computed (WCAG 2.2 AA)
+   a. packages/web/e2e/contrast.test.ts (accessibility/contrast-tokens.json) reads the 14 colour
+      tokens from app/globals.css and computes the WCAG 2.2 contrast ratio (relative luminance of
+      sRGB) of the 26 pairs the stylesheet uses (packages/web/e2e/contrast-pairs.ts):
+        text, 4.5:1: ink on surface 13.51, raised 14.44, sunken 12.27, notice 13.39, error surface
+        12.42; muted ink on surface 7.04, raised 7.53, sunken 6.39; link on surface 9.74, raised
+        10.41; accent on accent soft 4.88; error on error surface 7.84; surface on ink (primary
+        button) 13.51.
+        components and focus, 3:1: input borders (muted ink) 7.04 and 7.53; button borders (ink)
+        12.27 to 14.44; focus ring (ink) on surface 13.51, raised 14.44, sunken 12.27, notice 13.39,
+        error surface 12.42.
+      Every pair meets AA. The formula is checked against WCAG's reference values (21:1, 1:1, and
+      #767676 on white 4.54:1). Every token is measured in a pair or recorded as decorative: border
+      (1.45:1 on the page) and notice border frame cards, tables, badges, the filters box and
+      notices, each identified by its text, so SC 1.4.11 sets no ratio. The stylesheet uses no
+      colour outside the tokens (no literals or named colours in its rules).
+      Changed in T06: placeholders now use the muted ink token. Chromium's own placeholder grey
+      (#757575, 4.61:1 on white) passed but was not a token.
+   b. Rendered contrast: on every scanned page, the browser computes, for each visible element with
+      text of its own and for each visible placeholder, the text colour over the background actually
+      behind it (ancestors' backgrounds composited) and its size and weight (large text: 24 px, or
+      18.66 px bold). 1,368 measurements in the test states (placeholders 7.53:1); lowest 4.88:1 (the accent
+      label);
+      none below its ratio. No text sits on an image. Every rendered pair is one the token table
+      measures (the test fails otherwise).
+
+4. D-11 fixed (founder decision: "Fix via Next.js Proxy")
+   packages/web/proxy.ts (matcher /works/:id) asks GET /api/v1/works/{id} before the page renders.
+   A 404 without moved_to is rewritten to /_missing, an address that matches no route, which
+   Next.js renders in full on the server: HTTP 404, <meta name="robots" content="noindex"/>, title
+   "Not found · Alexandria", the original address kept. Any other answer goes on to the page (a
+   merged work's notice, an API failure's error state); the page's notFound() stays as the fallback.
+   Cost: one extra API request per work-page view.
+   Tests: pages.test.ts (the not-found text is in the server HTML outside scripts; no __next_error__
+   shell) and accessibility.test.ts (with JavaScript disabled, h1 "Not in this catalogue" for an
+   unknown, an invalid and an unindexable id).
+
+5. Mutation checks (verification/evidence/M03/accessibility-mutation-checks.txt)
+   tools/m03/mutation-check-t06.mjs: 17/17 caught on PGlite. Each mutant breaks one property in
+   the source (app mutants rebuild the web app) and runs the T06 tests:
+     D-11 proxy lets a missing work through; focus ring removed; focus ring colour near the page
+     colour; skip link target missing; search field unlabelled; page language missing; zoom
+     disabled; muted text too light; metadata text in the border colour; placeholder in the border
+     colour; wide tables stretch the page (no reflow); work page error without a level-1 heading;
+     result headings skip a level; source record not a link on the work page; accent label pair left
+     out of the table; colour literal in a rule; contrast formula wrong.
+   A first run on the same code without the 320 px width caught 16/16; the reflow mutant was added
+   with the 320 px check, and all 17 were run again on the final code. Every touched file was
+   byte-identical afterwards and the web app was rebuilt from the restored sources.
+
+6. Full verification (2026-12-02)
+   npm run verify: exit 0. Typecheck (core and web), lint, no-mock gate (9 app files clean), core
+     suite PGlite 253 pass + 5 skipped (258), web build, web tests 20/20 (13 state, 3 accessibility,
+     4 contrast).
+   npm run test:pg: exit 0, 259/259 on PostgreSQL 19.0.
+   Web tests on PostgreSQL 19.0 (DATABASE_URL=postgres://postgres@127.0.0.1:55432/postgres): 20/20.
+   Working-set scan (tools/m03/web-a11y-scan.ts): exit 0, rerun on the final code.
+   The JSON in accessibility/ was written by the web tests with ALEXANDRIA_A11Y_EVIDENCE set, on
+   the final test code (only a comment in globals.css changed after it).
+
+7. CI
+   Both jobs install Playwright's pinned Chromium (`npx playwright install --with-deps chromium`)
+   after the web build, then run packages/web/e2e (state, accessibility and contrast tests).
+   Not yet run: CI runs when this commit is pushed (founder approval needed for each push).
+
+8. Limitations
+   - Automated checks and one scripted journey. No screen reader (NVDA, JAWS, VoiceOver, TalkBack)
+     was used, and no person who uses assistive technology has reviewed the pages. An automated
+     scan detects only part of WCAG failures; a passing scan does not make the pages conformant.
+   - Chromium only (no Firefox or WebKit); headless; the development machine only.
+   - The tokens are the T05 draft. They are measured as they stand; a brand change is measured
+     again by the same tests.
+   - Hover is measured through the token table (links turn ink), not by hovering in the browser.
+   - No high-contrast mode or text-size setting of the app's own (the browser's zoom is not
+     blocked and sizes are in rem); no forced-colours check.
+   - No performance budget, low-end device or slow-network measurement (AX-075.03); no Lite mode
+     (AX-075.01).
+   - The working-set scan runs with federation off (no external results on those pages); external
+     results and timeouts are scanned in the test states.

@@ -25,17 +25,20 @@ export function ErrorState({
   failure,
   retryHref,
   what,
+  heading: Heading = "h2",
 }: {
   failure: ApiFailure;
   retryHref: string;
   what: string;
+  /** h1 when the error is the whole page (the work page), h2 under a page's own h1 (search). */
+  heading?: "h1" | "h2";
 }) {
   const invalid = failure.status === 400;
   return (
     <section className="notice notice-error" role="alert" aria-labelledby="error-heading">
-      <h2 id="error-heading">
+      <Heading id="error-heading">
         {invalid ? `This ${what} could not be run` : `The ${what} is unavailable right now`}
-      </h2>
+      </Heading>
       {invalid ? (
         <p>{failure.message}</p>
       ) : (

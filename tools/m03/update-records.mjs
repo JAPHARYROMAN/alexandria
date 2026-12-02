@@ -315,6 +315,69 @@ const LEDGER_T05 = {
   },
 };
 
+TASKS["M03-T06"] = [
+  "VERIFIED WITHIN SCOPE",
+  [
+    "Founder decisions (2026-12-02): install axe-core 4.14.1 (exact pin, dev only, injected through the pinned Playwright); fix D-11 with Next.js Proxy.",
+    "Acceptance 1 (axe): packages/web/e2e/accessibility.test.ts runs axe-core 4.14.1 (WCAG 2.0, 2.1 and 2.2 A and AA, and best practices) in Chromium on 16 page states (search: empty, results, filters open, no results, approximate only, a source timed out with check again, an external result, catalogue unavailable, refused filter; work: controlled, harvested, little recorded, merged, not found, catalogue unavailable; an unmatched address) at 1440, 375 and 320 px: 0 violations of any impact (48 scans), and no page wider than its window (reflow, SC 1.4.10). Gate: 0 serious or critical, and also 0 moderate or minor. On the M03 working set (tools/m03/web-a11y-scan.ts, 997 works): 8 pages × 375/768/1440 px, 0 violations. Fixed: the work page's error state had no level-1 heading (axe page-has-heading-one, moderate).",
+    "Acceptance 2 (keyboard journey): search → filter → open work → follow source link, with keyboard input only after the first page load, with and without JavaScript (1280×800): skip link, search field, Search, Filters (opened with Enter), the four filter fields, access chosen with ArrowDown, submitted with Enter; Tab to the work's result, Enter; Tab to its Open Library source link, Enter. 30 steps per run; every stop shows a 3 px focus outline with 13.51 or 14.44:1 contrast against its surroundings and is inside the viewport; the outbound request is answered by the test, so nothing reaches Open Library. Recorded step by step in verification/evidence/M03/accessibility/keyboard-journey.json.",
+    "Acceptance 3 (contrast, computed): packages/web/e2e/contrast.test.ts reads the colour tokens from app/globals.css and computes the WCAG 2.2 ratio of the 26 pairs the stylesheet uses (14 text, 12 component and focus pairs): all meet AA, lowest text pair 4.88:1 (accent label on its soft background), lowest component pair 7.04:1. Every token is measured or recorded as decorative (border and notice border: frames whose content is identified by text), and the stylesheet uses no colour outside the tokens. The rendered contrast of every visible text and placeholder on every scanned page is computed in the browser (backgrounds composited) and meets its ratio, and each rendered pair is one the token table measures.",
+    "D-11 fixed: packages/web/proxy.ts asks the API before the work page renders; a 404 without moved_to is rewritten to an address that matches no route, which Next.js renders in full on the server (HTTP 404, noindex, the address kept). With JavaScript disabled a missing work's page shows 'Not in this catalogue'. Cost: one extra API request per work-page view.",
+    "Mutation checks 17/17 caught (focus ring removed or near the page colour, skip link target, unlabelled search field, page language, zoom disabled, low-contrast tokens and texts, placeholder colour, heading structure, source link, the contrast table and formula, the D-11 proxy). Full suite: PGlite 253 pass + 5 skipped; PostgreSQL 19.0 259/259; web tests 20/20 on both (13 state, 3 accessibility, 4 contrast).",
+    "Limitations: automated checks and one scripted journey only: no screen reader (NVDA, VoiceOver) or human review; Chromium only; axe cannot judge everything (it left the colour of table cells scrolled out of view at 375 px for review, which the computed sweep measured); the draft tokens are checked as they stand and will be measured again when the brand is approved; no high-contrast or text-size settings of our own (the browser's zoom is not blocked); no performance budget, low-end device or slow-network test (AX-075).",
+  ],
+  [
+    `${E}/accessibility.txt`,
+    `${E}/accessibility-mutation-checks.txt`,
+    `${E}/accessibility/axe-scan.json`,
+    `${E}/accessibility/keyboard-journey.json`,
+    `${E}/accessibility/contrast-tokens.json`,
+    `${E}/accessibility/contrast-rendered.json`,
+    `${E}/accessibility/working-set-scan.json`,
+    "architecture/decisions/ADR-008-web-app-nextjs.md",
+  ],
+];
+
+const T06 =
+  "M03-T06: accessibility of the search and work pages: axe-core 4.14.1 (WCAG 2.2 A/AA and best practices) finds 0 violations in 16 states at 1440, 375 and 320 px (no page wider than its window) and on 8 working-set pages at 375/768/1440 px; the keyboard-only journey search → filter → open work → follow source link completes with and without JavaScript, with a visible 3 px focus indicator (≥13.5:1) at every stop; the 26 token colour pairs meet WCAG 2.2 AA (computed; lowest text 4.88:1) and every rendered text meets its ratio; D-11 fixed (missing work rendered on the server via Next.js Proxy); 17/17 mutation checks caught (verification/evidence/M03/accessibility.txt)";
+
+const LEDGER_T06 = {
+  "AX-065.02": {
+    tag: "M03-T06:",
+    note: T06,
+    merge: true,
+    paths: ["packages/web/app/globals.css", "packages/web/e2e/contrast-pairs.ts"],
+    tests: ["packages/web/e2e/accessibility.test.ts", "packages/web/e2e/contrast.test.ts"],
+    limitation:
+      "A first set of semantic tokens (colour, type, spacing, radius, focus ring, motion with reduced motion) and two surfaces (Search, Work/Passport); navigation exposes nothing else. Since M03-T06 the colour pairs are computed to meet WCAG 2.2 AA, and the keyboard interaction of the search-to-source journey is tested with a visible focus indicator at every stop. The tokens are a DRAFT pending founder approval of the brand identity (Doc VI), and are measured again when they change. Not yet: a component state catalogue, a written keyboard interaction spec beyond the tested journey, the other core surfaces.",
+  },
+  "AX-065.03": {
+    tag: "M03-T06:",
+    note: T06,
+    merge: true,
+    paths: ["packages/web/proxy.ts"],
+    tests: ["packages/web/e2e/accessibility.test.ts"],
+    limitation:
+      "Source type, access and match kind are distinguished with a few labels (source name and record, 'Description only', 'Similar spelling', 'Not held by this library'); empty, no-results, approximate-only, partial-source, error and not-found states exist, are tested, and pass an automated accessibility scan (M03-T06); every page, including a missing work, is rendered on the server and reads without client JavaScript (D-11 fixed). Not yet: loading and offline states, a restricted state (nothing restricted is shown), generated summaries and evidence status (none exist), measurement on affordable phones or slow connections.",
+  },
+  "AX-075.02": {
+    tag: "M03-T06:",
+    note: T06,
+    paths: ["packages/web/proxy.ts", "packages/web/app/page.tsx", "packages/web/app/works/[id]/page.tsx"],
+    tests: ["packages/web/e2e/accessibility.test.ts", "packages/web/e2e/pages.test.ts"],
+    limitation:
+      "Pages are rendered on the server, and the search-to-source journey (search, filter, open a work, follow its source link) and the not-found page are tested with JavaScript disabled: the fallback stays usable when scripts fail. No images, media, graph views or model inference are loaded. Not yet: responsive images (none exist), caching of permitted assets, a service worker or offline state, IndexedDB or SQLite WASM packages, measured transfer sizes.",
+  },
+  "AX-075.03": {
+    tag: "M03-T06:",
+    note: T06,
+    paths: ["packages/web/app/globals.css", "packages/web/app/layout.tsx", "packages/web/e2e/a11y.ts"],
+    tests: ["packages/web/e2e/accessibility.test.ts", "packages/web/e2e/contrast.test.ts"],
+    limitation:
+      "For the search and work pages: screen-reader semantics checked by an automated scan (axe-core, WCAG 2.2 A/AA: landmarks, labels, headings, language, names), keyboard operation tested along the search-to-source journey, contrast computed to WCAG 2.2 AA, browser zoom not blocked and sizes in rem, and the core journey works without scripts or visual effects. Not yet: testing with a real screen reader or by people who use assistive technology, a high-contrast mode and text-size setting of our own, captions and transcripts (no media), performance budgets measured on affordable devices and constrained networks, the Lite mode itself (AX-075.01).",
+  },
+};
+
 // tasks.yaml: text insertion so untouched tasks keep their formatting.
 const TASKS_FILE = "engineering/tasks.yaml";
 let text = readFileSync(TASKS_FILE, "utf8");
@@ -348,7 +411,7 @@ const union = (a, b) => [...new Set([...a, ...b])];
 // task's evidence line and takes the later task's paths, tests and limitation.
 let n = 0;
 let expected = 0;
-for (const map of [LEDGER, LEDGER_T02, LEDGER_T04, LEDGER_T05]) {
+for (const map of [LEDGER, LEDGER_T02, LEDGER_T04, LEDGER_T05, LEDGER_T06]) {
   expected += Object.keys(map).length;
   for (const item of doc.get("entries").items) {
     const m = map[item.get("id")];

@@ -1,0 +1,706 @@
+{
+  "axe_core": "4.14.1",
+  "tags": [
+    "wcag2a",
+    "wcag2aa",
+    "wcag21a",
+    "wcag21aa",
+    "wcag22aa",
+    "best-practice"
+  ],
+  "browser": "Chromium 159.0.8154.6",
+  "pages": [
+    {
+      "state": "search: empty",
+      "path": "/",
+      "width": 1440,
+      "pageWidth": 1440,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 39,
+        "inapplicable": 52
+      }
+    },
+    {
+      "state": "search: empty",
+      "path": "/",
+      "width": 375,
+      "pageWidth": 375,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 39,
+        "inapplicable": 52
+      }
+    },
+    {
+      "state": "search: empty",
+      "path": "/",
+      "width": 320,
+      "pageWidth": 320,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 39,
+        "inapplicable": 52
+      }
+    },
+    {
+      "state": "search: results",
+      "path": "/?q=summa",
+      "width": 1440,
+      "pageWidth": 1440,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 41,
+        "inapplicable": 50
+      }
+    },
+    {
+      "state": "search: results",
+      "path": "/?q=summa",
+      "width": 375,
+      "pageWidth": 375,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 41,
+        "inapplicable": 50
+      }
+    },
+    {
+      "state": "search: results",
+      "path": "/?q=summa",
+      "width": 320,
+      "pageWidth": 320,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 41,
+        "inapplicable": 50
+      }
+    },
+    {
+      "state": "search: filters open",
+      "path": "/?q=summa&access_status=metadata_only",
+      "width": 1440,
+      "pageWidth": 1440,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 42,
+        "inapplicable": 49
+      }
+    },
+    {
+      "state": "search: filters open",
+      "path": "/?q=summa&access_status=metadata_only",
+      "width": 375,
+      "pageWidth": 375,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 42,
+        "inapplicable": 49
+      }
+    },
+    {
+      "state": "search: filters open",
+      "path": "/?q=summa&access_status=metadata_only",
+      "width": 320,
+      "pageWidth": 320,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 42,
+        "inapplicable": 49
+      }
+    },
+    {
+      "state": "search: no results",
+      "path": "/?q=qqxyzzy",
+      "width": 1440,
+      "pageWidth": 1440,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 39,
+        "inapplicable": 52
+      }
+    },
+    {
+      "state": "search: no results",
+      "path": "/?q=qqxyzzy",
+      "width": 375,
+      "pageWidth": 375,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 39,
+        "inapplicable": 52
+      }
+    },
+    {
+      "state": "search: no results",
+      "path": "/?q=qqxyzzy",
+      "width": 320,
+      "pageWidth": 320,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 39,
+        "inapplicable": 52
+      }
+    },
+    {
+      "state": "search: approximate only",
+      "path": "/?q=bleek+house",
+      "width": 1440,
+      "pageWidth": 1440,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 41,
+        "inapplicable": 50
+      }
+    },
+    {
+      "state": "search: approximate only",
+      "path": "/?q=bleek+house",
+      "width": 375,
+      "pageWidth": 375,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 41,
+        "inapplicable": 50
+      }
+    },
+    {
+      "state": "search: approximate only",
+      "path": "/?q=bleek+house",
+      "width": 320,
+      "pageWidth": 320,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 41,
+        "inapplicable": 50
+      }
+    },
+    {
+      "state": "search: source timed out (check again)",
+      "path": "/?q=9780520009288",
+      "width": 1440,
+      "pageWidth": 1440,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 39,
+        "inapplicable": 52
+      }
+    },
+    {
+      "state": "search: source timed out (check again)",
+      "path": "/?q=9780520009288",
+      "width": 375,
+      "pageWidth": 375,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 39,
+        "inapplicable": 52
+      }
+    },
+    {
+      "state": "search: source timed out (check again)",
+      "path": "/?q=9780520009288",
+      "width": 320,
+      "pageWidth": 320,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 39,
+        "inapplicable": 52
+      }
+    },
+    {
+      "state": "search: external result",
+      "path": "/?q=9780520009288",
+      "width": 1440,
+      "pageWidth": 1440,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 41,
+        "inapplicable": 50
+      }
+    },
+    {
+      "state": "search: external result",
+      "path": "/?q=9780520009288",
+      "width": 375,
+      "pageWidth": 375,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 41,
+        "inapplicable": 50
+      }
+    },
+    {
+      "state": "search: external result",
+      "path": "/?q=9780520009288",
+      "width": 320,
+      "pageWidth": 320,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 41,
+        "inapplicable": 50
+      }
+    },
+    {
+      "state": "search: catalogue unavailable",
+      "path": "/?q=principia",
+      "width": 1440,
+      "pageWidth": 1440,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 39,
+        "inapplicable": 52
+      }
+    },
+    {
+      "state": "search: catalogue unavailable",
+      "path": "/?q=principia",
+      "width": 375,
+      "pageWidth": 375,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 39,
+        "inapplicable": 52
+      }
+    },
+    {
+      "state": "search: catalogue unavailable",
+      "path": "/?q=principia",
+      "width": 320,
+      "pageWidth": 320,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 39,
+        "inapplicable": 52
+      }
+    },
+    {
+      "state": "search: refused filter",
+      "path": "/?q=principia&published_from=soon",
+      "width": 1440,
+      "pageWidth": 1440,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 40,
+        "inapplicable": 51
+      }
+    },
+    {
+      "state": "search: refused filter",
+      "path": "/?q=principia&published_from=soon",
+      "width": 375,
+      "pageWidth": 375,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 40,
+        "inapplicable": 51
+      }
+    },
+    {
+      "state": "search: refused filter",
+      "path": "/?q=principia&published_from=soon",
+      "width": 320,
+      "pageWidth": 320,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 40,
+        "inapplicable": 51
+      }
+    },
+    {
+      "state": "work: controlled",
+      "path": "/works/2735c28a-7c79-4c2b-b7a4-8fbc70ce5944",
+      "width": 1440,
+      "pageWidth": 1440,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 42,
+        "inapplicable": 49
+      }
+    },
+    {
+      "state": "work: controlled",
+      "path": "/works/2735c28a-7c79-4c2b-b7a4-8fbc70ce5944",
+      "width": 375,
+      "pageWidth": 375,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 42,
+        "inapplicable": 49
+      }
+    },
+    {
+      "state": "work: controlled",
+      "path": "/works/2735c28a-7c79-4c2b-b7a4-8fbc70ce5944",
+      "width": 320,
+      "pageWidth": 320,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 42,
+        "inapplicable": 49
+      }
+    },
+    {
+      "state": "work: harvested",
+      "path": "/works/eb0af287-cc5d-429f-a2bd-db4abbb704fd",
+      "width": 1440,
+      "pageWidth": 1440,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 42,
+        "inapplicable": 49
+      }
+    },
+    {
+      "state": "work: harvested",
+      "path": "/works/eb0af287-cc5d-429f-a2bd-db4abbb704fd",
+      "width": 375,
+      "pageWidth": 375,
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "impact": "serious",
+            "help": "Elements must meet minimum color contrast ratio thresholds",
+            "tags": [
+              "cat.color",
+              "wcag2aa",
+              "wcag143",
+              "TTv5",
+              "TT13.c",
+              "EN-301-549",
+              "EN-9.1.4.3",
+              "ACT",
+              "RGAAv4",
+              "RGAA-3.2.1"
+            ],
+            "nodes": [
+              {
+                "target": "caption",
+                "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+              },
+              {
+                "target": "th:nth-child(5)",
+                "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+              },
+              {
+                "target": "th:nth-child(6)",
+                "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+              },
+              {
+                "target": "tr:nth-child(1) > td:nth-child(6)",
+                "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+              },
+              {
+                "target": "tr:nth-child(2) > td:nth-child(6)",
+                "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+              },
+              {
+                "target": "tr:nth-child(3) > td:nth-child(6)",
+                "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+              }
+            ]
+          }
+        ],
+        "passes": 43,
+        "inapplicable": 48
+      }
+    },
+    {
+      "state": "work: harvested",
+      "path": "/works/eb0af287-cc5d-429f-a2bd-db4abbb704fd",
+      "width": 320,
+      "pageWidth": 320,
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "impact": "serious",
+            "help": "Elements must meet minimum color contrast ratio thresholds",
+            "tags": [
+              "cat.color",
+              "wcag2aa",
+              "wcag143",
+              "TTv5",
+              "TT13.c",
+              "EN-301-549",
+              "EN-9.1.4.3",
+              "ACT",
+              "RGAAv4",
+              "RGAA-3.2.1"
+            ],
+            "nodes": [
+              {
+                "target": "caption",
+                "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+              },
+              {
+                "target": "th:nth-child(4)",
+                "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+              },
+              {
+                "target": "th:nth-child(5)",
+                "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+              },
+              {
+                "target": "th:nth-child(6)",
+                "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+              },
+              {
+                "target": "tr:nth-child(1) > .hash",
+                "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+              },
+              {
+                "target": "tr:nth-child(1) > td:nth-child(5)",
+                "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+              },
+              {
+                "target": "tr:nth-child(1) > td:nth-child(6)",
+                "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+              },
+              {
+                "target": "tr:nth-child(2) > .hash",
+                "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+              },
+              {
+                "target": "tr:nth-child(2) > td:nth-child(5)",
+                "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+              },
+              {
+                "target": "tr:nth-child(2) > td:nth-child(6)",
+                "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+              },
+              {
+                "target": "tr:nth-child(3) > .hash",
+                "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+              },
+              {
+                "target": "tr:nth-child(3) > td:nth-child(5)",
+                "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+              },
+              {
+                "target": "tr:nth-child(3) > td:nth-child(6)",
+                "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+              }
+            ]
+          }
+        ],
+        "passes": 43,
+        "inapplicable": 48
+      }
+    },
+    {
+      "state": "work: little recorded",
+      "path": "/works/f45d4440-82cc-402c-9321-68b3063e1dca",
+      "width": 1440,
+      "pageWidth": 1440,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 40,
+        "inapplicable": 51
+      }
+    },
+    {
+      "state": "work: little recorded",
+      "path": "/works/f45d4440-82cc-402c-9321-68b3063e1dca",
+      "width": 375,
+      "pageWidth": 375,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 40,
+        "inapplicable": 51
+      }
+    },
+    {
+      "state": "work: little recorded",
+      "path": "/works/f45d4440-82cc-402c-9321-68b3063e1dca",
+      "width": 320,
+      "pageWidth": 320,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 40,
+        "inapplicable": 51
+      }
+    },
+    {
+      "state": "work: merged",
+      "path": "/works/31eee29f-5f1f-4e7c-a4be-b0f17c6adcf9",
+      "width": 1440,
+      "pageWidth": 1440,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 33,
+        "inapplicable": 58
+      }
+    },
+    {
+      "state": "work: merged",
+      "path": "/works/31eee29f-5f1f-4e7c-a4be-b0f17c6adcf9",
+      "width": 375,
+      "pageWidth": 375,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 33,
+        "inapplicable": 58
+      }
+    },
+    {
+      "state": "work: merged",
+      "path": "/works/31eee29f-5f1f-4e7c-a4be-b0f17c6adcf9",
+      "width": 320,
+      "pageWidth": 320,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 33,
+        "inapplicable": 58
+      }
+    },
+    {
+      "state": "work: not found",
+      "path": "/works/e398fda6-d15f-4a21-9fde-ec5dc3f75cf0",
+      "width": 1440,
+      "pageWidth": 1440,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 33,
+        "inapplicable": 58
+      }
+    },
+    {
+      "state": "work: not found",
+      "path": "/works/e398fda6-d15f-4a21-9fde-ec5dc3f75cf0",
+      "width": 375,
+      "pageWidth": 375,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 33,
+        "inapplicable": 58
+      }
+    },
+    {
+      "state": "work: not found",
+      "path": "/works/e398fda6-d15f-4a21-9fde-ec5dc3f75cf0",
+      "width": 320,
+      "pageWidth": 320,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 33,
+        "inapplicable": 58
+      }
+    },
+    {
+      "state": "work: catalogue unavailable",
+      "path": "/works/2735c28a-7c79-4c2b-b7a4-8fbc70ce5944",
+      "width": 1440,
+      "pageWidth": 1440,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 33,
+        "inapplicable": 58
+      }
+    },
+    {
+      "state": "work: catalogue unavailable",
+      "path": "/works/2735c28a-7c79-4c2b-b7a4-8fbc70ce5944",
+      "width": 375,
+      "pageWidth": 375,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 33,
+        "inapplicable": 58
+      }
+    },
+    {
+      "state": "work: catalogue unavailable",
+      "path": "/works/2735c28a-7c79-4c2b-b7a4-8fbc70ce5944",
+      "width": 320,
+      "pageWidth": 320,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 33,
+        "inapplicable": 58
+      }
+    },
+    {
+      "state": "unmatched address",
+      "path": "/no-such-page",
+      "width": 1440,
+      "pageWidth": 1440,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 33,
+        "inapplicable": 58
+      }
+    },
+    {
+      "state": "unmatched address",
+      "path": "/no-such-page",
+      "width": 375,
+      "pageWidth": 375,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 33,
+        "inapplicable": 58
+      }
+    },
+    {
+      "state": "unmatched address",
+      "path": "/no-such-page",
+      "width": 320,
+      "pageWidth": 320,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 33,
+        "inapplicable": 58
+      }
+    }
+  ]
+}

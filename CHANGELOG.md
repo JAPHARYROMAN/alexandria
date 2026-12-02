@@ -140,3 +140,14 @@ Newest last.
 - 25/25 mutation checks caught. Full suite: PGlite 253 pass + 5 skipped (an earlier full run failed one T04 timing test under parallel load, 717 ms against 700 ms; D-12, open); PostgreSQL 19.0 259/259; web state tests 13/13 on both.
 - 12 screenshots at 375, 768 and 1440 px (visual evidence only); they showed the work page 905 px wide on a phone, fixed in CSS, and the screenshot tool now fails on any page wider than its viewport. D-11 opened: a missing work's 404 body needs JavaScript (Next.js 16.4.6).
 - Ledger: AX-024.02, AX-065.02 and AX-065.03 are PARTIALLY IMPLEMENTED (L3); AX-043.01 is extended.
+
+## 2026-12-02 — M03-T06 accessibility of the search and work pages
+- Founder decisions: axe-core 4.14.1 installed (exact pin, dev only); D-11 fixed with Next.js Proxy.
+- `packages/web/proxy.ts`: a missing work is rewritten to an address that matches no route before the page renders, so its 404 page is rendered on the server and reads without JavaScript (D-11 fixed; one extra API request per work-page view).
+- `packages/web/e2e/accessibility.test.ts`: axe-core (WCAG 2.2 A/AA and best practices) on 16 page states at 1440, 375 and 320 px finds 0 violations, and no page is wider than its window. The keyboard-only journey search → filter → open work → follow source link runs with and without JavaScript, with a visible 3 px focus indicator (≥13.5:1) at every stop and the outbound link answered locally. Every rendered text's contrast is computed in the browser.
+- `packages/web/e2e/contrast.test.ts` and `contrast-pairs.ts`: the 26 colour pairs of the draft tokens meet WCAG 2.2 AA (lowest text 4.88:1); every token is measured or recorded as decorative; the stylesheet has no colour outside the tokens.
+- `tools/m03/web-a11y-scan.ts`: the same scan on the working set (24 scans, 0 violations, 3,990 texts measured).
+- Fixed: the work page's error state had no level-1 heading. Placeholders use the muted ink token.
+- CI installs Playwright's pinned Chromium in both jobs.
+- 17/17 mutation checks caught. Full suite: PGlite 253 pass + 5 skipped; PostgreSQL 19.0 259/259; web tests 20/20 on both.
+- Ledger: AX-075.02 and AX-075.03 are PARTIALLY IMPLEMENTED (L3); AX-065.02 and AX-065.03 are extended.

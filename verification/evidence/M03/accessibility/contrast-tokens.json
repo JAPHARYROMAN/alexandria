@@ -1,0 +1,311 @@
+{
+  "standard": "WCAG 2.2 AA",
+  "tokens": {
+    "surface": "#fbf7ee",
+    "surface-raised": "#ffffff",
+    "surface-sunken": "#f3ecdc",
+    "ink": "#1b2a41",
+    "ink-muted": "#4a5568",
+    "accent": "#7a5c12",
+    "accent-soft": "#efe3c2",
+    "border": "#d9cfb8",
+    "link": "#1f3f73",
+    "notice": "#fff6dc",
+    "notice-border": "#c9a64a",
+    "error": "#8b1e1e",
+    "error-surface": "#fbeaea",
+    "focus": "#1b2a41"
+  },
+  "decorative": {
+    "border": "rules under the header and over the footer, card, table and badge outlines, the filters box: each is identified by its text",
+    "notice-border": "the outline of a notice, whose text is the content"
+  },
+  "pairs": [
+    {
+      "fg": "ink",
+      "bg": "surface",
+      "kind": "text",
+      "use": "body text, headings, wordmark, form labels on the page",
+      "fgHex": "#1b2a41",
+      "bgHex": "#fbf7ee",
+      "ratio": 13.51,
+      "required": 4.5,
+      "passes": true
+    },
+    {
+      "fg": "ink",
+      "bg": "surface-raised",
+      "kind": "text",
+      "use": "result cards, filters, inputs and selects, secondary buttons",
+      "fgHex": "#1b2a41",
+      "bgHex": "#ffffff",
+      "ratio": 14.44,
+      "required": 4.5,
+      "passes": true
+    },
+    {
+      "fg": "ink",
+      "bg": "surface-sunken",
+      "kind": "text",
+      "use": "labels (badges); the partial-coverage notice",
+      "fgHex": "#1b2a41",
+      "bgHex": "#f3ecdc",
+      "ratio": 12.27,
+      "required": 4.5,
+      "passes": true
+    },
+    {
+      "fg": "ink",
+      "bg": "notice",
+      "kind": "text",
+      "use": "notices (explanations, merged work)",
+      "fgHex": "#1b2a41",
+      "bgHex": "#fff6dc",
+      "ratio": 13.39,
+      "required": 4.5,
+      "passes": true
+    },
+    {
+      "fg": "ink",
+      "bg": "error-surface",
+      "kind": "text",
+      "use": "error notices",
+      "fgHex": "#1b2a41",
+      "bgHex": "#fbeaea",
+      "ratio": 12.42,
+      "required": 4.5,
+      "passes": true
+    },
+    {
+      "fg": "ink-muted",
+      "bg": "surface",
+      "kind": "text",
+      "use": "hints, site header and footer, missing fields, result count",
+      "fgHex": "#4a5568",
+      "bgHex": "#fbf7ee",
+      "ratio": 7.04,
+      "required": 4.5,
+      "passes": true
+    },
+    {
+      "fg": "ink-muted",
+      "bg": "surface-raised",
+      "kind": "text",
+      "use": "result and edition metadata, placeholders, missing fields in cards",
+      "fgHex": "#4a5568",
+      "bgHex": "#ffffff",
+      "ratio": 7.53,
+      "required": 4.5,
+      "passes": true
+    },
+    {
+      "fg": "ink-muted",
+      "bg": "surface-sunken",
+      "kind": "text",
+      "use": "hints inside the partial-coverage notice",
+      "fgHex": "#4a5568",
+      "bgHex": "#f3ecdc",
+      "ratio": 6.39,
+      "required": 4.5,
+      "passes": true
+    },
+    {
+      "fg": "link",
+      "bg": "surface",
+      "kind": "text",
+      "use": "links on the page",
+      "fgHex": "#1f3f73",
+      "bgHex": "#fbf7ee",
+      "ratio": 9.74,
+      "required": 4.5,
+      "passes": true
+    },
+    {
+      "fg": "link",
+      "bg": "surface-raised",
+      "kind": "text",
+      "use": "links in result cards; the skip link",
+      "fgHex": "#1f3f73",
+      "bgHex": "#ffffff",
+      "ratio": 10.41,
+      "required": 4.5,
+      "passes": true
+    },
+    {
+      "fg": "ink",
+      "bg": "surface",
+      "kind": "text",
+      "use": "links on hover",
+      "fgHex": "#1b2a41",
+      "bgHex": "#fbf7ee",
+      "ratio": 13.51,
+      "required": 4.5,
+      "passes": true
+    },
+    {
+      "fg": "accent",
+      "bg": "accent-soft",
+      "kind": "text",
+      "use": "accent labels: 'Similar spelling', 'Not held by this library'",
+      "fgHex": "#7a5c12",
+      "bgHex": "#efe3c2",
+      "ratio": 4.88,
+      "required": 4.5,
+      "passes": true
+    },
+    {
+      "fg": "error",
+      "bg": "error-surface",
+      "kind": "text",
+      "use": "error headings",
+      "fgHex": "#8b1e1e",
+      "bgHex": "#fbeaea",
+      "ratio": 7.84,
+      "required": 4.5,
+      "passes": true
+    },
+    {
+      "fg": "surface",
+      "bg": "ink",
+      "kind": "text",
+      "use": "primary button text",
+      "fgHex": "#fbf7ee",
+      "bgHex": "#1b2a41",
+      "ratio": 13.51,
+      "required": 4.5,
+      "passes": true
+    },
+    {
+      "fg": "ink-muted",
+      "bg": "surface",
+      "kind": "non-text",
+      "use": "border of the search field on the page",
+      "fgHex": "#4a5568",
+      "bgHex": "#fbf7ee",
+      "ratio": 7.04,
+      "required": 3,
+      "passes": true
+    },
+    {
+      "fg": "ink-muted",
+      "bg": "surface-raised",
+      "kind": "non-text",
+      "use": "border of inputs and selects in the filters",
+      "fgHex": "#4a5568",
+      "bgHex": "#ffffff",
+      "ratio": 7.53,
+      "required": 3,
+      "passes": true
+    },
+    {
+      "fg": "ink",
+      "bg": "surface",
+      "kind": "non-text",
+      "use": "primary button; secondary button border on the page",
+      "fgHex": "#1b2a41",
+      "bgHex": "#fbf7ee",
+      "ratio": 13.51,
+      "required": 3,
+      "passes": true
+    },
+    {
+      "fg": "ink",
+      "bg": "surface-raised",
+      "kind": "non-text",
+      "use": "secondary button border in cards; the filters disclosure marker",
+      "fgHex": "#1b2a41",
+      "bgHex": "#ffffff",
+      "ratio": 14.44,
+      "required": 3,
+      "passes": true
+    },
+    {
+      "fg": "ink",
+      "bg": "surface-sunken",
+      "kind": "non-text",
+      "use": "secondary button border in the partial-coverage notice",
+      "fgHex": "#1b2a41",
+      "bgHex": "#f3ecdc",
+      "ratio": 12.27,
+      "required": 3,
+      "passes": true
+    },
+    {
+      "fg": "ink",
+      "bg": "notice",
+      "kind": "non-text",
+      "use": "secondary button border in notices",
+      "fgHex": "#1b2a41",
+      "bgHex": "#fff6dc",
+      "ratio": 13.39,
+      "required": 3,
+      "passes": true
+    },
+    {
+      "fg": "ink",
+      "bg": "error-surface",
+      "kind": "non-text",
+      "use": "secondary button border in error notices",
+      "fgHex": "#1b2a41",
+      "bgHex": "#fbeaea",
+      "ratio": 12.42,
+      "required": 3,
+      "passes": true
+    },
+    {
+      "fg": "focus",
+      "bg": "surface",
+      "kind": "non-text",
+      "use": "focus ring on the page",
+      "fgHex": "#1b2a41",
+      "bgHex": "#fbf7ee",
+      "ratio": 13.51,
+      "required": 3,
+      "passes": true
+    },
+    {
+      "fg": "focus",
+      "bg": "surface-raised",
+      "kind": "non-text",
+      "use": "focus ring in cards and the filters",
+      "fgHex": "#1b2a41",
+      "bgHex": "#ffffff",
+      "ratio": 14.44,
+      "required": 3,
+      "passes": true
+    },
+    {
+      "fg": "focus",
+      "bg": "surface-sunken",
+      "kind": "non-text",
+      "use": "focus ring in the partial-coverage notice",
+      "fgHex": "#1b2a41",
+      "bgHex": "#f3ecdc",
+      "ratio": 12.27,
+      "required": 3,
+      "passes": true
+    },
+    {
+      "fg": "focus",
+      "bg": "notice",
+      "kind": "non-text",
+      "use": "focus ring in notices",
+      "fgHex": "#1b2a41",
+      "bgHex": "#fff6dc",
+      "ratio": 13.39,
+      "required": 3,
+      "passes": true
+    },
+    {
+      "fg": "focus",
+      "bg": "error-surface",
+      "kind": "non-text",
+      "use": "focus ring in error notices",
+      "fgHex": "#1b2a41",
+      "bgHex": "#fbeaea",
+      "ratio": 12.42,
+      "required": 3,
+      "passes": true
+    }
+  ]
+}

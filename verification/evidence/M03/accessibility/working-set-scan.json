@@ -1,0 +1,1531 @@
+{
+  "evidence": "M03-T06 accessibility scan of the M03 working set",
+  "taken_at": "2026-12-02T09:57:59.472Z",
+  "database": "M03 working set (alexandria_m03_working); federation off",
+  "browser": "Chromium 159.0.8154.6 via Playwright",
+  "axe_core": "4.14.1",
+  "tags": [
+    "wcag2a",
+    "wcag2aa",
+    "wcag21a",
+    "wcag21aa",
+    "wcag22aa",
+    "best-practice"
+  ],
+  "design_tokens": "DRAFT, pending founder approval of the brand identity (Doc VI)",
+  "result": {
+    "pages_scanned": 24,
+    "http_statuses": [
+      200,
+      404
+    ],
+    "serious_or_critical": [],
+    "all_violations": [],
+    "texts_measured": 3990,
+    "lowest_ratio": 4.88,
+    "below_required": [],
+    "requests_refused": []
+  },
+  "pages": [
+    {
+      "page": "search: empty",
+      "path": "/",
+      "width": 375,
+      "status": 200,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 39,
+        "inapplicable": 52
+      }
+    },
+    {
+      "page": "search: results",
+      "path": "/?q=principia",
+      "width": 375,
+      "status": 200,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 41,
+        "inapplicable": 50
+      }
+    },
+    {
+      "page": "search: filtered results",
+      "path": "/?q=principia&language=lat&access_status=metadata_only",
+      "width": 375,
+      "status": 200,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 42,
+        "inapplicable": 49
+      }
+    },
+    {
+      "page": "search: approximate only",
+      "path": "/?q=canterbery%20tales",
+      "width": 375,
+      "status": 200,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 41,
+        "inapplicable": 50
+      }
+    },
+    {
+      "page": "search: no results",
+      "path": "/?q=qqxyzzy",
+      "width": 375,
+      "status": 200,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 39,
+        "inapplicable": 52
+      }
+    },
+    {
+      "page": "work: first result for principia",
+      "path": "/works/22663191-9d1d-4341-92f8-77a6653fd253",
+      "width": 375,
+      "status": 200,
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "impact": "serious",
+            "help": "Elements must meet minimum color contrast ratio thresholds",
+            "tags": [
+              "cat.color",
+              "wcag2aa",
+              "wcag143",
+              "TTv5",
+              "TT13.c",
+              "EN-301-549",
+              "EN-9.1.4.3",
+              "ACT",
+              "RGAAv4",
+              "RGAA-3.2.1"
+            ],
+            "nodes": [
+              {
+                "target": "caption",
+                "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+              },
+              {
+                "target": "th:nth-child(5)",
+                "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+              },
+              {
+                "target": "th:nth-child(6)",
+                "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+              },
+              {
+                "target": "tr:nth-child(1) > td:nth-child(6)",
+                "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+              },
+              {
+                "target": "tr:nth-child(2) > td:nth-child(6)",
+                "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+              },
+              {
+                "target": "tr:nth-child(3) > td:nth-child(6)",
+                "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+              },
+              {
+                "target": "tr:nth-child(4) > td:nth-child(6)",
+                "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+              },
+              {
+                "target": "tr:nth-child(5) > td:nth-child(6)",
+                "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+              },
+              {
+                "target": "tr:nth-child(6) > td:nth-child(6)",
+                "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+              },
+              {
+                "target": "tr:nth-child(7) > td:nth-child(6)",
+                "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+              },
+              {
+                "target": "tr:nth-child(8) > td:nth-child(6)",
+                "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+              },
+              {
+                "target": "tr:nth-child(9) > td:nth-child(6)",
+                "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+              },
+              {
+                "target": "tr:nth-child(10) > td:nth-child(6)",
+                "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+              },
+              {
+                "target": "tr:nth-child(11) > td:nth-child(6)",
+                "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+              },
+              {
+                "target": "tr:nth-child(12) > td:nth-child(6)",
+                "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+              },
+              {
+                "target": "tr:nth-child(13) > td:nth-child(6)",
+                "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+              },
+              {
+                "target": "tr:nth-child(14) > td:nth-child(6)",
+                "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+              },
+              {
+                "target": "tr:nth-child(15) > td:nth-child(6)",
+                "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+              },
+              {
+                "target": "tr:nth-child(16) > td:nth-child(6)",
+                "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+              },
+              {
+                "target": "tr:nth-child(17) > td:nth-child(6)",
+                "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+              },
+              {
+                "target": "tr:nth-child(18) > td:nth-child(6)",
+                "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+              },
+              {
+                "target": "tr:nth-child(19) > td:nth-child(6)",
+                "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+              },
+              {
+                "target": "tr:nth-child(20) > td:nth-child(6)",
+                "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+              },
+              {
+                "target": "tr:nth-child(21) > td:nth-child(6)",
+                "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+              }
+            ]
+          }
+        ],
+        "passes": 43,
+        "inapplicable": 48
+      }
+    },
+    {
+      "page": "work: most source records",
+      "path": "/works/0007dff3-0d3f-46a6-8c10-50dac1064043",
+      "width": 375,
+      "status": 200,
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          {
+            "id": "color-contrast",
+            "impact": "serious",
+            "help": "Elements must meet minimum color contrast ratio thresholds",
+            "tags": [
+              "cat.color",
+              "wcag2aa",
+              "wcag143",
+              "TTv5",
+              "TT13.c",
+              "EN-301-549",
+              "EN-9.1.4.3",
+              "ACT",
+              "RGAAv4",
+              "RGAA-3.2.1"
+            ],
+            "nodes": [
+              {
+                "target": "caption",
+                "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+              },
+              {
+                "target": "th:nth-child(5)",
+                "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+              },
+              {
+                "target": "th:nth-child(6)",
+                "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+              },
+              {
+                "target": "tr:nth-child(1) > td:nth-child(6)",
+                "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+              },
+              {
+                "target": "tr:nth-child(2) > td:nth-child(6)",
+                "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+              },
+              {
+                "target": "tr:nth-child(3) > td:nth-child(6)",
+                "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+              },
+              {
+                "target": "tr:nth-child(4) > td:nth-child(6)",
+                "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+              },
+              {
+                "target": "tr:nth-child(5) > td:nth-child(6)",
+                "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+              },
+              {
+                "target": "tr:nth-child(6) > td:nth-child(6)",
+                "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+              },
+              {
+                "target": "tr:nth-child(7) > td:nth-child(6)",
+                "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+              },
+              {
+                "target": "tr:nth-child(8) > td:nth-child(6)",
+                "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+              },
+              {
+                "target": "tr:nth-child(9) > td:nth-child(6)",
+                "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+              },
+              {
+                "target": "tr:nth-child(10) > td:nth-child(6)",
+                "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+              },
+              {
+                "target": "tr:nth-child(11) > td:nth-child(6)",
+                "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+              },
+              {
+                "target": "tr:nth-child(12) > td:nth-child(6)",
+                "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+              },
+              {
+                "target": "tr:nth-child(13) > td:nth-child(6)",
+                "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+              },
+              {
+                "target": "tr:nth-child(14) > td:nth-child(6)",
+                "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+              },
+              {
+                "target": "tr:nth-child(15) > td:nth-child(6)",
+                "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+              },
+              {
+                "target": "tr:nth-child(16) > td:nth-child(6)",
+                "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+              },
+              {
+                "target": "tr:nth-child(17) > td:nth-child(6)",
+                "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+              },
+              {
+                "target": "tr:nth-child(18) > td:nth-child(6)",
+                "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+              },
+              {
+                "target": "tr:nth-child(19) > td:nth-child(6)",
+                "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+              },
+              {
+                "target": "tr:nth-child(20) > td:nth-child(6)",
+                "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+              },
+              {
+                "target": "tr:nth-child(21) > td:nth-child(6)",
+                "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+              }
+            ]
+          }
+        ],
+        "passes": 43,
+        "inapplicable": 48
+      }
+    },
+    {
+      "page": "work: not found",
+      "path": "/works/00000000-0000-4000-8000-000000000000",
+      "width": 375,
+      "status": 404,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 33,
+        "inapplicable": 58
+      }
+    },
+    {
+      "page": "search: empty",
+      "path": "/",
+      "width": 768,
+      "status": 200,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 39,
+        "inapplicable": 52
+      }
+    },
+    {
+      "page": "search: results",
+      "path": "/?q=principia",
+      "width": 768,
+      "status": 200,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 41,
+        "inapplicable": 50
+      }
+    },
+    {
+      "page": "search: filtered results",
+      "path": "/?q=principia&language=lat&access_status=metadata_only",
+      "width": 768,
+      "status": 200,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 42,
+        "inapplicable": 49
+      }
+    },
+    {
+      "page": "search: approximate only",
+      "path": "/?q=canterbery%20tales",
+      "width": 768,
+      "status": 200,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 41,
+        "inapplicable": 50
+      }
+    },
+    {
+      "page": "search: no results",
+      "path": "/?q=qqxyzzy",
+      "width": 768,
+      "status": 200,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 39,
+        "inapplicable": 52
+      }
+    },
+    {
+      "page": "work: first result for principia",
+      "path": "/works/22663191-9d1d-4341-92f8-77a6653fd253",
+      "width": 768,
+      "status": 200,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 42,
+        "inapplicable": 49
+      }
+    },
+    {
+      "page": "work: most source records",
+      "path": "/works/0007dff3-0d3f-46a6-8c10-50dac1064043",
+      "width": 768,
+      "status": 200,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 42,
+        "inapplicable": 49
+      }
+    },
+    {
+      "page": "work: not found",
+      "path": "/works/00000000-0000-4000-8000-000000000000",
+      "width": 768,
+      "status": 404,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 33,
+        "inapplicable": 58
+      }
+    },
+    {
+      "page": "search: empty",
+      "path": "/",
+      "width": 1440,
+      "status": 200,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 39,
+        "inapplicable": 52
+      }
+    },
+    {
+      "page": "search: results",
+      "path": "/?q=principia",
+      "width": 1440,
+      "status": 200,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 41,
+        "inapplicable": 50
+      }
+    },
+    {
+      "page": "search: filtered results",
+      "path": "/?q=principia&language=lat&access_status=metadata_only",
+      "width": 1440,
+      "status": 200,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 42,
+        "inapplicable": 49
+      }
+    },
+    {
+      "page": "search: approximate only",
+      "path": "/?q=canterbery%20tales",
+      "width": 1440,
+      "status": 200,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 41,
+        "inapplicable": 50
+      }
+    },
+    {
+      "page": "search: no results",
+      "path": "/?q=qqxyzzy",
+      "width": 1440,
+      "status": 200,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 39,
+        "inapplicable": 52
+      }
+    },
+    {
+      "page": "work: first result for principia",
+      "path": "/works/22663191-9d1d-4341-92f8-77a6653fd253",
+      "width": 1440,
+      "status": 200,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 42,
+        "inapplicable": 49
+      }
+    },
+    {
+      "page": "work: most source records",
+      "path": "/works/0007dff3-0d3f-46a6-8c10-50dac1064043",
+      "width": 1440,
+      "status": 200,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 42,
+        "inapplicable": 49
+      }
+    },
+    {
+      "page": "work: not found",
+      "path": "/works/00000000-0000-4000-8000-000000000000",
+      "width": 1440,
+      "status": 404,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 33,
+        "inapplicable": 58
+      }
+    }
+  ],
+  "contrast": [
+    {
+      "page": "search: empty",
+      "width": 375,
+      "texts": 10,
+      "pairs": {
+        "#1f3f73 on #ffffff": {
+          "lowest": 10.41,
+          "required": 4.5,
+          "texts": 1
+        },
+        "#1b2a41 on #fbf7ee": {
+          "lowest": 13.51,
+          "required": 4.5,
+          "texts": 3
+        },
+        "#4a5568 on #fbf7ee": {
+          "lowest": 7.04,
+          "required": 4.5,
+          "texts": 4
+        },
+        "#fbf7ee on #1b2a41": {
+          "lowest": 13.51,
+          "required": 4.5,
+          "texts": 1
+        },
+        "#1b2a41 on #ffffff": {
+          "lowest": 14.44,
+          "required": 4.5,
+          "texts": 1
+        }
+      }
+    },
+    {
+      "page": "search: results",
+      "width": 375,
+      "texts": 182,
+      "pairs": {
+        "#1f3f73 on #ffffff": {
+          "lowest": 10.41,
+          "required": 4.5,
+          "texts": 61
+        },
+        "#1b2a41 on #fbf7ee": {
+          "lowest": 13.51,
+          "required": 4.5,
+          "texts": 4
+        },
+        "#4a5568 on #fbf7ee": {
+          "lowest": 7.04,
+          "required": 4.5,
+          "texts": 4
+        },
+        "#fbf7ee on #1b2a41": {
+          "lowest": 13.51,
+          "required": 4.5,
+          "texts": 1
+        },
+        "#1b2a41 on #ffffff": {
+          "lowest": 14.44,
+          "required": 4.5,
+          "texts": 22
+        },
+        "#4a5568 on #ffffff": {
+          "lowest": 7.53,
+          "required": 4.5,
+          "texts": 60
+        },
+        "#1b2a41 on #f3ecdc": {
+          "lowest": 12.27,
+          "required": 4.5,
+          "texts": 20
+        },
+        "#7a5c12 on #efe3c2": {
+          "lowest": 4.88,
+          "required": 4.5,
+          "texts": 10
+        }
+      }
+    },
+    {
+      "page": "search: filtered results",
+      "width": 375,
+      "texts": 68,
+      "pairs": {
+        "#1f3f73 on #ffffff": {
+          "lowest": 10.41,
+          "required": 4.5,
+          "texts": 19
+        },
+        "#1b2a41 on #fbf7ee": {
+          "lowest": 13.51,
+          "required": 4.5,
+          "texts": 4
+        },
+        "#4a5568 on #fbf7ee": {
+          "lowest": 7.04,
+          "required": 4.5,
+          "texts": 4
+        },
+        "#fbf7ee on #1b2a41": {
+          "lowest": 13.51,
+          "required": 4.5,
+          "texts": 1
+        },
+        "#1b2a41 on #ffffff": {
+          "lowest": 14.44,
+          "required": 4.5,
+          "texts": 11
+        },
+        "#4a5568 on #ffffff": {
+          "lowest": 7.53,
+          "required": 4.5,
+          "texts": 19
+        },
+        "#1b2a41 on #f3ecdc": {
+          "lowest": 12.27,
+          "required": 4.5,
+          "texts": 6
+        },
+        "#7a5c12 on #efe3c2": {
+          "lowest": 4.88,
+          "required": 4.5,
+          "texts": 4
+        }
+      }
+    },
+    {
+      "page": "search: approximate only",
+      "width": 375,
+      "texts": 57,
+      "pairs": {
+        "#1f3f73 on #ffffff": {
+          "lowest": 10.41,
+          "required": 4.5,
+          "texts": 16
+        },
+        "#1b2a41 on #fbf7ee": {
+          "lowest": 13.51,
+          "required": 4.5,
+          "texts": 4
+        },
+        "#4a5568 on #fbf7ee": {
+          "lowest": 7.04,
+          "required": 4.5,
+          "texts": 4
+        },
+        "#fbf7ee on #1b2a41": {
+          "lowest": 13.51,
+          "required": 4.5,
+          "texts": 1
+        },
+        "#1b2a41 on #ffffff": {
+          "lowest": 14.44,
+          "required": 4.5,
+          "texts": 6
+        },
+        "#1b2a41 on #fff6dc": {
+          "lowest": 13.39,
+          "required": 4.5,
+          "texts": 1
+        },
+        "#4a5568 on #ffffff": {
+          "lowest": 7.53,
+          "required": 4.5,
+          "texts": 15
+        },
+        "#1b2a41 on #f3ecdc": {
+          "lowest": 12.27,
+          "required": 4.5,
+          "texts": 5
+        },
+        "#7a5c12 on #efe3c2": {
+          "lowest": 4.88,
+          "required": 4.5,
+          "texts": 5
+        }
+      }
+    },
+    {
+      "page": "search: no results",
+      "width": 375,
+      "texts": 10,
+      "pairs": {
+        "#1f3f73 on #ffffff": {
+          "lowest": 10.41,
+          "required": 4.5,
+          "texts": 1
+        },
+        "#1b2a41 on #fbf7ee": {
+          "lowest": 13.51,
+          "required": 4.5,
+          "texts": 3
+        },
+        "#4a5568 on #fbf7ee": {
+          "lowest": 7.04,
+          "required": 4.5,
+          "texts": 3
+        },
+        "#fbf7ee on #1b2a41": {
+          "lowest": 13.51,
+          "required": 4.5,
+          "texts": 1
+        },
+        "#1b2a41 on #ffffff": {
+          "lowest": 14.44,
+          "required": 4.5,
+          "texts": 1
+        },
+        "#1b2a41 on #fff6dc": {
+          "lowest": 13.39,
+          "required": 4.5,
+          "texts": 1
+        }
+      }
+    },
+    {
+      "page": "work: first result for principia",
+      "width": 375,
+      "texts": 498,
+      "pairs": {
+        "#1f3f73 on #ffffff": {
+          "lowest": 10.41,
+          "required": 4.5,
+          "texts": 1
+        },
+        "#1b2a41 on #fbf7ee": {
+          "lowest": 13.51,
+          "required": 4.5,
+          "texts": 159
+        },
+        "#4a5568 on #fbf7ee": {
+          "lowest": 7.04,
+          "required": 4.5,
+          "texts": 15
+        },
+        "#1f3f73 on #fbf7ee": {
+          "lowest": 9.74,
+          "required": 4.5,
+          "texts": 22
+        },
+        "#1b2a41 on #f3ecdc": {
+          "lowest": 12.27,
+          "required": 4.5,
+          "texts": 1
+        },
+        "#1b2a41 on #ffffff": {
+          "lowest": 14.44,
+          "required": 4.5,
+          "texts": 254
+        },
+        "#4a5568 on #ffffff": {
+          "lowest": 7.53,
+          "required": 4.5,
+          "texts": 46
+        }
+      }
+    },
+    {
+      "page": "work: most source records",
+      "width": 375,
+      "texts": 498,
+      "pairs": {
+        "#1f3f73 on #ffffff": {
+          "lowest": 10.41,
+          "required": 4.5,
+          "texts": 1
+        },
+        "#1b2a41 on #fbf7ee": {
+          "lowest": 13.51,
+          "required": 4.5,
+          "texts": 158
+        },
+        "#4a5568 on #fbf7ee": {
+          "lowest": 7.04,
+          "required": 4.5,
+          "texts": 16
+        },
+        "#1f3f73 on #fbf7ee": {
+          "lowest": 9.74,
+          "required": 4.5,
+          "texts": 22
+        },
+        "#1b2a41 on #f3ecdc": {
+          "lowest": 12.27,
+          "required": 4.5,
+          "texts": 1
+        },
+        "#1b2a41 on #ffffff": {
+          "lowest": 14.44,
+          "required": 4.5,
+          "texts": 262
+        },
+        "#4a5568 on #ffffff": {
+          "lowest": 7.53,
+          "required": 4.5,
+          "texts": 38
+        }
+      }
+    },
+    {
+      "page": "work: not found",
+      "width": 375,
+      "texts": 7,
+      "pairs": {
+        "#1f3f73 on #ffffff": {
+          "lowest": 10.41,
+          "required": 4.5,
+          "texts": 1
+        },
+        "#1b2a41 on #fbf7ee": {
+          "lowest": 13.51,
+          "required": 4.5,
+          "texts": 3
+        },
+        "#4a5568 on #fbf7ee": {
+          "lowest": 7.04,
+          "required": 4.5,
+          "texts": 2
+        },
+        "#1b2a41 on #ffffff": {
+          "lowest": 14.44,
+          "required": 4.5,
+          "texts": 1
+        }
+      }
+    },
+    {
+      "page": "search: empty",
+      "width": 768,
+      "texts": 10,
+      "pairs": {
+        "#1f3f73 on #ffffff": {
+          "lowest": 10.41,
+          "required": 4.5,
+          "texts": 1
+        },
+        "#1b2a41 on #fbf7ee": {
+          "lowest": 13.51,
+          "required": 4.5,
+          "texts": 3
+        },
+        "#4a5568 on #fbf7ee": {
+          "lowest": 7.04,
+          "required": 4.5,
+          "texts": 4
+        },
+        "#fbf7ee on #1b2a41": {
+          "lowest": 13.51,
+          "required": 4.5,
+          "texts": 1
+        },
+        "#1b2a41 on #ffffff": {
+          "lowest": 14.44,
+          "required": 4.5,
+          "texts": 1
+        }
+      }
+    },
+    {
+      "page": "search: results",
+      "width": 768,
+      "texts": 182,
+      "pairs": {
+        "#1f3f73 on #ffffff": {
+          "lowest": 10.41,
+          "required": 4.5,
+          "texts": 61
+        },
+        "#1b2a41 on #fbf7ee": {
+          "lowest": 13.51,
+          "required": 4.5,
+          "texts": 4
+        },
+        "#4a5568 on #fbf7ee": {
+          "lowest": 7.04,
+          "required": 4.5,
+          "texts": 4
+        },
+        "#fbf7ee on #1b2a41": {
+          "lowest": 13.51,
+          "required": 4.5,
+          "texts": 1
+        },
+        "#1b2a41 on #ffffff": {
+          "lowest": 14.44,
+          "required": 4.5,
+          "texts": 22
+        },
+        "#4a5568 on #ffffff": {
+          "lowest": 7.53,
+          "required": 4.5,
+          "texts": 60
+        },
+        "#1b2a41 on #f3ecdc": {
+          "lowest": 12.27,
+          "required": 4.5,
+          "texts": 20
+        },
+        "#7a5c12 on #efe3c2": {
+          "lowest": 4.88,
+          "required": 4.5,
+          "texts": 10
+        }
+      }
+    },
+    {
+      "page": "search: filtered results",
+      "width": 768,
+      "texts": 68,
+      "pairs": {
+        "#1f3f73 on #ffffff": {
+          "lowest": 10.41,
+          "required": 4.5,
+          "texts": 19
+        },
+        "#1b2a41 on #fbf7ee": {
+          "lowest": 13.51,
+          "required": 4.5,
+          "texts": 4
+        },
+        "#4a5568 on #fbf7ee": {
+          "lowest": 7.04,
+          "required": 4.5,
+          "texts": 4
+        },
+        "#fbf7ee on #1b2a41": {
+          "lowest": 13.51,
+          "required": 4.5,
+          "texts": 1
+        },
+        "#1b2a41 on #ffffff": {
+          "lowest": 14.44,
+          "required": 4.5,
+          "texts": 11
+        },
+        "#4a5568 on #ffffff": {
+          "lowest": 7.53,
+          "required": 4.5,
+          "texts": 19
+        },
+        "#1b2a41 on #f3ecdc": {
+          "lowest": 12.27,
+          "required": 4.5,
+          "texts": 6
+        },
+        "#7a5c12 on #efe3c2": {
+          "lowest": 4.88,
+          "required": 4.5,
+          "texts": 4
+        }
+      }
+    },
+    {
+      "page": "search: approximate only",
+      "width": 768,
+      "texts": 57,
+      "pairs": {
+        "#1f3f73 on #ffffff": {
+          "lowest": 10.41,
+          "required": 4.5,
+          "texts": 16
+        },
+        "#1b2a41 on #fbf7ee": {
+          "lowest": 13.51,
+          "required": 4.5,
+          "texts": 4
+        },
+        "#4a5568 on #fbf7ee": {
+          "lowest": 7.04,
+          "required": 4.5,
+          "texts": 4
+        },
+        "#fbf7ee on #1b2a41": {
+          "lowest": 13.51,
+          "required": 4.5,
+          "texts": 1
+        },
+        "#1b2a41 on #ffffff": {
+          "lowest": 14.44,
+          "required": 4.5,
+          "texts": 6
+        },
+        "#1b2a41 on #fff6dc": {
+          "lowest": 13.39,
+          "required": 4.5,
+          "texts": 1
+        },
+        "#4a5568 on #ffffff": {
+          "lowest": 7.53,
+          "required": 4.5,
+          "texts": 15
+        },
+        "#1b2a41 on #f3ecdc": {
+          "lowest": 12.27,
+          "required": 4.5,
+          "texts": 5
+        },
+        "#7a5c12 on #efe3c2": {
+          "lowest": 4.88,
+          "required": 4.5,
+          "texts": 5
+        }
+      }
+    },
+    {
+      "page": "search: no results",
+      "width": 768,
+      "texts": 10,
+      "pairs": {
+        "#1f3f73 on #ffffff": {
+          "lowest": 10.41,
+          "required": 4.5,
+          "texts": 1
+        },
+        "#1b2a41 on #fbf7ee": {
+          "lowest": 13.51,
+          "required": 4.5,
+          "texts": 3
+        },
+        "#4a5568 on #fbf7ee": {
+          "lowest": 7.04,
+          "required": 4.5,
+          "texts": 3
+        },
+        "#fbf7ee on #1b2a41": {
+          "lowest": 13.51,
+          "required": 4.5,
+          "texts": 1
+        },
+        "#1b2a41 on #ffffff": {
+          "lowest": 14.44,
+          "required": 4.5,
+          "texts": 1
+        },
+        "#1b2a41 on #fff6dc": {
+          "lowest": 13.39,
+          "required": 4.5,
+          "texts": 1
+        }
+      }
+    },
+    {
+      "page": "work: first result for principia",
+      "width": 768,
+      "texts": 498,
+      "pairs": {
+        "#1f3f73 on #ffffff": {
+          "lowest": 10.41,
+          "required": 4.5,
+          "texts": 1
+        },
+        "#1b2a41 on #fbf7ee": {
+          "lowest": 13.51,
+          "required": 4.5,
+          "texts": 159
+        },
+        "#4a5568 on #fbf7ee": {
+          "lowest": 7.04,
+          "required": 4.5,
+          "texts": 15
+        },
+        "#1f3f73 on #fbf7ee": {
+          "lowest": 9.74,
+          "required": 4.5,
+          "texts": 22
+        },
+        "#1b2a41 on #f3ecdc": {
+          "lowest": 12.27,
+          "required": 4.5,
+          "texts": 1
+        },
+        "#1b2a41 on #ffffff": {
+          "lowest": 14.44,
+          "required": 4.5,
+          "texts": 254
+        },
+        "#4a5568 on #ffffff": {
+          "lowest": 7.53,
+          "required": 4.5,
+          "texts": 46
+        }
+      }
+    },
+    {
+      "page": "work: most source records",
+      "width": 768,
+      "texts": 498,
+      "pairs": {
+        "#1f3f73 on #ffffff": {
+          "lowest": 10.41,
+          "required": 4.5,
+          "texts": 1
+        },
+        "#1b2a41 on #fbf7ee": {
+          "lowest": 13.51,
+          "required": 4.5,
+          "texts": 158
+        },
+        "#4a5568 on #fbf7ee": {
+          "lowest": 7.04,
+          "required": 4.5,
+          "texts": 16
+        },
+        "#1f3f73 on #fbf7ee": {
+          "lowest": 9.74,
+          "required": 4.5,
+          "texts": 22
+        },
+        "#1b2a41 on #f3ecdc": {
+          "lowest": 12.27,
+          "required": 4.5,
+          "texts": 1
+        },
+        "#1b2a41 on #ffffff": {
+          "lowest": 14.44,
+          "required": 4.5,
+          "texts": 262
+        },
+        "#4a5568 on #ffffff": {
+          "lowest": 7.53,
+          "required": 4.5,
+          "texts": 38
+        }
+      }
+    },
+    {
+      "page": "work: not found",
+      "width": 768,
+      "texts": 7,
+      "pairs": {
+        "#1f3f73 on #ffffff": {
+          "lowest": 10.41,
+          "required": 4.5,
+          "texts": 1
+        },
+        "#1b2a41 on #fbf7ee": {
+          "lowest": 13.51,
+          "required": 4.5,
+          "texts": 3
+        },
+        "#4a5568 on #fbf7ee": {
+          "lowest": 7.04,
+          "required": 4.5,
+          "texts": 2
+        },
+        "#1b2a41 on #ffffff": {
+          "lowest": 14.44,
+          "required": 4.5,
+          "texts": 1
+        }
+      }
+    },
+    {
+      "page": "search: empty",
+      "width": 1440,
+      "texts": 10,
+      "pairs": {
+        "#1f3f73 on #ffffff": {
+          "lowest": 10.41,
+          "required": 4.5,
+          "texts": 1
+        },
+        "#1b2a41 on #fbf7ee": {
+          "lowest": 13.51,
+          "required": 4.5,
+          "texts": 3
+        },
+        "#4a5568 on #fbf7ee": {
+          "lowest": 7.04,
+          "required": 4.5,
+          "texts": 4
+        },
+        "#fbf7ee on #1b2a41": {
+          "lowest": 13.51,
+          "required": 4.5,
+          "texts": 1
+        },
+        "#1b2a41 on #ffffff": {
+          "lowest": 14.44,
+          "required": 4.5,
+          "texts": 1
+        }
+      }
+    },
+    {
+      "page": "search: results",
+      "width": 1440,
+      "texts": 182,
+      "pairs": {
+        "#1f3f73 on #ffffff": {
+          "lowest": 10.41,
+          "required": 4.5,
+          "texts": 61
+        },
+        "#1b2a41 on #fbf7ee": {
+          "lowest": 13.51,
+          "required": 4.5,
+          "texts": 4
+        },
+        "#4a5568 on #fbf7ee": {
+          "lowest": 7.04,
+          "required": 4.5,
+          "texts": 4
+        },
+        "#fbf7ee on #1b2a41": {
+          "lowest": 13.51,
+          "required": 4.5,
+          "texts": 1
+        },
+        "#1b2a41 on #ffffff": {
+          "lowest": 14.44,
+          "required": 4.5,
+          "texts": 22
+        },
+        "#4a5568 on #ffffff": {
+          "lowest": 7.53,
+          "required": 4.5,
+          "texts": 60
+        },
+        "#1b2a41 on #f3ecdc": {
+          "lowest": 12.27,
+          "required": 4.5,
+          "texts": 20
+        },
+        "#7a5c12 on #efe3c2": {
+          "lowest": 4.88,
+          "required": 4.5,
+          "texts": 10
+        }
+      }
+    },
+    {
+      "page": "search: filtered results",
+      "width": 1440,
+      "texts": 68,
+      "pairs": {
+        "#1f3f73 on #ffffff": {
+          "lowest": 10.41,
+          "required": 4.5,
+          "texts": 19
+        },
+        "#1b2a41 on #fbf7ee": {
+          "lowest": 13.51,
+          "required": 4.5,
+          "texts": 4
+        },
+        "#4a5568 on #fbf7ee": {
+          "lowest": 7.04,
+          "required": 4.5,
+          "texts": 4
+        },
+        "#fbf7ee on #1b2a41": {
+          "lowest": 13.51,
+          "required": 4.5,
+          "texts": 1
+        },
+        "#1b2a41 on #ffffff": {
+          "lowest": 14.44,
+          "required": 4.5,
+          "texts": 11
+        },
+        "#4a5568 on #ffffff": {
+          "lowest": 7.53,
+          "required": 4.5,
+          "texts": 19
+        },
+        "#1b2a41 on #f3ecdc": {
+          "lowest": 12.27,
+          "required": 4.5,
+          "texts": 6
+        },
+        "#7a5c12 on #efe3c2": {
+          "lowest": 4.88,
+          "required": 4.5,
+          "texts": 4
+        }
+      }
+    },
+    {
+      "page": "search: approximate only",
+      "width": 1440,
+      "texts": 57,
+      "pairs": {
+        "#1f3f73 on #ffffff": {
+          "lowest": 10.41,
+          "required": 4.5,
+          "texts": 16
+        },
+        "#1b2a41 on #fbf7ee": {
+          "lowest": 13.51,
+          "required": 4.5,
+          "texts": 4
+        },
+        "#4a5568 on #fbf7ee": {
+          "lowest": 7.04,
+          "required": 4.5,
+          "texts": 4
+        },
+        "#fbf7ee on #1b2a41": {
+          "lowest": 13.51,
+          "required": 4.5,
+          "texts": 1
+        },
+        "#1b2a41 on #ffffff": {
+          "lowest": 14.44,
+          "required": 4.5,
+          "texts": 6
+        },
+        "#1b2a41 on #fff6dc": {
+          "lowest": 13.39,
+          "required": 4.5,
+          "texts": 1
+        },
+        "#4a5568 on #ffffff": {
+          "lowest": 7.53,
+          "required": 4.5,
+          "texts": 15
+        },
+        "#1b2a41 on #f3ecdc": {
+          "lowest": 12.27,
+          "required": 4.5,
+          "texts": 5
+        },
+        "#7a5c12 on #efe3c2": {
+          "lowest": 4.88,
+          "required": 4.5,
+          "texts": 5
+        }
+      }
+    },
+    {
+      "page": "search: no results",
+      "width": 1440,
+      "texts": 10,
+      "pairs": {
+        "#1f3f73 on #ffffff": {
+          "lowest": 10.41,
+          "required": 4.5,
+          "texts": 1
+        },
+        "#1b2a41 on #fbf7ee": {
+          "lowest": 13.51,
+          "required": 4.5,
+          "texts": 3
+        },
+        "#4a5568 on #fbf7ee": {
+          "lowest": 7.04,
+          "required": 4.5,
+          "texts": 3
+        },
+        "#fbf7ee on #1b2a41": {
+          "lowest": 13.51,
+          "required": 4.5,
+          "texts": 1
+        },
+        "#1b2a41 on #ffffff": {
+          "lowest": 14.44,
+          "required": 4.5,
+          "texts": 1
+        },
+        "#1b2a41 on #fff6dc": {
+          "lowest": 13.39,
+          "required": 4.5,
+          "texts": 1
+        }
+      }
+    },
+    {
+      "page": "work: first result for principia",
+      "width": 1440,
+      "texts": 498,
+      "pairs": {
+        "#1f3f73 on #ffffff": {
+          "lowest": 10.41,
+          "required": 4.5,
+          "texts": 1
+        },
+        "#1b2a41 on #fbf7ee": {
+          "lowest": 13.51,
+          "required": 4.5,
+          "texts": 159
+        },
+        "#4a5568 on #fbf7ee": {
+          "lowest": 7.04,
+          "required": 4.5,
+          "texts": 15
+        },
+        "#1f3f73 on #fbf7ee": {
+          "lowest": 9.74,
+          "required": 4.5,
+          "texts": 22
+        },
+        "#1b2a41 on #f3ecdc": {
+          "lowest": 12.27,
+          "required": 4.5,
+          "texts": 1
+        },
+        "#1b2a41 on #ffffff": {
+          "lowest": 14.44,
+          "required": 4.5,
+          "texts": 254
+        },
+        "#4a5568 on #ffffff": {
+          "lowest": 7.53,
+          "required": 4.5,
+          "texts": 46
+        }
+      }
+    },
+    {
+      "page": "work: most source records",
+      "width": 1440,
+      "texts": 498,
+      "pairs": {
+        "#1f3f73 on #ffffff": {
+          "lowest": 10.41,
+          "required": 4.5,
+          "texts": 1
+        },
+        "#1b2a41 on #fbf7ee": {
+          "lowest": 13.51,
+          "required": 4.5,
+          "texts": 158
+        },
+        "#4a5568 on #fbf7ee": {
+          "lowest": 7.04,
+          "required": 4.5,
+          "texts": 16
+        },
+        "#1f3f73 on #fbf7ee": {
+          "lowest": 9.74,
+          "required": 4.5,
+          "texts": 22
+        },
+        "#1b2a41 on #f3ecdc": {
+          "lowest": 12.27,
+          "required": 4.5,
+          "texts": 1
+        },
+        "#1b2a41 on #ffffff": {
+          "lowest": 14.44,
+          "required": 4.5,
+          "texts": 262
+        },
+        "#4a5568 on #ffffff": {
+          "lowest": 7.53,
+          "required": 4.5,
+          "texts": 38
+        }
+      }
+    },
+    {
+      "page": "work: not found",
+      "width": 1440,
+      "texts": 7,
+      "pairs": {
+        "#1f3f73 on #ffffff": {
+          "lowest": 10.41,
+          "required": 4.5,
+          "texts": 1
+        },
+        "#1b2a41 on #fbf7ee": {
+          "lowest": 13.51,
+          "required": 4.5,
+          "texts": 3
+        },
+        "#4a5568 on #fbf7ee": {
+          "lowest": 7.04,
+          "required": 4.5,
+          "texts": 2
+        },
+        "#1b2a41 on #ffffff": {
+          "lowest": 14.44,
+          "required": 4.5,
+          "texts": 1
+        }
+      }
+    }
+  ]
+}

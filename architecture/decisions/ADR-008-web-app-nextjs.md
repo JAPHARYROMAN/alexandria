@@ -11,7 +11,7 @@ Date: 2026-12-02 · Milestone: M03 (T05) · Requirements: AX-065.02, AX-065.03, 
 2. **The web app is a client of the core HTTP API** (ADR-002, modular monolith)
    - Pages read `GET /api/v1/search` and `GET /api/v1/works/{id}` at `ALEXANDRIA_API_URL`.
    - They never read the database and import only types from `packages/core`.
-   - Pages are rendered on the server for each request (`force-dynamic`, `cache: "no-store"`) and work without JavaScript, except the 404 body (D-11).
+   - Pages are rendered on the server for each request (`force-dynamic`, `cache: "no-store"`) and work without JavaScript. The exception was the 404 body (D-11), which is fixed in M03-T06 (see the addendum).
 3. **Build and type checking**
    - Next.js 16 builds with Turbopack.
    - Its own type check is off (`typescript.ignoreBuildErrors`). Types are checked by the repository's TypeScript 7.0.2 (`tsc -p packages/web/tsconfig.json`, part of `npm run typecheck`), which the Next.js check does not run.
@@ -31,9 +31,14 @@ Date: 2026-12-02 · Milestone: M03 (T05) · Requirements: AX-065.02, AX-065.03, 
 - `npm audit` after install reported 0 vulnerabilities. The lockfile carries the Linux `@next/swc` binaries for CI.
 
 ## Consequences
-- **404 body needs JavaScript (D-11).** In Next.js 16.4.6, a page that calls `notFound()` answers HTTP 404 with an empty HTML shell, and the not-found text is drawn by the browser from the React payload. This happens even for a one-line page. A missing work is still a correct 404 with `noindex`, but without JavaScript its body is blank. An address that matches no route is fully rendered on the server.
+- **404 body needs JavaScript (D-11; fixed in M03-T06 by the Proxy in the addendum).** In Next.js 16.4.6, a page that calls `notFound()` answers HTTP 404 with an empty HTML shell, and the not-found text is drawn by the browser from the React payload. This happens even for a one-line page. A missing work is still a correct 404 with `noindex`, but without JavaScript its body is blank. An address that matches no route is fully rendered on the server.
 - A second toolchain (Turbopack/SWC) builds the web app; the core stays without a build step.
 - The tsconfig rewrite and `next-env.d.ts` are Next.js conventions. `next-env.d.ts` and `.next/` are git-ignored.
+
+## Addendum: M03-T06 (2026-12-02)
+- **D-11 fixed with Next.js Proxy (founder decision).** `packages/web/proxy.ts` (matcher `/works/:id`) asks the API for the work before the page renders. When the API answers 404 without `moved_to`, the request is rewritten to an address that matches no route (`/_missing`, a private folder name). Next.js renders that not-found page in full on the server, with HTTP 404, `noindex` and the title "Not found · Alexandria", and the browser keeps the original address. Every other answer goes on to the page unchanged, and the page's own `notFound()` remains as the fallback. Cost: one extra API request per work-page view. With this, every page, including a missing work, works without JavaScript.
+- **axe-core 4.14.1 (dev only, founder-approved).** It is MPL-2.0 and has no dependencies. It is injected into the page by the web tests through the already pinned Playwright; the `@axe-core/playwright` wrapper is not used.
+- **CI** installs Playwright's pinned Chromium (`npx playwright install --with-deps chromium`) in both jobs, because the accessibility tests drive a browser.
 
 ## Alternatives considered
 - **Plain server-rendered HTML from the core API:** fewer dependencies, but it would rebuild what Next.js provides (routing, streaming, client navigation) before M03-T06/T07 need it, and depart from ADR-002 without a measured reason.
