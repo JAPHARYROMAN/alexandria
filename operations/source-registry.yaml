@@ -41,6 +41,7 @@ sources:
       rate_limit_per_minute: 60
       max_concurrency: 1
       daily_request_budget: 10000
+      federation_daily_request_budget: 1000  # founder decision 2026-12-02 (M03-end review A-M2): federation lookups may use at most 1,000 of the day's requests
       endpoints: ["/subjects/{s}.json", "/works/{id}.json", "/works/{id}/editions.json", "/authors/{id}.json", "/books/{id}.json", "/isbn/{n}.json"]
       excluded: ["/search*", "/api/*", HTML pages, covers, full text, dumps]
       contact: null  # supplied by the founder 2026-12-01; set at run time via ALEXANDRIA_HTTP_CONTACT, not stored here

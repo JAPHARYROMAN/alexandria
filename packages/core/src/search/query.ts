@@ -92,6 +92,8 @@ export interface SearchResult {
     url: string | null;
     retrieved_at: string | null;
   }>;
+  /** True when some of the work's source records are not listed because they may not be indexed. */
+  sources_withheld: boolean;
   /** When the most recent source record of this work was retrieved from its source. */
   retrieved_at: string | null;
   match: { kind: MatchKind; identifier?: string };
@@ -150,7 +152,7 @@ export function interpretIdentifier(q: string): Interpreted {
     raw = isbnPrefixed[1].trim();
   } else if (prefixed?.[1] && prefixed[2]) {
     const p = prefixed[1].toLowerCase();
-    if (p === "isbn" || p === "olid" || p in IDENTIFIER_SCOPES) {
+    if (p === "isbn" || p === "olid" || Object.hasOwn(IDENTIFIER_SCOPES, p)) {
       type = p;
       raw = prefixed[2].trim();
     }
@@ -220,6 +222,9 @@ async function normalize(sql: Sql, req: SearchRequest): Promise<Normalized> {
   if (q.length === 0) throw new SearchError("invalid_query", "q is required and must not be blank", "q");
   if (q.length > MAX_QUERY_LENGTH)
     throw new SearchError("invalid_query", `q is longer than ${MAX_QUERY_LENGTH} characters`, "q");
+  // biome-ignore lint/suspicious/noControlCharactersInRegex: control characters are what is refused
+  if (/[\u0000-\u001f\u007f]/.test(q))
+    throw new SearchError("invalid_query", "q must not contain control characters", "q");
   const limit = req.limit ?? DEFAULT_LIMIT;
   if (!Number.isInteger(limit) || limit < 1 || limit > MAX_LIMIT)
     throw new SearchError("invalid_parameter", `limit must be an integer from 1 to ${MAX_LIMIT}`, "limit");
@@ -431,6 +436,7 @@ function toResult(r: Row, seen: Map<string, string>, names: Map<string, string>)
     access_status: r.access_status,
     result_kind: "local",
     sources,
+    sources_withheld: d.sourcesWithheld === true,
     retrieved_at: times.length > 0 ? (times.sort().at(-1) ?? null) : null,
     match: r.matched ? { kind: r.kind, identifier: r.matched } : { kind: r.kind },
     score: Number(r.score),
@@ -539,10 +545,12 @@ function explain(
   const tail = LOCAL_ONLY_TAIL;
   if (paged)
     return { code: "end_of_results", message: "There are no more results for this query.", federation };
+  // No number in the message: a count is shown only above the list it counts (AX-106.03; founder
+  // decision at the M03-end review, B-M2). unfiltered_matches keeps it for API clients.
   if (unfiltered > 0)
     return {
       code: "filtered_out",
-      message: `${unfiltered} work${unfiltered === 1 ? "" : "s"} match "${n.q}", but none pass the filters. ${tail}`,
+      message: `"${n.q}" matches works in the catalogue, but none pass the filters. ${tail}`,
       unfiltered_matches: unfiltered,
       federation,
     };

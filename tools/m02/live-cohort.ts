@@ -128,6 +128,7 @@ interface RegistryEntry {
       rate_limit_per_minute: number;
       max_concurrency: number;
       daily_request_budget: number;
+      federation_daily_request_budget?: number;
     };
   };
 }
@@ -164,12 +165,23 @@ async function setUp(db: Sql, dailyBudget?: number): Promise<Actor> {
   const e = r.proposed_envelope;
   const want = dailyBudget ?? e.daily_request_budget;
   const s = (
-    await db.query<{ status: string; daily_request_budget: number | null }>(
-      "select status, daily_request_budget from source where id = $1",
-      [SOURCE],
-    )
+    await db.query<{
+      status: string;
+      daily_request_budget: number | null;
+      federation_daily_request_budget: number | null;
+    }>("select status, daily_request_budget, federation_daily_request_budget from source where id = $1", [
+      SOURCE,
+    ])
   ).rows[0];
-  if (s?.status !== "approved" || s.daily_request_budget !== want)
+  const share =
+    e.federation_daily_request_budget === undefined
+      ? undefined
+      : Math.min(e.federation_daily_request_budget, want);
+  if (
+    s?.status !== "approved" ||
+    s.daily_request_budget !== want ||
+    s.federation_daily_request_budget !== (share ?? null)
+  )
     await approveSource(db, admin, SOURCE, {
       policyUrls: r.policy_urls.map((p) => p.url),
       reviewedOn: String(r.reviewed_on).slice(0, 10),
@@ -179,6 +191,7 @@ async function setUp(db: Sql, dailyBudget?: number): Promise<Actor> {
       rateLimitPerMinute: e.rate_limit_per_minute,
       maxConcurrency: e.max_concurrency,
       dailyRequestBudget: want,
+      ...(share !== undefined ? { federationDailyRequestBudget: share } : {}),
       ...(dailyBudget !== undefined
         ? { notes: `M02-T06 quota test: daily budget lowered from ${e.daily_request_budget} to ${want}` }
         : {}),

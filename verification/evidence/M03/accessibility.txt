@@ -131,3 +131,25 @@ Node 26.13.1). Design tokens: the T05 DRAFT, pending founder approval of the bra
      (AX-075.01).
    - The working-set scan runs with federation off (no external results on those pages); external
      results and timeouts are scanned in the test states.
+
+Corrections from the M03-end review (2026-12-02; review-findings.md)
+The text above is kept as written at the time; where it claimed more than it proved:
+- "every stop … is inside the viewport": the check accepts a stop that overlaps the viewport,
+  which is WCAG 2.2 SC 2.4.11's "not entirely hidden", not "inside".
+- The committed axe-scan.json is the T06 run (16 states). The outage state (T07) and the error
+  states added by the review are in the regenerated evidence (see the review section of this file).
+
+M03-end review: evidence regenerated (2026-12-02)
+   ALEXANDRIA_A11Y_EVIDENCE=verification/evidence/M03/accessibility node --test packages/web/e2e/accessibility.test.ts packages/web/e2e/contrast.test.ts
+   -> tests 7, pass 7, fail 0 (PGlite; production build of the uncommitted review fixes on 5aceb1d)
+   - STATES now has 23 states: the 16 of T06, the outage state of T07, and six the review's findings
+     added: none pass the filters (B-M2), source refused by policy (B-L1), an answer of the wrong
+     shape on search and on a work (B-M4), a gateway 404 on a work (B-M3) and a work whose source
+     records are withheld (B-M1).
+   - axe-scan.json: 23 states × 1440/375/320 px = 69 scans, 0 violations of any impact; no page wider
+     than its window.
+   - The new "Search without the filters" link (B-M2) is a link on the notice colour, a pair the token
+     table did not have: the rendered-text check failed ("#1f3f73 on #fff6dc (a)" missing from the
+     table) until the pair was added. contrast-tokens.json now has 27 pairs; link on notice is
+     9.65:1 (4.5 required). contrast-rendered.json: 1,770 rendered texts, lowest 4.88:1.
+   - keyboard-journey.json regenerated; the journey and its 30 steps are unchanged.

@@ -122,6 +122,8 @@ export function normalizeIdentifier(type: IdentifierType, raw: string): string {
       if (!/^10\.\d{4,9}\/\S+$/.test(d)) fail("expected 10.<registrant>/<suffix>");
       return d;
     }
+    default:
+      return fail("not a known identifier type");
   }
 }
 

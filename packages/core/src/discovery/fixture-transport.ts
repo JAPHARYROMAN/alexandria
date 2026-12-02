@@ -33,9 +33,9 @@ export class FixtureTransport implements SourceTransport {
   readonly served: TransportResponse[] = [];
   readonly #clock: () => Date;
   /** Like HttpTransportOptions.beforeRequest: called before each served request; throwing refuses it. */
-  beforeRequest: ((url: string) => Promise<void>) | undefined;
+  beforeRequest: ((url: string) => Promise<unknown>) | undefined;
 
-  constructor(clock: () => Date = () => new Date(), beforeRequest?: (url: string) => Promise<void>) {
+  constructor(clock: () => Date = () => new Date(), beforeRequest?: (url: string) => Promise<unknown>) {
     this.#clock = clock;
     this.beforeRequest = beforeRequest;
   }

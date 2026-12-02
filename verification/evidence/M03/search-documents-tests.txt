@@ -38,3 +38,12 @@ Acceptance mapping
   when the grant is revoked; a record denied while its edition is granted leaves on its own; a denial on the
   work's only work record removes the document) with the time-pass watermark ahead, so only events deliver;
   test 4 (an expired grant is purged by the next cycle with no event).
+
+Corrections from the M03-end review (2026-12-02; review-findings.md)
+The text above is kept as written at the time; where it claimed more than it proved:
+- "A rights revocation purges … within one consumer cycle": true when a cycle runs, but nothing in
+  the running system ran one, so a revoked edition stayed searchable and in the passport until a
+  cycle was run by hand (A-H1). Now the API process runs the consumer every 5 s
+  (ALEXANDRIA_SEARCH_CYCLE_MS) and, before each search and work page is answered, applies any rights
+  event or expiry recorded since the last cycle; tests in passport.test.ts read the served API
+  straight after an edition denial, an expiring grant and a work denial, with no cycle run.

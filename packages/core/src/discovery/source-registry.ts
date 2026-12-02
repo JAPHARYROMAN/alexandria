@@ -62,6 +62,11 @@ export interface PolicyReview {
   rateLimitPerMinute: number;
   maxConcurrency?: number;
   dailyRequestBudget?: number;
+  /**
+   * How many of the day's requests federation lookups may use (M03-end review A-M2); at most
+   * dailyRequestBudget. Absent: federation sends nothing to the source.
+   */
+  federationDailyRequestBudget?: number;
   notes?: string;
   contact?: string;
   homepage?: string;
@@ -87,6 +92,16 @@ export async function approveSource(
   if (review.allowedHosts.length === 0) throw new SourcePolicyError("allowedHosts must be explicit");
   if (review.permittedOperations.length === 0)
     throw new SourcePolicyError("no permitted operations recorded");
+  const share = review.federationDailyRequestBudget;
+  if (
+    share !== undefined &&
+    (!Number.isSafeInteger(share) ||
+      share < 0 ||
+      (review.dailyRequestBudget !== undefined && share > review.dailyRequestBudget))
+  )
+    throw new SourcePolicyError(
+      "federationDailyRequestBudget must be a whole number within dailyRequestBudget",
+    );
   await db.transaction(async (tx) => {
     const before = await maybeOne(tx, "select * from source where id = $1 for update", [sourceId]);
     if (!before) throw new SourcePolicyError(`unknown source ${sourceId}`);
@@ -95,7 +110,7 @@ export async function approveSource(
          permitted_operations = $5, allowed_hosts = $6, rate_limit_per_minute = $7, max_concurrency = $8,
          daily_request_budget = $9, policy_notes = $10, contact = $11, homepage = coalesce($12, homepage),
          protocol = coalesce($13, protocol), approved_by = $14, approved_at = now(), disabled_reason = null,
-         updated_at = now()
+         federation_daily_request_budget = $15, updated_at = now()
        where id = $1`,
       [
         sourceId,
@@ -112,12 +127,20 @@ export async function approveSource(
         review.homepage ?? null,
         review.protocol ?? null,
         by,
+        share ?? null,
       ],
     );
     await tx.query(
       "update queue_control set paused = false, paused_reason = null, updated_at = now() where queue = $1",
       [sourceQueue(sourceId)],
     );
+    // Federation may keep a source's metadata only while discovery and indexing are permitted: a
+    // policy without them withdraws the cache now, in this transaction (M03-end review A-M3).
+    if (
+      !review.permittedOperations.includes("discover") ||
+      !review.permittedOperations.includes("index_metadata")
+    )
+      await tx.query("delete from federation_cache where source_id = $1", [sourceId]);
     await recordAudit(tx, {
       actor,
       action: "source.approve",
@@ -139,6 +162,8 @@ export async function disableSource(db: Sql, actor: Actor, sourceId: string, rea
       [sourceId, reason],
     );
     if (r.rows.length !== 1) throw new SourcePolicyError(`unknown source ${sourceId}`);
+    // Withdrawal: federation's cached metadata of this source goes with it (M03-end review A-M3).
+    await tx.query("delete from federation_cache where source_id = $1", [sourceId]);
     // Kill switch: stop claiming further work for this source. Records are untouched.
     await tx.query(
       `insert into queue_control(queue, paused, paused_reason) values ($1, true, $2)

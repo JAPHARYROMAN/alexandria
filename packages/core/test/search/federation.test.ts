@@ -20,7 +20,9 @@ import {
   type TransportResponse,
 } from "../../src/discovery/connector.ts";
 import { FixtureTransport } from "../../src/discovery/fixture-transport.ts";
-import { disableSource } from "../../src/discovery/source-registry.ts";
+import type { TransportEvent } from "../../src/discovery/http-transport.ts";
+import { reserveDailyRequest } from "../../src/discovery/request-quota.ts";
+import { approveSource, disableSource } from "../../src/discovery/source-registry.ts";
 import { testOnlyTransportForSource } from "../../src/discovery/source-transport.ts";
 import { type Actor, loadActor } from "../../src/identity/authz.ts";
 import type { Database } from "../../src/platform/db.ts";
@@ -33,9 +35,11 @@ import {
   FOUND_TTL_MS,
   federatedSearch,
   federationTuning,
+  MAX_LOOKUPS_IN_FLIGHT,
   NOT_FOUND_TTL_MS,
   OpenLibraryFederation,
   openLibraryLookupUrl,
+  purgeExpiredFederationCache,
 } from "../../src/search/federation.ts";
 import type { SearchRequest } from "../../src/search/query.ts";
 import { approveOpenLibrary } from "../discovery/fixtures/harvest-fixtures.ts";
@@ -202,7 +206,7 @@ test("each lookup gets the time left and the endpoint policy, and one attempt in
   assert.equal(permit(`https://openlibrary.org/books/OL7708128M.json`), true);
   assert.equal(permit("https://openlibrary.org/search.json?q=x"), false);
   assert.equal(permit("https://openlibrary.org/api/books?bibkeys=ISBN:0"), false);
-  assert.deepEqual(federationTuning(700), { timeoutMs: 700, maxRetries: 0 });
+  assert.deepEqual(federationTuning(700), { timeoutMs: 700, maxRetries: 0, quotaShare: "federation" });
 });
 
 test("a source with no such record says so, without implying that nothing exists elsewhere", async () => {
@@ -335,19 +339,21 @@ function blocked(resolver: (host: string) => Promise<string[]>) {
 test("a blocked source: local results return with partial_coverage=true within the budget", async () => {
   await clearCache();
   const budgetMs = 400;
-  const cases: Array<[string, (host: string) => Promise<string[]>, string]> = [
+  // The last element: whether asking again may help (M03-end review B-L1).
+  const cases: Array<[string, (host: string) => Promise<string[]>, string, boolean]> = [
     // DNS refuses the name (as a resolver does when the host is blocked).
     [
       "DNS failure",
       () => Promise.reject(Object.assign(new Error("getaddrinfo ENOTFOUND"), { code: "ENOTFOUND" })),
       "failed",
+      true,
     ],
     // The name resolves to a private address: the transport's address policy refuses to connect.
-    ["private address", async () => ["10.0.0.1"], "failed"],
+    ["private address", async () => ["10.0.0.1"], "failed", false],
     // DNS never answers: nothing comes back at all.
-    ["no answer", () => new Promise<string[]>(() => {}), "timed_out"],
+    ["no answer", () => new Promise<string[]>(() => {}), "timed_out", true],
   ];
-  for (const [label, resolver, status] of cases) {
+  for (const [label, resolver, status, retryable] of cases) {
     const f = new Federation(db, {
       adapters: [new OpenLibraryFederation(blocked(resolver))],
       budgetMs,
@@ -360,6 +366,7 @@ test("a blocked source: local results return with partial_coverage=true within t
     assert.deepEqual(page.external_results, [], label);
     const c = only(page.coverage);
     assert.equal(c.status, status, `${label}: ${c.message}`);
+    assert.equal(c.retryable, retryable, `${label}: retryable`);
     assert.match(c.message, /may hold records for this identifier that are not shown/, label);
     assert.ok(page.explanation, label);
     assert.equal(page.explanation.code, "identifier_not_held");
@@ -409,6 +416,7 @@ test("server errors and wrong answers are failures, never empty results", async 
   const down = await ask(federation(t), PRINCIPIA_ISBN13);
   assert.equal(only(down.coverage).status, "failed");
   assert.match(only(down.coverage).message, /a network or server error/);
+  assert.equal(only(down.coverage).retryable, true, "a server error may pass");
   assert.equal(down.partial_coverage, true);
 
   // SYNTHETIC: a recorded edition served at another ISBN's URL does not carry the ISBN asked for.
@@ -421,6 +429,7 @@ test("server errors and wrong answers are failures, never empty results", async 
   const wrong = await ask(federation(t), other);
   assert.equal(only(wrong.coverage).status, "failed");
   assert.match(only(wrong.coverage).message, /an unexpected answer/);
+  assert.equal(only(wrong.coverage).retryable, false, "the same wrong answer would come again");
   assert.deepEqual(wrong.external_results, []);
 
   // A redirect leaving the approved endpoints is refused before it is followed.
@@ -433,6 +442,7 @@ test("server errors and wrong answers are failures, never empty results", async 
   const refused = await ask(federation(t), away);
   assert.equal(only(refused.coverage).status, "failed");
   assert.match(only(refused.coverage).message, /not permitted by policy/);
+  assert.equal(only(refused.coverage).retryable, false, "a policy refusal would repeat");
   assert.ok(!t.calls.some((u) => u.includes("/search")));
   const rows = await db.query("select 1 from federation_cache");
   assert.equal(rows.rows.length, 0);
@@ -596,4 +606,212 @@ test("a source that cannot or may not be asked is reported unavailable, and its 
   assert.equal(after.partial_coverage, true);
   assert.equal((await db.query("select 1 from federation_cache")).rows.length, 0);
   assert.equal(t.calls.length, 1);
+});
+
+test("withdrawing a source deletes its cached metadata at once, and a late answer is not kept (A-M3)", async () => {
+  const reviewer = await insertPrincipal(db, ["admin", "reviewer"], "founder (A-M3 test)");
+  const rows = async () => (await db.query("select 1 from federation_cache")).rows.length;
+  const cacheOne = async () => {
+    await approveOpenLibrary(db, reviewer);
+    await clearCache();
+    await ask(federation(recorded()), PRINCIPIA_ISBN13);
+    assert.equal(await rows(), 1, "an answer is cached while permitted");
+  };
+
+  // A new policy without index_metadata: the cache goes in that transaction, before any query.
+  await cacheOne();
+  await approveSource(db, admin, "open-library", {
+    policyUrls: ["https://openlibrary.org/developers/api"],
+    reviewedOn: "2026-12-02",
+    reviewer: "test",
+    permittedOperations: ["discover"],
+    allowedHosts: ["openlibrary.org"],
+    rateLimitPerMinute: 60,
+    maxConcurrency: 1,
+    dailyRequestBudget: 10000,
+  });
+  assert.equal(await rows(), 0, "index_metadata withdrawn");
+
+  // Disabled: the cache goes with it, again before any query.
+  await cacheOne();
+  await disableSource(db, admin, "open-library", "test: withdrawal (A-M3)");
+  assert.equal(await rows(), 0, "source disabled");
+
+  // A lookup still in flight when the source is disabled stores nothing when it arrives.
+  await approveOpenLibrary(db, reviewer);
+  await clearCache();
+  let release = () => {};
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const inner = recorded();
+  const gated: SourceTransport = {
+    get: async (url, options) => {
+      await gate;
+      return inner.get(url, options);
+    },
+  };
+  const f = federation(gated, { budgetMs: 50 });
+  assert.equal(only((await ask(f, PRINCIPIA_ISBN13)).coverage).status, "timed_out");
+  await disableSource(db, admin, "open-library", "test: withdrawn during a lookup (A-M3)");
+  release();
+  await f.settled();
+  assert.ok(inner.calls.length > 0, "the source did answer, after the withdrawal");
+  assert.equal(await rows(), 0, "the late answer was not kept");
+
+  // Expired answers are purged on a schedule, not only when something new is stored.
+  await approveOpenLibrary(db, reviewer);
+  await clearCache();
+  await ask(federation(recorded()), PRINCIPIA_ISBN13);
+  assert.equal(await purgeExpiredFederationCache(db, new Date()), 0, "not yet expired");
+  assert.equal(await purgeExpiredFederationCache(db, new Date(Date.now() + FOUND_TTL_MS + 1000)), 1);
+  assert.equal(await rows(), 0);
+});
+
+/** A valid ISBN-13 from twelve digits. */
+function isbn13(first12: string): string {
+  const sum = [...first12].reduce((n, d, i) => n + Number(d) * (i % 2 === 0 ? 1 : 3), 0);
+  return `${first12}${(10 - (sum % 10)) % 10}`;
+}
+
+/** Open Library approved as in the registry, with a different rate or federation share. */
+async function approveOpenLibraryWith(over: { rate?: number; share?: number | undefined }) {
+  await approveSource(db, admin, "open-library", {
+    policyUrls: ["https://openlibrary.org/developers/api"],
+    reviewedOn: "2026-12-02",
+    reviewer: "test",
+    permittedOperations: ["discover", "index_metadata"],
+    allowedHosts: ["openlibrary.org"],
+    rateLimitPerMinute: over.rate ?? 60,
+    maxConcurrency: 1,
+    dailyRequestBudget: 10000,
+    ...(over.share === undefined ? {} : { federationDailyRequestBudget: over.share }),
+  });
+}
+
+const today = async () =>
+  (
+    await db.query<{ requests: number; federation_requests: number }>(
+      `select requests, federation_requests from source_request_day
+        where source_id = 'open-library' and day = (now() at time zone 'utc')::date`,
+    )
+  ).rows[0] ?? { requests: 0, federation_requests: 0 };
+
+/** A real transport from the registry record whose sends go to a local port nothing answers on. */
+function reachable(events: TransportEvent[] = []) {
+  return (budgetMs: number) =>
+    testOnlyTransportForSource(
+      db,
+      "open-library",
+      { ...federationTuning(budgetMs), userAgent: UA, observer: (e) => events.push(e) },
+      { resolver: async () => ["127.0.0.1"], addressPolicy: () => true },
+    );
+}
+
+test("federation spends only its approved share of the daily budget; the harvest keeps the rest (A-M2)", async () => {
+  const reviewer = await insertPrincipal(db, ["admin", "reviewer"], "founder (A-M2 test)");
+  await db.query("delete from source_request_day where source_id = 'open-library'");
+  await approveOpenLibraryWith({ rate: 6000, share: 2 });
+  await clearCache();
+  const events: TransportEvent[] = [];
+  const f = new Federation(db, { adapters: [new OpenLibraryFederation(reachable(events))], budgetMs: 1500 });
+  for (const n of ["978000000101", "978000000102"]) {
+    const c = only((await ask(f, isbn13(n))).coverage);
+    assert.equal(c.status, "failed", c.message); // sent; nothing answers on the local port
+  }
+  assert.equal(events.filter((e) => e.type === "request").length, 2, "two requests were sent");
+  assert.deepEqual(await today(), { requests: 2, federation_requests: 2 });
+
+  // The share is spent: the next lookup is refused before anything is sent, and says it would only repeat.
+  const c = only((await ask(f, isbn13("978000000103"))).coverage);
+  assert.equal(c.status, "failed");
+  assert.equal(c.retryable, false);
+  assert.match(c.message, /not permitted by policy or the daily request budget/);
+  assert.equal(events.filter((e) => e.type === "request").length, 2, "nothing more was sent");
+  assert.deepEqual(await today(), { requests: 2, federation_requests: 2 });
+  await assert.rejects(
+    reserveDailyRequest(db, "open-library", "federation"),
+    /daily federation share reached for source open-library \(2 of 2 on \d{4}-\d{2}-\d{2} UTC\)/,
+  );
+
+  // The harvest's requests still go: federation's share is within the day's budget, not on top of it.
+  await reserveDailyRequest(db, "open-library");
+  assert.deepEqual(await today(), { requests: 3, federation_requests: 2 });
+
+  // A policy that sets no share: federation sends nothing at all, also as the day's first request
+  // (no counter row yet, so the insert itself must refuse it).
+  await approveOpenLibraryWith({ rate: 6000 });
+  await db.query("delete from source_request_day where source_id = 'open-library'");
+  await assert.rejects(
+    reserveDailyRequest(db, "open-library", "federation"),
+    /approved policy of source open-library sets no daily request share for federation/,
+  );
+  await db.query("delete from source_request_day where source_id = 'open-library'");
+  await approveOpenLibrary(db, reviewer);
+});
+
+test("a lookup still waiting for its slot when the query's time is up is not sent, and is not counted (A-M2)", async () => {
+  const reviewer = await insertPrincipal(db, ["admin", "reviewer"], "founder (A-M2 deadline test)");
+  await approveOpenLibrary(db, reviewer);
+  await clearCache();
+  await db.query("delete from source_request_day where source_id = 'open-library'");
+  // Another process holds Open Library's one send slot for longer than the query's budget.
+  await reserveDailyRequest(db, "open-library"); // that process's request
+  await db.query(
+    `insert into source_send_slot (source_id, slot, holder, held_until)
+     values ('open-library', 0, 'harvest process', clock_timestamp() + interval '10 seconds')
+     on conflict (source_id, slot) do update set holder = excluded.holder, held_until = excluded.held_until`,
+  );
+  const events: TransportEvent[] = [];
+  const f = new Federation(db, { adapters: [new OpenLibraryFederation(reachable(events))], budgetMs: 400 });
+  const c = only((await ask(f, isbn13("978000000104"))).coverage);
+  assert.equal(c.status, "timed_out", c.message);
+  assert.equal(c.retryable, true);
+  await f.settled();
+  assert.equal(events.filter((e) => e.type === "request").length, 0, "nothing was sent after the budget");
+  assert.deepEqual(
+    await today(),
+    { requests: 1, federation_requests: 0 },
+    "the lookup's unit was given back",
+  );
+  await db.query(
+    "update source_send_slot set holder = null, held_until = null where source_id = 'open-library'",
+  );
+  await db.query("delete from source_request_day where source_id = 'open-library'");
+});
+
+test("at most a few lookups of a source wait at once; a query beyond them is told to ask again (A-M2)", async () => {
+  await clearCache();
+  let release = () => {};
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const inner = recorded();
+  const gated: SourceTransport = {
+    get: async (url, options) => {
+      await gate;
+      return inner.get(url, options);
+    },
+  };
+  const f = federation(gated, { budgetMs: 50 });
+  const keys = Array.from({ length: MAX_LOOKUPS_IN_FLIGHT }, (_, i) => isbn13(`97800000020${i}`));
+  for (const k of keys) assert.equal(only((await ask(f, k)).coverage).status, "timed_out");
+  // One more distinct identifier: not asked, and the page says why and that asking again may help.
+  const page = await ask(f, isbn13("978000000299"));
+  const c = only(page.coverage);
+  assert.equal(c.status, "unavailable");
+  assert.equal(c.retryable, true);
+  assert.match(c.message, new RegExp(`${MAX_LOOKUPS_IN_FLIGHT} lookups are already waiting`));
+  assert.equal(page.partial_coverage, true);
+  // A query for an identifier already being looked up shares that lookup instead.
+  assert.equal(only((await ask(f, keys[0] ?? "")).coverage).status, "timed_out");
+  release();
+  await f.settled();
+  assert.equal(
+    inner.calls.length,
+    MAX_LOOKUPS_IN_FLIGHT,
+    "one request per lookup in flight, none for the refused one",
+  );
+  // Once they have finished, the source is asked again.
+  assert.equal(only((await ask(federation(recorded()), PRINCIPIA_ISBN13)).coverage).status, "queried");
 });

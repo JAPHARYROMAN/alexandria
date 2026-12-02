@@ -13,7 +13,10 @@
 //      the response is complete), and a body-size cap (compressed and
 //      decompressed); a redirect's body is never read;
 //   6. calls beforeRequest (the source's daily quota and kill switch), then takes
-//      a slot from the per-source rate limiter (redirects and retries included).
+//      a slot from the per-source rate limiter (redirects and retries included),
+//      then the source's shared send slot in the database (sendSlot), so the
+//      envelope holds across processes; a request whose GetOptions.deadline
+//      passes before it can be sent is not sent, and its quota unit is refunded.
 // Redirects are followed manually up to a limit. 429 honours Retry-After when
 // it is short enough to wait; 5xx, timeouts and network errors are retried with
 // jittered exponential backoff a bounded number of times. When retries run out,
@@ -29,9 +32,11 @@ import {
   ConnectorError,
   type GetOptions,
   parseRetryAfter,
+  SendDeadlineError,
   type SourceTransport,
   type TransportResponse,
 } from "./connector.ts";
+import type { SharedSendSlot } from "./shared-send-slot.ts";
 
 export type Resolver = (hostname: string) => Promise<string[]>;
 
@@ -213,8 +218,17 @@ export interface HttpTransportOptions {
    * slot is taken and before anything is sent. Throwing stops the request: transportForSource uses
    * it to reserve one unit of the source's daily request quota per request actually sent.
    */
-  beforeRequest?: (url: string) => Promise<void>;
+  beforeRequest?: (url: string) => Promise<BeforeRequestResult>;
+  /**
+   * Called after the in-process rate slot is taken: the source's send slot and next start time,
+   * shared by every process through the database (M03-end review A-M4). Resolves to null when the
+   * request's deadline would pass first; then nothing is sent.
+   */
+  sendSlot?: (deadline?: number) => Promise<SharedSendSlot | null>;
 }
+
+/** What beforeRequest may return: a refund for its reservation, used when nothing is then sent. */
+export type BeforeRequestResult = void | (() => Promise<void>);
 
 interface Vetted {
   address: string;
@@ -278,8 +292,8 @@ function classify(e: unknown): ConnectorError {
 
 export class HttpTransport implements SourceTransport {
   readonly sourceId: string;
-  readonly #o: Required<Omit<HttpTransportOptions, "observer" | "beforeRequest">> &
-    Pick<HttpTransportOptions, "observer" | "beforeRequest">;
+  readonly #o: Required<Omit<HttpTransportOptions, "observer" | "beforeRequest" | "sendSlot">> &
+    Pick<HttpTransportOptions, "observer" | "beforeRequest" | "sendSlot">;
   readonly #allowed: Set<string>;
   readonly #agents = {
     http: new http.Agent({ keepAlive: true }),
@@ -332,7 +346,7 @@ export class HttpTransport implements SourceTransport {
     for (let attempt = 1; ; attempt++) {
       let res: TransportResponse;
       try {
-        res = await this.#follow(url, attempt, options.permit);
+        res = await this.#follow(url, attempt, options.permit, options.deadline);
       } catch (e) {
         const err = classify(e);
         if (!err.retryable || attempt >= total) throw err;
@@ -351,7 +365,12 @@ export class HttpTransport implements SourceTransport {
     }
   }
 
-  async #follow(url: string, attempt: number, permit: GetOptions["permit"]): Promise<TransportResponse> {
+  async #follow(
+    url: string,
+    attempt: number,
+    permit: GetOptions["permit"],
+    deadline: number | undefined,
+  ): Promise<TransportResponse> {
     let current: URL;
     try {
       current = new URL(url);
@@ -363,7 +382,7 @@ export class HttpTransport implements SourceTransport {
       if (permit && !permit(current.href))
         this.#block(current, "not permitted by the connector's endpoint policy");
       const target = await this.#vet(current);
-      const raw = await this.#once(current, target, attempt);
+      const raw = await this.#once(current, target, attempt, deadline);
       if (REDIRECTS.has(raw.status) && raw.location !== null) {
         if (hop >= this.#o.maxRedirects) {
           this.#emit({ type: "blocked", url: current.href, reason: "redirect limit" });
@@ -427,13 +446,26 @@ export class HttpTransport implements SourceTransport {
     return { address: addresses[0] as string, port, hostname: bare };
   }
 
-  async #once(u: URL, t: Vetted, attempt: number): Promise<RawResponse> {
+  async #once(u: URL, t: Vetted, attempt: number, deadline: number | undefined): Promise<RawResponse> {
     // The quota unit is reserved before the rate slot is taken, never between the slot and the send:
     // a database round trip there would shift sends by its latency, so two sends could land closer
-    // than the limiter's interval. A refused request never holds a slot.
-    await this.#o.beforeRequest?.(u.href);
+    // than the limiter's interval. A refused request never holds a slot. The shared send slot is
+    // taken after the in-process one; its start is waited out locally, after its round trip, and the
+    // send follows at once (shared-send-slot.ts).
+    const refund = await this.#o.beforeRequest?.(u.href);
+    let sent = false;
+    let shared: SharedSendSlot | null = null;
     const release = await this.#o.limiter.acquire();
     try {
+      let slot = release.startedAt;
+      const late = () => new SendDeadlineError(u.href);
+      if (this.#o.sendSlot) {
+        shared = await this.#o.sendSlot(deadline);
+        if (shared === null) throw late();
+        slot = Math.max(slot, shared.startedAt);
+      }
+      if (deadline !== undefined && performance.now() >= deadline) throw late();
+      sent = true;
       this.#emit({
         type: "request",
         url: u.href,
@@ -441,7 +473,7 @@ export class HttpTransport implements SourceTransport {
         port: t.port,
         attempt,
         at: performance.now(),
-        slot: release.startedAt,
+        slot,
       });
       const started = performance.now();
       const raw = await this.#request(u, t);
@@ -454,6 +486,8 @@ export class HttpTransport implements SourceTransport {
       });
       return raw;
     } finally {
+      if (!sent && typeof refund === "function") await refund().catch(() => {});
+      await shared?.release();
       release();
     }
   }

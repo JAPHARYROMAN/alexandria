@@ -18,7 +18,7 @@ Date: 2026-12-02 · Milestone: M03 (T04) · Requirements: AX-042.01, AX-042.02, 
    - Served only while the source is approved; a source that is no longer approved has its rows deleted. A source without `index_metadata` is asked but not cached; without `discover` it is not asked.
 4. **Open Library adapter**
    - `/isbn/{n}.json`, `/books/{id}.json`, `/works/{id}.json` only (the M02 allowlist checks every URL and redirect hop).
-   - Each lookup uses a transport built from the approved registry record, so the harvest's rate limiter (60/min, concurrency 1) and daily request budget apply. One attempt, timeout no longer than the time left.
+   - Each lookup uses a transport built from the approved registry record, so the source's rate (60/min, concurrency 1) and daily request budget apply. One attempt, timeout no longer than the time left. *(Amended at the M03-end review: as first written the rate limiter was one per process, not shared with a harvest in another process; see the amendment below.)*
    - A lookup that outlives its query's budget finishes in the background and is cached; concurrent queries for the same identifier share one lookup.
 
 ## Consequences
@@ -29,3 +29,10 @@ Date: 2026-12-02 · Milestone: M03 (T04) · Requirements: AX-042.01, AX-042.02, 
 - **Federated free-text search** through `/search.json`: refused by the approved envelope (robots.txt; founder decision).
 - **Storing answers as `source_record` rows:** would make a transient answer look like a harvested, held record and bypass the harvest's rights and identity steps.
 - **No cache:** every repeated miss would spend the source's rate and daily budget.
+
+## Amendment: M03-end review (2026-12-02)
+Founder decisions at the review (`verification/evidence/M03/review-findings.md`, A-M2, A-M3, A-M4):
+- **The rate holds across processes.** Every request a registry transport sends takes a send slot and its start time from the database (`source_send_slot`, `source_send_pace`, migration 0009), after the in-process limiter. The API's federation and a harvest in another process together stay within 60/min and one request at a time. A slot is held under a lease, so a process that dies holding one blocks the source only until the lease ends.
+- **Federation has its own share of the daily budget:** at most 1,000 of Open Library's 10,000 daily requests (`source.federation_daily_request_budget`, set in the approved policy). A policy without a share lets federation send nothing. The harvest keeps the rest.
+- **Bounded waiting.** At most 4 lookups per source wait at once; a further query reports the source as not asked (retryable). A lookup still waiting for its slot when its query's time is up is not sent, and its quota unit is given back.
+- **Withdrawal.** A source's cache is deleted in the same transaction as a policy that no longer permits `discover` or `index_metadata`, and as its disabling; an answer that arrives after the withdrawal is not stored; expired answers are purged every 10 minutes by the API process.

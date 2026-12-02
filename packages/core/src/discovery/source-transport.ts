@@ -14,7 +14,8 @@ import {
   sourceLimiter,
   userAgentFromEnv,
 } from "./http-transport.ts";
-import { dailyQuotaHook } from "./request-quota.ts";
+import { dailyQuotaHook, type QuotaShare } from "./request-quota.ts";
+import { sharedSendSlot } from "./shared-send-slot.ts";
 
 /** Tuning that may be adjusted per deployment. Policy fields come only from the registry. */
 export type TransportTuning = Pick<
@@ -31,6 +32,11 @@ export type TransportTuning = Pick<
 export interface SourceTransportOptions extends TransportTuning {
   /** Defaults to userAgentFromEnv(): requires ALEXANDRIA_HTTP_CONTACT. */
   userAgent?: string;
+  /**
+   * Whose requests these are: "federation" lookups also count against the source's approved
+   * federation share of the daily budget (M03-end review A-M2). Defaults to "any".
+   */
+  quotaShare?: QuotaShare;
 }
 
 /** Widening only a test may ask for: plain HTTP, a local resolver and address policy for a local server. */
@@ -88,6 +94,10 @@ async function build(
   const { timeoutMs, maxRetries, backoffBaseMs, backoffMaxMs, maxRetryAfterSeconds, random, observer } =
     options;
   const userAgent = options.userAgent ?? userAgentFromEnv();
+  const concurrency = row.max_concurrency ?? 1;
+  // A shared slot is held from before the start wait until the response is read: at most the wait
+  // for the others holding slots, plus one request (DNS and response each within timeoutMs).
+  const leaseMs = 2 * (timeoutMs ?? 30_000) + 2 * concurrency * (60_000 / row.rate_limit_per_minute) + 10_000;
   return new HttpTransport({
     timeoutMs,
     maxRetries,
@@ -100,7 +110,8 @@ async function build(
     sourceId,
     userAgent,
     allowedHosts: row.allowed_hosts,
-    limiter: sourceLimiter(sourceId, row.rate_limit_per_minute, row.max_concurrency ?? 1),
-    beforeRequest: dailyQuotaHook(db, sourceId),
+    limiter: sourceLimiter(sourceId, row.rate_limit_per_minute, concurrency),
+    beforeRequest: dailyQuotaHook(db, sourceId, options.quotaShare ?? "any"),
+    sendSlot: sharedSendSlot(db, sourceId, { leaseMs }),
   } as HttpTransportOptions);
 }

@@ -119,3 +119,18 @@ the run's outputs are added by the following records commit).
 Limitations: one source; local results only (federation is M03-T04); no snippets; the gold set's
 limits apply (AI judge, rule-written queries); latency measured on the development machine with an
 in-process server, one query at a time; mutation checks ad hoc on PGlite.
+
+Corrections from the M03-end review (2026-12-02; review-findings.md)
+The text above is kept as written at the time; where it claimed more than it proved:
+- §1 "source (unknown values refused)" and the filter test's "refused unknown values": true for
+  form, access_status and source; the language filter accepts any 2–3 letter code and an unknown
+  code is answered as filtered_out, not refused (A-L3). Regional tags (en-GB) matched nothing; they
+  now match by their primary subtag. Refusing unknown language codes was not done.
+- §2 "the HTTP API … names every error": a request target that is not a valid URL ended the API
+  process, and a NUL in q gave 500 (A-M1, A-L2). Both are now 400 invalid_parameter / invalid_query,
+  an unknown path is 404 unknown_route, and a handler failure no longer escapes; tests in
+  query.test.ts send raw invalid targets and control characters.
+- §1 "filtered_out with the unfiltered count": the count was shown with no result list (B-M2). The
+  message now names no number ("matches works in the catalogue, but none pass the filters") and the
+  page links to the same search without the filters.
+- Gold set: see gold-set.txt's correction (the pools depend on the indexed fields; gate 8 cannot fail).

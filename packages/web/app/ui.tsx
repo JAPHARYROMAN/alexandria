@@ -43,8 +43,8 @@ export function ErrorState({
         <p>{failure.message}</p>
       ) : (
         <p>
-          The catalogue did not answer, so nothing can be shown. This is not the same as there being no
-          results.
+          The catalogue could not give an answer this site can show, so nothing can be shown. This is not the
+          same as there being no results.
         </p>
       )}
       {failure.correlationId ? (

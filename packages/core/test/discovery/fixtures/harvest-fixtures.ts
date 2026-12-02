@@ -60,6 +60,7 @@ interface RegistryEntry {
       rate_limit_per_minute: number;
       max_concurrency: number;
       daily_request_budget: number;
+      federation_daily_request_budget: number;
     };
   };
 }
@@ -85,5 +86,6 @@ export async function approveOpenLibrary(db: Sql, adminId: string): Promise<void
     rateLimitPerMinute: e.rate_limit_per_minute,
     maxConcurrency: e.max_concurrency,
     dailyRequestBudget: e.daily_request_budget,
+    federationDailyRequestBudget: e.federation_daily_request_budget,
   });
 }

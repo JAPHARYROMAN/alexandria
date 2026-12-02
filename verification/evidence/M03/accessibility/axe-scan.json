@@ -263,6 +263,42 @@
       }
     },
     {
+      "state": "search: source outage",
+      "path": "/?q=9783451312229",
+      "width": 1440,
+      "pageWidth": 1440,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 39,
+        "inapplicable": 52
+      }
+    },
+    {
+      "state": "search: source outage",
+      "path": "/?q=9783451312229",
+      "width": 375,
+      "pageWidth": 375,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 39,
+        "inapplicable": 52
+      }
+    },
+    {
+      "state": "search: source outage",
+      "path": "/?q=9783451312229",
+      "width": 320,
+      "pageWidth": 320,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 39,
+        "inapplicable": 52
+      }
+    },
+    {
       "state": "search: catalogue unavailable",
       "path": "/?q=principia",
       "width": 1440,
@@ -336,7 +372,7 @@
     },
     {
       "state": "work: controlled",
-      "path": "/works/2735c28a-7c79-4c2b-b7a4-8fbc70ce5944",
+      "path": "/works/fbc8501f-87d0-4509-a482-b183bcf06257",
       "width": 1440,
       "pageWidth": 1440,
       "axe": {
@@ -348,7 +384,7 @@
     },
     {
       "state": "work: controlled",
-      "path": "/works/2735c28a-7c79-4c2b-b7a4-8fbc70ce5944",
+      "path": "/works/fbc8501f-87d0-4509-a482-b183bcf06257",
       "width": 375,
       "pageWidth": 375,
       "axe": {
@@ -360,7 +396,7 @@
     },
     {
       "state": "work: controlled",
-      "path": "/works/2735c28a-7c79-4c2b-b7a4-8fbc70ce5944",
+      "path": "/works/fbc8501f-87d0-4509-a482-b183bcf06257",
       "width": 320,
       "pageWidth": 320,
       "axe": {
@@ -372,7 +408,7 @@
     },
     {
       "state": "work: harvested",
-      "path": "/works/eb0af287-cc5d-429f-a2bd-db4abbb704fd",
+      "path": "/works/b0c18b96-8a19-4597-bf4b-804f91dac9a6",
       "width": 1440,
       "pageWidth": 1440,
       "axe": {
@@ -384,7 +420,7 @@
     },
     {
       "state": "work: harvested",
-      "path": "/works/eb0af287-cc5d-429f-a2bd-db4abbb704fd",
+      "path": "/works/b0c18b96-8a19-4597-bf4b-804f91dac9a6",
       "width": 375,
       "pageWidth": 375,
       "axe": {
@@ -440,7 +476,7 @@
     },
     {
       "state": "work: harvested",
-      "path": "/works/eb0af287-cc5d-429f-a2bd-db4abbb704fd",
+      "path": "/works/b0c18b96-8a19-4597-bf4b-804f91dac9a6",
       "width": 320,
       "pageWidth": 320,
       "axe": {
@@ -524,7 +560,7 @@
     },
     {
       "state": "work: little recorded",
-      "path": "/works/f45d4440-82cc-402c-9321-68b3063e1dca",
+      "path": "/works/a059d51e-6b75-4d9b-97b1-a527d53ba779",
       "width": 1440,
       "pageWidth": 1440,
       "axe": {
@@ -536,7 +572,7 @@
     },
     {
       "state": "work: little recorded",
-      "path": "/works/f45d4440-82cc-402c-9321-68b3063e1dca",
+      "path": "/works/a059d51e-6b75-4d9b-97b1-a527d53ba779",
       "width": 375,
       "pageWidth": 375,
       "axe": {
@@ -548,7 +584,7 @@
     },
     {
       "state": "work: little recorded",
-      "path": "/works/f45d4440-82cc-402c-9321-68b3063e1dca",
+      "path": "/works/a059d51e-6b75-4d9b-97b1-a527d53ba779",
       "width": 320,
       "pageWidth": 320,
       "axe": {
@@ -560,7 +596,7 @@
     },
     {
       "state": "work: merged",
-      "path": "/works/31eee29f-5f1f-4e7c-a4be-b0f17c6adcf9",
+      "path": "/works/5ac9b751-59a2-47f2-b5be-384beb448311",
       "width": 1440,
       "pageWidth": 1440,
       "axe": {
@@ -572,7 +608,7 @@
     },
     {
       "state": "work: merged",
-      "path": "/works/31eee29f-5f1f-4e7c-a4be-b0f17c6adcf9",
+      "path": "/works/5ac9b751-59a2-47f2-b5be-384beb448311",
       "width": 375,
       "pageWidth": 375,
       "axe": {
@@ -584,7 +620,7 @@
     },
     {
       "state": "work: merged",
-      "path": "/works/31eee29f-5f1f-4e7c-a4be-b0f17c6adcf9",
+      "path": "/works/5ac9b751-59a2-47f2-b5be-384beb448311",
       "width": 320,
       "pageWidth": 320,
       "axe": {
@@ -596,7 +632,7 @@
     },
     {
       "state": "work: not found",
-      "path": "/works/e398fda6-d15f-4a21-9fde-ec5dc3f75cf0",
+      "path": "/works/d18d4ebf-1ad8-4e0e-97aa-20bdcac30b21",
       "width": 1440,
       "pageWidth": 1440,
       "axe": {
@@ -608,7 +644,7 @@
     },
     {
       "state": "work: not found",
-      "path": "/works/e398fda6-d15f-4a21-9fde-ec5dc3f75cf0",
+      "path": "/works/d18d4ebf-1ad8-4e0e-97aa-20bdcac30b21",
       "width": 375,
       "pageWidth": 375,
       "axe": {
@@ -620,7 +656,7 @@
     },
     {
       "state": "work: not found",
-      "path": "/works/e398fda6-d15f-4a21-9fde-ec5dc3f75cf0",
+      "path": "/works/d18d4ebf-1ad8-4e0e-97aa-20bdcac30b21",
       "width": 320,
       "pageWidth": 320,
       "axe": {
@@ -632,7 +668,7 @@
     },
     {
       "state": "work: catalogue unavailable",
-      "path": "/works/2735c28a-7c79-4c2b-b7a4-8fbc70ce5944",
+      "path": "/works/fbc8501f-87d0-4509-a482-b183bcf06257",
       "width": 1440,
       "pageWidth": 1440,
       "axe": {
@@ -644,7 +680,7 @@
     },
     {
       "state": "work: catalogue unavailable",
-      "path": "/works/2735c28a-7c79-4c2b-b7a4-8fbc70ce5944",
+      "path": "/works/fbc8501f-87d0-4509-a482-b183bcf06257",
       "width": 375,
       "pageWidth": 375,
       "axe": {
@@ -656,7 +692,7 @@
     },
     {
       "state": "work: catalogue unavailable",
-      "path": "/works/2735c28a-7c79-4c2b-b7a4-8fbc70ce5944",
+      "path": "/works/fbc8501f-87d0-4509-a482-b183bcf06257",
       "width": 320,
       "pageWidth": 320,
       "axe": {
@@ -693,6 +729,222 @@
     {
       "state": "unmatched address",
       "path": "/no-such-page",
+      "width": 320,
+      "pageWidth": 320,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 33,
+        "inapplicable": 58
+      }
+    },
+    {
+      "state": "search: none pass the filters",
+      "path": "/?q=summa&language=zzz",
+      "width": 1440,
+      "pageWidth": 1440,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 40,
+        "inapplicable": 51
+      }
+    },
+    {
+      "state": "search: none pass the filters",
+      "path": "/?q=summa&language=zzz",
+      "width": 375,
+      "pageWidth": 375,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 40,
+        "inapplicable": 51
+      }
+    },
+    {
+      "state": "search: none pass the filters",
+      "path": "/?q=summa&language=zzz",
+      "width": 320,
+      "pageWidth": 320,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 40,
+        "inapplicable": 51
+      }
+    },
+    {
+      "state": "search: source refused by policy",
+      "path": "/?q=9783451312229",
+      "width": 1440,
+      "pageWidth": 1440,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 39,
+        "inapplicable": 52
+      }
+    },
+    {
+      "state": "search: source refused by policy",
+      "path": "/?q=9783451312229",
+      "width": 375,
+      "pageWidth": 375,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 39,
+        "inapplicable": 52
+      }
+    },
+    {
+      "state": "search: source refused by policy",
+      "path": "/?q=9783451312229",
+      "width": 320,
+      "pageWidth": 320,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 39,
+        "inapplicable": 52
+      }
+    },
+    {
+      "state": "search: answer of the wrong shape",
+      "path": "/?q=principia",
+      "width": 1440,
+      "pageWidth": 1440,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 39,
+        "inapplicable": 52
+      }
+    },
+    {
+      "state": "search: answer of the wrong shape",
+      "path": "/?q=principia",
+      "width": 375,
+      "pageWidth": 375,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 39,
+        "inapplicable": 52
+      }
+    },
+    {
+      "state": "search: answer of the wrong shape",
+      "path": "/?q=principia",
+      "width": 320,
+      "pageWidth": 320,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 39,
+        "inapplicable": 52
+      }
+    },
+    {
+      "state": "work: sources withheld",
+      "path": "/works/5a2afe74-68a8-4c8d-b379-204c507d21f2",
+      "width": 1440,
+      "pageWidth": 1440,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 40,
+        "inapplicable": 51
+      }
+    },
+    {
+      "state": "work: sources withheld",
+      "path": "/works/5a2afe74-68a8-4c8d-b379-204c507d21f2",
+      "width": 375,
+      "pageWidth": 375,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 40,
+        "inapplicable": 51
+      }
+    },
+    {
+      "state": "work: sources withheld",
+      "path": "/works/5a2afe74-68a8-4c8d-b379-204c507d21f2",
+      "width": 320,
+      "pageWidth": 320,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 40,
+        "inapplicable": 51
+      }
+    },
+    {
+      "state": "work: gateway 404",
+      "path": "/works/fbc8501f-87d0-4509-a482-b183bcf06257",
+      "width": 1440,
+      "pageWidth": 1440,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 33,
+        "inapplicable": 58
+      }
+    },
+    {
+      "state": "work: gateway 404",
+      "path": "/works/fbc8501f-87d0-4509-a482-b183bcf06257",
+      "width": 375,
+      "pageWidth": 375,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 33,
+        "inapplicable": 58
+      }
+    },
+    {
+      "state": "work: gateway 404",
+      "path": "/works/fbc8501f-87d0-4509-a482-b183bcf06257",
+      "width": 320,
+      "pageWidth": 320,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 33,
+        "inapplicable": 58
+      }
+    },
+    {
+      "state": "work: answer of the wrong shape",
+      "path": "/works/fbc8501f-87d0-4509-a482-b183bcf06257",
+      "width": 1440,
+      "pageWidth": 1440,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 33,
+        "inapplicable": 58
+      }
+    },
+    {
+      "state": "work: answer of the wrong shape",
+      "path": "/works/fbc8501f-87d0-4509-a482-b183bcf06257",
+      "width": 375,
+      "pageWidth": 375,
+      "axe": {
+        "violations": [],
+        "incomplete": [],
+        "passes": 33,
+        "inapplicable": 58
+      }
+    },
+    {
+      "state": "work: answer of the wrong shape",
+      "path": "/works/fbc8501f-87d0-4509-a482-b183bcf06257",
       "width": 320,
       "pageWidth": 320,
       "axe": {

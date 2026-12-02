@@ -46,8 +46,15 @@ export const SLOW_MS = 900;
 
 const WEB_DIR = join(dirname(fileURLToPath(import.meta.url)), "..");
 
-/** Faults the proxy can put between the web app and the API. */
-export type Fault = "none" | "unavailable" | "reset" | "unreadable";
+/** How long the web app waits for the API in these tests (ALEXANDRIA_API_TIMEOUT_MS). */
+export const API_TIMEOUT_MS = 2500;
+
+/**
+ * Faults the proxy can put between the web app and the API. "gateway404": something in front of the
+ * API answers 404 with an HTML page; "wrong_shape": an answer that is JSON but not the API's (version
+ * skew, another service); "silent": the request is accepted and never answered (M03-end review).
+ */
+export type Fault = "none" | "unavailable" | "reset" | "unreadable" | "gateway404" | "wrong_shape" | "silent";
 
 /**
  * Recorded Open Library answers. A request for an identifier in `slow` is answered SLOW_MS late,
@@ -58,15 +65,18 @@ class SourceUnderTest implements SourceTransport {
   readonly slow = new Set<string>();
   /**
    * A source outage (M03-T07): "503", the source answers HTTP 503 Service Unavailable; "reset",
-   * the connection fails, as the transport reports a network error. null: the source is up.
+   * the connection fails, as the transport reports a network error; "policy", the request is
+   * refused before it is sent (the daily budget is spent: M03-end review B-L1). null: the source is up.
    */
-  outage: null | "503" | "reset" = null;
+  outage: null | "503" | "reset" | "policy" = null;
   readonly #recorded = new FixtureTransport();
   constructor() {
     for (const name of ["isbn-redirect", "edition-isbn-1966", "principia-work"])
       serveRecorded(this.#recorded, loadRecorded(name));
   }
   get(url: string, options?: GetOptions): Promise<TransportResponse> {
+    if (this.outage === "policy")
+      return Promise.reject(new ConnectorError("policy", "daily request budget reached (10000 of 10000)"));
     if (this.outage === "reset")
       return Promise.reject(new ConnectorError("transient", `connection reset by ${new URL(url).host}`));
     if (this.outage === "503")
@@ -183,7 +193,32 @@ async function seed(db: Database): Promise<Record<string, string>> {
     "select work_id::text as id from identifier where type = 'olid_work' and value = 'OL15314568W'",
   );
   ids.harvested = r.rows[0]?.id ?? "";
+
+  // M03-end review B-M1: another harvested work, kept by a reviewer's grant, whose every source
+  // record is withheld: its pages must not say it was entered here directly.
+  const other = await db.query<{ id: string }>(
+    `select w.id::text as id from work w
+      where exists (select 1 from source_record s where s.work_id = w.id) and w.id <> $1
+      order by w.id limit 1`,
+    [ids.harvested],
+  );
+  ids.withheld = other.rows[0]?.id ?? "";
+  await grant("work", ids.withheld);
+  const records = await db.query<{ id: string }>(
+    `select s.id::text as id from source_record s
+      where s.work_id = $1 or s.edition_id in (select id from edition where work_id = $1)`,
+    [ids.withheld],
+  );
+  for (const rec of records.rows)
+    await recordRightsDecision(db, admin, {
+      object: { kind: "source_record", id: rec.id },
+      action: "index_metadata",
+      decision: "denied",
+      basis: "test: rights holder objection",
+    });
+  await runSearchConsumerCycle(db);
   assert.ok(ids.harvested, "Summa Theologica harvested");
+  assert.ok(ids.withheld, "a second harvested work");
   return ids;
 }
 
@@ -204,6 +239,16 @@ function proxy(api: string, site: { fault: Fault }): Server {
         res.writeHead(200, { "content-type": "application/json", "x-correlation-id": "proxy-fault-0002" });
         res.end("{ this is not json");
         return;
+      case "gateway404":
+        res.writeHead(404, { "content-type": "text/html" });
+        res.end("<html><body><h1>404 Not Found</h1><hr>gateway</body></html>");
+        return;
+      case "wrong_shape":
+        res.writeHead(200, { "content-type": "application/json", "x-correlation-id": "proxy-fault-0003" });
+        res.end(JSON.stringify({ status: "ok" }));
+        return;
+      case "silent":
+        return; // closed with the server (closeAllConnections)
       case "none": {
         const upstream = request(`${api}${req.url}`, { method: req.method, headers: req.headers }, (up) => {
           res.writeHead(up.statusCode ?? 502, up.headers);
@@ -251,7 +296,7 @@ export async function startSite(): Promise<Site> {
   let output = "";
   const child = spawn(process.execPath, [next, "start", "-p", String(port), "-H", "127.0.0.1"], {
     cwd: WEB_DIR,
-    env: { ...process.env, ALEXANDRIA_API_URL: proxied },
+    env: { ...process.env, ALEXANDRIA_API_URL: proxied, ALEXANDRIA_API_TIMEOUT_MS: String(API_TIMEOUT_MS) },
     stdio: ["ignore", "pipe", "pipe"],
   });
   child.stdout?.on("data", (d) => {
@@ -271,6 +316,7 @@ export async function startSite(): Promise<Site> {
     async close() {
       child.kill();
       if (child.exitCode === null) await new Promise((r) => child.once("exit", r));
+      proxyServer.closeAllConnections();
       await new Promise((r) => proxyServer.close(r));
       await new Promise((r) => apiServer.close(r));
       await db.close();

@@ -16,7 +16,8 @@ import { createEdition, createWork } from "../../src/catalogue/works.ts";
 import { createCohort, runHarvest } from "../../src/discovery/harvest.ts";
 import { type Actor, loadActor, systemActor } from "../../src/identity/authz.ts";
 import type { Database } from "../../src/platform/db.ts";
-import { runSearchConsumerCycle } from "../../src/search/documents.ts";
+import { runSearchConsumerCycle, startSearchConsumerLoop } from "../../src/search/documents.ts";
+import { search } from "../../src/search/query.ts";
 import {
   approveOpenLibrary,
   openLibrarySource,
@@ -280,5 +281,99 @@ test("the API serves the passport at /api/v1/works/{id} and names what it cannot
     assert.equal(post.status, 405);
   } finally {
     await new Promise((resolve) => server.close(resolve));
+  }
+});
+
+test("a merged work names its survivor only when the survivor is shown, following later merges (A-L4)", async () => {
+  // Two works nobody may index, one merged into the other: neither is confirmed to exist.
+  const hiddenSurvivor = await createWork(db, admin, { title: "Hidden survivor" });
+  const hiddenMerged = await createWork(db, admin, { title: "Hidden duplicate" });
+  await mergeWorks(db, admin, hiddenSurvivor, hiddenMerged, "test: same work");
+  // A chain: first into middle, middle into last; only the last is shown.
+  const last = await createWork(db, admin, { title: "Chain end" });
+  await grant("work", last);
+  const middle = await createWork(db, admin, { title: "Chain middle" });
+  await grant("work", middle);
+  const first = await createWork(db, admin, { title: "Chain start" });
+  await grant("work", first);
+  await mergeWorks(db, admin, middle, first, "test: same work");
+  await mergeWorks(db, admin, last, middle, "test: same work");
+  await runSearchConsumerCycle(db);
+  assert.deepEqual(await workPassport(db, hiddenMerged), { kind: "not_found" });
+  assert.deepEqual(await workPassport(db, hiddenSurvivor), { kind: "not_found" });
+  assert.deepEqual(await workPassport(db, first), { kind: "merged", into: last });
+  assert.deepEqual(await workPassport(db, middle), { kind: "merged", into: last });
+});
+
+test("the API never serves a rights change recorded before the request, with no cycle run (A-H1)", async () => {
+  const isbn = "9782070408504";
+  const work = await createWork(db, admin, { title: "Les Misérables (A-H1)", form: "book" });
+  const edition = await createEdition(db, admin, {
+    workId: work,
+    title: "Les Misérables, édition A-H1",
+    language: "fre",
+    identifiers: [{ type: "isbn13", value: isbn }],
+  });
+  await grant("work", work);
+  await grant("edition", edition);
+  await runSearchConsumerCycle(db);
+  const server = createApiServer({ db, log: () => {} });
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/api/v1`;
+  const served = async () => {
+    const s = (await (await fetch(`${base}/search?q=${isbn}`)).json()) as { total_matches: number };
+    const res = await fetch(`${base}/works/${work}`);
+    const p = res.ok ? ((await res.json()) as { work: WorkPassport }).work : null;
+    return { matches: s.total_matches, status: res.status, editions: p?.editions.map((e) => e.title) ?? [] };
+  };
+  try {
+    assert.deepEqual(await served(), { matches: 1, status: 200, editions: ["Les Misérables, édition A-H1"] });
+    // The edition is withdrawn: its title and ISBN are gone from the very next requests.
+    await recordRightsDecision(db, admin, {
+      object: { kind: "edition", id: edition },
+      action: "index_metadata",
+      decision: "denied",
+      basis: "test: rights holder objection",
+    });
+    assert.deepEqual(await served(), { matches: 0, status: 200, editions: [] });
+    // A grant that expires: it is gone once it has expired, with no event and no cycle run.
+    const timed = await createWork(db, admin, { title: "Expiring grant (A-H1)" });
+    await recordRightsDecision(db, admin, {
+      object: { kind: "work", id: timed },
+      action: "index_metadata",
+      decision: "granted",
+      basis: "test: grant for a short time",
+      expiresAt: new Date(Date.now() + 1500),
+    });
+    assert.equal((await fetch(`${base}/works/${timed}`)).status, 200, "shown while granted");
+    await new Promise((resolve) => setTimeout(resolve, 1700));
+    assert.equal((await fetch(`${base}/works/${timed}`)).status, 404, "not shown once expired");
+    // The whole work is withdrawn.
+    await recordRightsDecision(db, admin, {
+      object: { kind: "work", id: work },
+      action: "index_metadata",
+      decision: "denied",
+      basis: "test: withdrawn",
+    });
+    assert.equal((await served()).status, 404);
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+  }
+});
+
+test("the consumer loop brings new works into search without a cycle run by hand (A-H1)", async () => {
+  const loop = startSearchConsumerLoop(db, { intervalMs: 50 });
+  try {
+    const work = await createWork(db, admin, { title: "Quaestiones looped" });
+    await grant("work", work);
+    const deadline = Date.now() + 5000;
+    let found = false;
+    while (!found && Date.now() < deadline) {
+      found = (await search(db, { q: "quaestiones looped" })).results.some((r) => r.work_id === work);
+      if (!found) await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+    assert.ok(found, "the loop delivered the work's events");
+  } finally {
+    await loop.stop();
   }
 });

@@ -39,6 +39,11 @@ export interface GetOptions {
    * redirect target BEFORE requesting it; a URL it refuses is a `policy` error and is never sent.
    */
   permit?: (url: string) => boolean;
+  /**
+   * performance.now() after which no request of this call may be sent (M03-end review A-M2): a
+   * request still waiting for its rate slot then is not sent, and its quota unit is given back.
+   */
+  deadline?: number;
 }
 
 /** Outbound HTTP as a connector sees it. */
@@ -64,6 +69,14 @@ export class ConnectorError extends Error {
     this.errorClass = errorClass;
     this.retryable = errorClass === "transient" || errorClass === "rate_limited";
     this.retryAfterSeconds = retryAfterSeconds;
+  }
+}
+
+/** A request not sent because its GetOptions.deadline passed while it waited for its slot. */
+export class SendDeadlineError extends ConnectorError {
+  constructor(url: string) {
+    super("transient", `the time for this request ran out before it could be sent: ${url}`);
+    this.name = "SendDeadlineError";
   }
 }
 

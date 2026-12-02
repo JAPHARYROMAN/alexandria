@@ -67,3 +67,17 @@ No search ranking exists at this commit (M03-T02 not started): no evaluation run
 
 Limitations: the judge is an AI agent; queries are rule-written; topic judgements follow source
 subject tags; no non-Latin-script query; one source.
+
+Corrections from the M03-end review (2026-12-02; review-findings.md)
+The text above is kept as written at the time; where it claimed more than it proved:
+- Known-item recall (1.000) is close to built in by the method, beyond the disclosed fact that the
+  queries were written from stored titles: the judging pools (tools/m03/gold-pool.ts) admit only works
+  that share the query's words in the same title, edition-title and creator fields the search
+  indexes. A relevant work without that overlap is never judged, so recall cannot count it as
+  missed. The pools are independent of any ranking, not of the indexed fields.
+- Gate 8 ("0 repeated works") cannot fail by construction: the search returns each work id once. It
+  does not measure duplicate works in the catalogue (AX-043.03).
+- Shared ISBNs were excluded from the identifier pool; Auditor A counted 5 of about 10,800
+  working-set ISBNs shared, so this bias is negligible.
+- A second run at index version 3 (runs/run-2.*, 2026-12-02, after the review fixes) gave the same
+  gates and means as run 1 (recall@10 0.891, nDCG@10 0.896; p50 38.0 ms, p95 55.9 ms).

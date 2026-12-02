@@ -1,0 +1,1233 @@
+{
+  "run": {
+    "startedAt": "2026-12-02T11:40:01.886Z",
+    "database": "alexandria_m03_working",
+    "postgres": "19.0",
+    "node": "v26.13.1",
+    "commit": "5aceb1d8391bed569ae6decdfb4c7fc5c17f20d1",
+    "uncommittedChanges": true,
+    "indexVersion": 3,
+    "searchDocuments": 997,
+    "documentSetSha256": "2d3e2a58a075c043410490896e7f467978a9101def264b252de3a23d80737c3a",
+    "goldFile": "verification/benchmarks/m03-search/gold-queries.yaml",
+    "goldSha256": "e2d4441c149109b8c3645944f2fdb50275e7121cde366d6960a1a0363b529784",
+    "via": "HTTP GET /api/v1/search?q=…&limit=10 on 127.0.0.1, in-process server",
+    "warmUp": [
+      "library",
+      "history of science",
+      "OL1W"
+    ]
+  },
+  "gates": [
+    {
+      "gate": "identifier queries with a grade-3 work first",
+      "required": "12 of 12",
+      "actual": "12 of 12",
+      "pass": true
+    },
+    {
+      "gate": "mean recall@10 (scored queries)",
+      "required": "≥ 0.8",
+      "actual": "0.891",
+      "pass": true
+    },
+    {
+      "gate": "mean nDCG@10 (scored queries)",
+      "required": "≥ 0.7",
+      "actual": "0.896",
+      "pass": true
+    },
+    {
+      "gate": "mean recall@10 (known-item titles)",
+      "required": "≥ 0.9",
+      "actual": "1.000",
+      "pass": true
+    },
+    {
+      "gate": "mean recall@10 (names)",
+      "required": "≥ 0.8",
+      "actual": "1.000",
+      "pass": true
+    },
+    {
+      "gate": "latency p50",
+      "required": "≤ 100 ms",
+      "actual": "38 ms",
+      "pass": true
+    },
+    {
+      "gate": "latency p95",
+      "required": "≤ 250 ms",
+      "actual": "55.9 ms",
+      "pass": true
+    },
+    {
+      "gate": "result lists with a repeated work",
+      "required": "≤ 0",
+      "actual": "0",
+      "pass": true
+    },
+    {
+      "gate": "failed searches",
+      "required": "≤ 0",
+      "actual": "0",
+      "pass": true
+    }
+  ],
+  "report": {
+    "goldVersion": 1,
+    "k": 10,
+    "queries": 62,
+    "scored": 58,
+    "errors": 0,
+    "meanRecallAt10": 0.8911330049261084,
+    "meanNdcgAt10": 0.8963267054640467,
+    "latencyP50Ms": 38.01580000000013,
+    "latencyP95Ms": 55.87819999999965,
+    "queriesWithDuplicates": 0,
+    "absentQueriesReturningWorks": 3,
+    "byCategory": {
+      "identifier": {
+        "queries": 12,
+        "scored": 12,
+        "meanRecallAt10": 1,
+        "meanNdcgAt10": 1
+      },
+      "english_title": {
+        "queries": 10,
+        "scored": 10,
+        "meanRecallAt10": 1,
+        "meanNdcgAt10": 1
+      },
+      "non_english_title": {
+        "queries": 10,
+        "scored": 10,
+        "meanRecallAt10": 1,
+        "meanNdcgAt10": 1
+      },
+      "ambiguous_name": {
+        "queries": 4,
+        "scored": 4,
+        "meanRecallAt10": 1,
+        "meanNdcgAt10": 1
+      },
+      "author": {
+        "queries": 4,
+        "scored": 4,
+        "meanRecallAt10": 1,
+        "meanNdcgAt10": 1
+      },
+      "obscure": {
+        "queries": 6,
+        "scored": 6,
+        "meanRecallAt10": 1,
+        "meanNdcgAt10": 1
+      },
+      "topic": {
+        "queries": 8,
+        "scored": 8,
+        "meanRecallAt10": 0.2107142857142857,
+        "meanNdcgAt10": 0.2483686146143379
+      },
+      "early": {
+        "queries": 4,
+        "scored": 4,
+        "meanRecallAt10": 1,
+        "meanNdcgAt10": 1
+      },
+      "absent": {
+        "queries": 4,
+        "scored": 0,
+        "meanRecallAt10": null,
+        "meanNdcgAt10": null
+      }
+    },
+    "results": [
+      {
+        "id": "Q01",
+        "category": "identifier",
+        "query": "9780618394784",
+        "latencyMs": 18.211199999999963,
+        "returned": 1,
+        "duplicates": 0,
+        "recallAt10": 1,
+        "ndcgAt10": 1,
+        "top": [
+          "OL7943058W"
+        ]
+      },
+      {
+        "id": "Q02",
+        "category": "identifier",
+        "query": "9780511078064",
+        "latencyMs": 17.195600000000013,
+        "returned": 1,
+        "duplicates": 0,
+        "recallAt10": 1,
+        "ndcgAt10": 1,
+        "top": [
+          "OL2721474W"
+        ]
+      },
+      {
+        "id": "Q03",
+        "category": "identifier",
+        "query": "9780270729764",
+        "latencyMs": 18.84020000000004,
+        "returned": 1,
+        "duplicates": 0,
+        "recallAt10": 1,
+        "ndcgAt10": 1,
+        "top": [
+          "OL1146806W"
+        ]
+      },
+      {
+        "id": "Q04",
+        "category": "identifier",
+        "query": "isbn 9781843150947",
+        "latencyMs": 20.867099999999994,
+        "returned": 1,
+        "duplicates": 0,
+        "recallAt10": 1,
+        "ndcgAt10": 1,
+        "top": [
+          "OL8355358W"
+        ]
+      },
+      {
+        "id": "Q05",
+        "category": "identifier",
+        "query": "isbn 9781292728216",
+        "latencyMs": 22.84310000000005,
+        "returned": 1,
+        "duplicates": 0,
+        "recallAt10": 1,
+        "ndcgAt10": 1,
+        "top": [
+          "OL7943176W"
+        ]
+      },
+      {
+        "id": "Q06",
+        "category": "identifier",
+        "query": "0198533403",
+        "latencyMs": 24.84209999999996,
+        "returned": 1,
+        "duplicates": 0,
+        "recallAt10": 1,
+        "ndcgAt10": 1,
+        "top": [
+          "OL9331624W"
+        ]
+      },
+      {
+        "id": "Q07",
+        "category": "identifier",
+        "query": "8497942108",
+        "latencyMs": 16.797000000000025,
+        "returned": 1,
+        "duplicates": 0,
+        "recallAt10": 1,
+        "ndcgAt10": 1,
+        "top": [
+          "OL80609W"
+        ]
+      },
+      {
+        "id": "Q08",
+        "category": "identifier",
+        "query": "isbn 140394671X",
+        "latencyMs": 21.822400000000016,
+        "returned": 1,
+        "duplicates": 0,
+        "recallAt10": 1,
+        "ndcgAt10": 1,
+        "top": [
+          "OL5778437W"
+        ]
+      },
+      {
+        "id": "Q09",
+        "category": "identifier",
+        "query": "isbn 0003152987",
+        "latencyMs": 16.128600000000006,
+        "returned": 1,
+        "duplicates": 0,
+        "recallAt10": 1,
+        "ndcgAt10": 1,
+        "top": [
+          "OL1823378W"
+        ]
+      },
+      {
+        "id": "Q10",
+        "category": "identifier",
+        "query": "OL1154715W",
+        "latencyMs": 16.674600000000055,
+        "returned": 1,
+        "duplicates": 0,
+        "recallAt10": 1,
+        "ndcgAt10": 1,
+        "top": [
+          "OL1154715W"
+        ]
+      },
+      {
+        "id": "Q11",
+        "category": "identifier",
+        "query": "OL8511355W",
+        "latencyMs": 13.119400000000041,
+        "returned": 1,
+        "duplicates": 0,
+        "recallAt10": 1,
+        "ndcgAt10": 1,
+        "top": [
+          "OL8511355W"
+        ]
+      },
+      {
+        "id": "Q12",
+        "category": "identifier",
+        "query": "OL46673757M",
+        "latencyMs": 12.279600000000073,
+        "returned": 1,
+        "duplicates": 0,
+        "recallAt10": 1,
+        "ndcgAt10": 1,
+        "top": [
+          "OL2455090W"
+        ]
+      },
+      {
+        "id": "Q13",
+        "category": "english_title",
+        "query": "division of labor in society",
+        "latencyMs": 53.46389999999997,
+        "returned": 3,
+        "duplicates": 0,
+        "recallAt10": 1,
+        "ndcgAt10": 1,
+        "top": [
+          "OL606930W",
+          "OL6915836W",
+          "OL3160238W"
+        ]
+      },
+      {
+        "id": "Q14",
+        "category": "english_title",
+        "query": "determinants and matrices",
+        "latencyMs": 44.83129999999994,
+        "returned": 1,
+        "duplicates": 0,
+        "recallAt10": 1,
+        "ndcgAt10": 1,
+        "top": [
+          "OL2808939W"
+        ]
+      },
+      {
+        "id": "Q15",
+        "category": "english_title",
+        "query": "african youth in contemporary literature and popular culture",
+        "latencyMs": 61.11469999999997,
+        "returned": 10,
+        "duplicates": 0,
+        "recallAt10": 1,
+        "ndcgAt10": 1,
+        "top": [
+          "OL21158954W",
+          "OL15942545W",
+          "OL13030157W",
+          "OL1651824W",
+          "OL12609572W",
+          "OL11363824W",
+          "OL21309464W",
+          "OL17547771W",
+          "OL7158756W",
+          "OL17979295W"
+        ]
+      },
+      {
+        "id": "Q16",
+        "category": "english_title",
+        "query": "morontonu",
+        "latencyMs": 38.01869999999997,
+        "returned": 10,
+        "duplicates": 0,
+        "recallAt10": 1,
+        "ndcgAt10": 1,
+        "top": [
+          "OL11715952W",
+          "OL3229877W",
+          "OL12357435W",
+          "OL158224W",
+          "OL913448W",
+          "OL1822313W",
+          "OL7527641W",
+          "OL723491W",
+          "OL4296273W",
+          "OL2433143W"
+        ]
+      },
+      {
+        "id": "Q17",
+        "category": "english_title",
+        "query": "plotinus",
+        "latencyMs": 35.971900000000005,
+        "returned": 3,
+        "duplicates": 0,
+        "recallAt10": 1,
+        "ndcgAt10": 1,
+        "top": [
+          "OL67087W",
+          "OL51855W",
+          "OL13703833W"
+        ]
+      },
+      {
+        "id": "Q18",
+        "category": "english_title",
+        "query": "curious myths of the middle ages",
+        "latencyMs": 54.017600000000016,
+        "returned": 10,
+        "duplicates": 0,
+        "recallAt10": 1,
+        "ndcgAt10": 1,
+        "top": [
+          "OL1091624W",
+          "OL37256W",
+          "OL1794206W",
+          "OL120309W",
+          "OL1119011W",
+          "OL77563W",
+          "OL13055894W",
+          "OL6038064W",
+          "OL5079144W",
+          "OL18771335W"
+        ]
+      },
+      {
+        "id": "Q19",
+        "category": "english_title",
+        "query": "african imagination",
+        "latencyMs": 43.831999999999994,
+        "returned": 10,
+        "duplicates": 0,
+        "recallAt10": 1,
+        "ndcgAt10": 1,
+        "top": [
+          "OL7317186W",
+          "OL25769077W",
+          "OL12609572W",
+          "OL4972652W",
+          "OL13030157W",
+          "OL3149565W",
+          "OL7972009W",
+          "OL14990056W",
+          "OL7158756W",
+          "OL27814983W"
+        ]
+      },
+      {
+        "id": "Q20",
+        "category": "english_title",
+        "query": "medieval charlemagne legend",
+        "latencyMs": 43.75649999999996,
+        "returned": 10,
+        "duplicates": 0,
+        "recallAt10": 1,
+        "ndcgAt10": 1,
+        "top": [
+          "OL4297101W",
+          "OL77563W",
+          "OL20593726W",
+          "OL8471912W",
+          "OL2984367W",
+          "OL54183W",
+          "OL6664492W",
+          "OL18463522W",
+          "OL5263530W",
+          "OL3958973W"
+        ]
+      },
+      {
+        "id": "Q21",
+        "category": "english_title",
+        "query": "feminism and modernity in anglophone african women's writing",
+        "latencyMs": 55.09840000000008,
+        "returned": 7,
+        "duplicates": 0,
+        "recallAt10": 1,
+        "ndcgAt10": 1,
+        "top": [
+          "OL27415072W",
+          "OL2655637W",
+          "OL3811655W",
+          "OL26747160W",
+          "OL15530641W",
+          "OL4019436W",
+          "OL3958396W"
+        ]
+      },
+      {
+        "id": "Q22",
+        "category": "english_title",
+        "query": "transition period",
+        "latencyMs": 40.96469999999999,
+        "returned": 10,
+        "duplicates": 0,
+        "recallAt10": 1,
+        "ndcgAt10": 1,
+        "top": [
+          "OL6666446W",
+          "OL47604W",
+          "OL19526385W",
+          "OL28344700W",
+          "OL51855W",
+          "OL25765502W",
+          "OL25257762W",
+          "OL485863W",
+          "OL725468W",
+          "OL7984325W"
+        ]
+      },
+      {
+        "id": "Q23",
+        "category": "non_english_title",
+        "query": "Kunstprozesse in Afrika",
+        "latencyMs": 38.08590000000004,
+        "returned": 1,
+        "duplicates": 0,
+        "recallAt10": 1,
+        "ndcgAt10": 1,
+        "top": [
+          "OL3862998W"
+        ]
+      },
+      {
+        "id": "Q24",
+        "category": "non_english_title",
+        "query": "Discours de la méthode",
+        "latencyMs": 46.59140000000002,
+        "returned": 10,
+        "duplicates": 0,
+        "recallAt10": 1,
+        "ndcgAt10": 1,
+        "top": [
+          "OL1151518W",
+          "OL503666W",
+          "OL1089260W",
+          "OL761012W",
+          "OL1542661W",
+          "OL44071680W",
+          "OL629046W",
+          "OL606930W",
+          "OL20751389W",
+          "OL7532307W"
+        ]
+      },
+      {
+        "id": "Q25",
+        "category": "non_english_title",
+        "query": "Muqaddimah",
+        "latencyMs": 33.690900000000056,
+        "returned": 1,
+        "duplicates": 0,
+        "recallAt10": 1,
+        "ndcgAt10": 1,
+        "top": [
+          "OL1597257W"
+        ]
+      },
+      {
+        "id": "Q26",
+        "category": "non_english_title",
+        "query": "La poésie du moyen âge",
+        "latencyMs": 41.75559999999996,
+        "returned": 7,
+        "duplicates": 0,
+        "recallAt10": 1,
+        "ndcgAt10": 1,
+        "top": [
+          "OL107367W",
+          "OL107357W",
+          "OL107363W",
+          "OL5506033W",
+          "OL5506032W",
+          "OL725468W",
+          "OL107366W"
+        ]
+      },
+      {
+        "id": "Q27",
+        "category": "non_english_title",
+        "query": "L'audace d'espérer",
+        "latencyMs": 37.40599999999995,
+        "returned": 1,
+        "duplicates": 0,
+        "recallAt10": 1,
+        "ndcgAt10": 1,
+        "top": [
+          "OL3246392W"
+        ]
+      },
+      {
+        "id": "Q28",
+        "category": "non_english_title",
+        "query": "Kosmos",
+        "latencyMs": 34.067400000000134,
+        "returned": 3,
+        "duplicates": 0,
+        "recallAt10": 1,
+        "ndcgAt10": 1,
+        "top": [
+          "OL1554090W",
+          "OL597075W",
+          "OL748595W"
+        ]
+      },
+      {
+        "id": "Q29",
+        "category": "non_english_title",
+        "query": "Le mythe de l'éternel retour",
+        "latencyMs": 44.69159999999988,
+        "returned": 3,
+        "duplicates": 0,
+        "recallAt10": 1,
+        "ndcgAt10": 1,
+        "top": [
+          "OL748595W",
+          "OL1230601W",
+          "OL716850W"
+        ]
+      },
+      {
+        "id": "Q30",
+        "category": "non_english_title",
+        "query": "Philosophiae naturalis principia mathematica",
+        "latencyMs": 46.94769999999994,
+        "returned": 7,
+        "duplicates": 0,
+        "recallAt10": 1,
+        "ndcgAt10": 1,
+        "top": [
+          "OL104736W",
+          "OL1133702W",
+          "OL10553259W",
+          "OL7527641W",
+          "OL761014W",
+          "OL55040W",
+          "OL4965104W"
+        ]
+      },
+      {
+        "id": "Q31",
+        "category": "non_english_title",
+        "query": "Duineser Elegien",
+        "latencyMs": 36.91319999999996,
+        "returned": 2,
+        "duplicates": 0,
+        "recallAt10": 1,
+        "ndcgAt10": 1,
+        "top": [
+          "OL3801010W",
+          "OL31677379W"
+        ]
+      },
+      {
+        "id": "Q32",
+        "category": "non_english_title",
+        "query": "Histoire des livres populaires",
+        "latencyMs": 45.99470000000019,
+        "returned": 10,
+        "duplicates": 0,
+        "recallAt10": 1,
+        "ndcgAt10": 1,
+        "top": [
+          "OL5465713W",
+          "OL5465712W",
+          "OL5079144W",
+          "OL13703833W",
+          "OL1184062W",
+          "OL922430W",
+          "OL1108523W",
+          "OL74128W",
+          "OL298031W",
+          "OL3946622W"
+        ]
+      },
+      {
+        "id": "Q33",
+        "category": "ambiguous_name",
+        "query": "Nagle",
+        "latencyMs": 37.74310000000014,
+        "returned": 10,
+        "duplicates": 0,
+        "recallAt10": 1,
+        "ndcgAt10": 1,
+        "top": [
+          "OL106644W",
+          "OL15704999W",
+          "OL1147931W",
+          "OL937456W",
+          "OL3295029W",
+          "OL9016802W",
+          "OL16814507W",
+          "OL2975846W",
+          "OL104736W",
+          "OL8273964W"
+        ]
+      },
+      {
+        "id": "Q34",
+        "category": "ambiguous_name",
+        "query": "Göttingen",
+        "latencyMs": 38.44049999999993,
+        "returned": 10,
+        "duplicates": 0,
+        "recallAt10": 1,
+        "ndcgAt10": 1,
+        "top": [
+          "OL13120397W",
+          "OL98173W",
+          "OL21194147W",
+          "OL1146806W",
+          "OL308575W",
+          "OL8202700W",
+          "OL4019436W",
+          "OL1410380W",
+          "OL1243311W",
+          "OL748595W"
+        ]
+      },
+      {
+        "id": "Q35",
+        "category": "ambiguous_name",
+        "query": "Neville",
+        "latencyMs": 37.21350000000007,
+        "returned": 10,
+        "duplicates": 0,
+        "recallAt10": 1,
+        "ndcgAt10": 1,
+        "top": [
+          "OL1089260W",
+          "OL20747630W",
+          "OL2131265W",
+          "OL74826W",
+          "OL1161325W",
+          "OL1183657W",
+          "OL7532307W",
+          "OL10263W",
+          "OL2950120W",
+          "OL158224W"
+        ]
+      },
+      {
+        "id": "Q36",
+        "category": "ambiguous_name",
+        "query": "Holm",
+        "latencyMs": 36.867100000000164,
+        "returned": 10,
+        "duplicates": 0,
+        "recallAt10": 1,
+        "ndcgAt10": 1,
+        "top": [
+          "OL1989070W",
+          "OL1503332W",
+          "OL27445461W",
+          "OL1503333W",
+          "OL653987W",
+          "OL1141874W",
+          "OL7943173W",
+          "OL2975846W",
+          "OL18165397W",
+          "OL192624W"
+        ]
+      },
+      {
+        "id": "Q37",
+        "category": "author",
+        "query": "Thomas Bulfinch",
+        "latencyMs": 38.01580000000013,
+        "returned": 10,
+        "duplicates": 0,
+        "recallAt10": 1,
+        "ndcgAt10": 1,
+        "top": [
+          "OL77559W",
+          "OL77563W",
+          "OL77558W",
+          "OL15314568W",
+          "OL14866824W",
+          "OL653987W",
+          "OL76412W",
+          "OL3259266W",
+          "OL60357W",
+          "OL95059W"
+        ]
+      },
+      {
+        "id": "Q38",
+        "category": "author",
+        "query": "Aristotle",
+        "latencyMs": 34.8900000000001,
+        "returned": 10,
+        "duplicates": 0,
+        "recallAt10": 1,
+        "ndcgAt10": 1,
+        "top": [
+          "OL16247898W",
+          "OL8273964W",
+          "OL151515W",
+          "OL151632W",
+          "OL13703833W",
+          "OL51948W",
+          "OL3004042W",
+          "OL21541960W",
+          "OL25807758W",
+          "OL3136179W"
+        ]
+      },
+      {
+        "id": "Q39",
+        "category": "author",
+        "query": "E. T. Whittaker",
+        "latencyMs": 35.25299999999993,
+        "returned": 2,
+        "duplicates": 0,
+        "recallAt10": 1,
+        "ndcgAt10": 1,
+        "top": [
+          "OL1317794W",
+          "OL1317803W"
+        ]
+      },
+      {
+        "id": "Q40",
+        "category": "author",
+        "query": "Tanure Ojaide",
+        "latencyMs": 34.47440000000006,
+        "returned": 2,
+        "duplicates": 0,
+        "recallAt10": 1,
+        "ndcgAt10": 1,
+        "top": [
+          "OL20751389W",
+          "OL21309464W"
+        ]
+      },
+      {
+        "id": "Q41",
+        "category": "obscure",
+        "query": "textes sacrés d'afrique noire",
+        "latencyMs": 43.6896999999999,
+        "returned": 5,
+        "duplicates": 0,
+        "recallAt10": 1,
+        "ndcgAt10": 1,
+        "top": [
+          "OL20950420W",
+          "OL2249504W",
+          "OL22716845W",
+          "OL3128063W",
+          "OL16366221W"
+        ]
+      },
+      {
+        "id": "Q42",
+        "category": "obscure",
+        "query": "postcolonial agency in african and african diasporic literature and film",
+        "latencyMs": 61.85940000000005,
+        "returned": 10,
+        "duplicates": 0,
+        "recallAt10": 1,
+        "ndcgAt10": 1,
+        "top": [
+          "OL25809173W",
+          "OL13030157W",
+          "OL12609572W",
+          "OL7158756W",
+          "OL21158954W",
+          "OL19616770W",
+          "OL11363824W",
+          "OL13847124W",
+          "OL7317192W",
+          "OL4985574W"
+        ]
+      },
+      {
+        "id": "Q43",
+        "category": "obscure",
+        "query": "vida e morte de joão cabafume",
+        "latencyMs": 42.33050000000003,
+        "returned": 1,
+        "duplicates": 0,
+        "recallAt10": 1,
+        "ndcgAt10": 1,
+        "top": [
+          "OL2433143W"
+        ]
+      },
+      {
+        "id": "Q44",
+        "category": "obscure",
+        "query": "perspectives on african literature",
+        "latencyMs": 47.95730000000003,
+        "returned": 10,
+        "duplicates": 0,
+        "recallAt10": 1,
+        "ndcgAt10": 1,
+        "top": [
+          "OL12609572W",
+          "OL7158756W",
+          "OL25765502W",
+          "OL13030157W",
+          "OL112155W",
+          "OL9157697W",
+          "OL684866W",
+          "OL8626183W",
+          "OL18846063W",
+          "OL4976854W"
+        ]
+      },
+      {
+        "id": "Q45",
+        "category": "obscure",
+        "query": "african language literature in the political context of the 1990's",
+        "latencyMs": 66.3295999999998,
+        "returned": 10,
+        "duplicates": 0,
+        "recallAt10": 1,
+        "ndcgAt10": 1,
+        "top": [
+          "OL6076125W",
+          "OL13030157W",
+          "OL7158756W",
+          "OL12609572W",
+          "OL26505798W",
+          "OL18262089W",
+          "OL13756292W",
+          "OL13838927W",
+          "OL2962176W",
+          "OL17979295W"
+        ]
+      },
+      {
+        "id": "Q46",
+        "category": "obscure",
+        "query": "african languages and literatures in the 21st century",
+        "latencyMs": 55.87819999999965,
+        "returned": 10,
+        "duplicates": 0,
+        "recallAt10": 1,
+        "ndcgAt10": 1,
+        "top": [
+          "OL26505798W",
+          "OL18262089W",
+          "OL8420336W",
+          "OL13030157W",
+          "OL6076125W",
+          "OL2962176W",
+          "OL25792338W",
+          "OL12609572W",
+          "OL23247181W",
+          "OL13838927W"
+        ]
+      },
+      {
+        "id": "Q47",
+        "category": "topic",
+        "query": "miscellanea",
+        "latencyMs": 32.81780000000026,
+        "returned": 1,
+        "duplicates": 0,
+        "recallAt10": 0,
+        "ndcgAt10": 0,
+        "top": [
+          "OL3492913W"
+        ]
+      },
+      {
+        "id": "Q48",
+        "category": "topic",
+        "query": "chaucer geoffrey",
+        "latencyMs": 35.9666000000002,
+        "returned": 10,
+        "duplicates": 0,
+        "recallAt10": 0.8,
+        "ndcgAt10": 0.8730381042200278,
+        "top": [
+          "OL531767W",
+          "OL1157471W",
+          "OL120098W",
+          "OL6027867W",
+          "OL8232041W",
+          "OL4100407W",
+          "OL21619711W",
+          "OL9248909W",
+          "OL25755355W",
+          "OL2984367W"
+        ]
+      },
+      {
+        "id": "Q49",
+        "category": "topic",
+        "query": "electronic data processing",
+        "latencyMs": 39.23829999999998,
+        "returned": 3,
+        "duplicates": 0,
+        "recallAt10": 0,
+        "ndcgAt10": 0,
+        "top": [
+          "OL7938237W",
+          "OL19893421W",
+          "OL26034W"
+        ],
+        "explanation": "approximate_only: Nothing in the catalogue matches \"electronic data processing\" exactly; all 3 results are similar spellings or titles. Only this library's catalogue was searched; other sources were not queried."
+      },
+      {
+        "id": "Q50",
+        "category": "topic",
+        "query": "psychologie",
+        "latencyMs": 40.05989999999974,
+        "returned": 10,
+        "duplicates": 0,
+        "recallAt10": 0.2,
+        "ndcgAt10": 0.21398626473452753,
+        "top": [
+          "OL111293W",
+          "OL1184951W",
+          "OL1912834W",
+          "OL1069431W",
+          "OL1161325W",
+          "OL1184062W",
+          "OL1146806W",
+          "OL134484W",
+          "OL678515W",
+          "OL3392002W"
+        ]
+      },
+      {
+        "id": "Q51",
+        "category": "topic",
+        "query": "geography",
+        "latencyMs": 37.73189999999977,
+        "returned": 10,
+        "duplicates": 0,
+        "recallAt10": 0,
+        "ndcgAt10": 0,
+        "top": [
+          "OL298031W",
+          "OL1068072W",
+          "OL18397007W",
+          "OL76348W",
+          "OL1393318W",
+          "OL11846079W",
+          "OL51919W",
+          "OL1088577W",
+          "OL169477W",
+          "OL26034W"
+        ],
+        "explanation": "approximate_only: Nothing in the catalogue matches \"geography\" exactly; all 52 results are similar spellings or titles. Only this library's catalogue was searched; other sources were not queried."
+      },
+      {
+        "id": "Q52",
+        "category": "topic",
+        "query": "colonies",
+        "latencyMs": 38.95010000000002,
+        "returned": 10,
+        "duplicates": 0,
+        "recallAt10": 0,
+        "ndcgAt10": 0,
+        "top": [
+          "OL222042W",
+          "OL16299584W",
+          "OL2038221W",
+          "OL26034W",
+          "OL4221012W",
+          "OL16240104W",
+          "OL7986924W",
+          "OL25979W",
+          "OL58552W",
+          "OL19616770W"
+        ]
+      },
+      {
+        "id": "Q53",
+        "category": "topic",
+        "query": "femmes",
+        "latencyMs": 36.290100000000166,
+        "returned": 10,
+        "duplicates": 0,
+        "recallAt10": 0.4,
+        "ndcgAt10": 0.5087403079104241,
+        "top": [
+          "OL1068105W",
+          "OL28019638W",
+          "OL17640883W",
+          "OL18628464W",
+          "OL580694W",
+          "OL767941W",
+          "OL27415072W",
+          "OL16366221W",
+          "OL15120334W",
+          "OL25596W"
+        ]
+      },
+      {
+        "id": "Q54",
+        "category": "topic",
+        "query": "death",
+        "latencyMs": 49.40470000000005,
+        "returned": 10,
+        "duplicates": 0,
+        "recallAt10": 0.2857142857142857,
+        "ndcgAt10": 0.3911842400497237,
+        "top": [
+          "OL220499W",
+          "OL10413840W",
+          "OL7973699W",
+          "OL3066937W",
+          "OL767941W",
+          "OL453554W",
+          "OL74826W",
+          "OL1151518W",
+          "OL111359W",
+          "OL503666W"
+        ]
+      },
+      {
+        "id": "Q55",
+        "category": "early",
+        "query": "well spring of sciences humfrey baker",
+        "latencyMs": 44.61189999999988,
+        "returned": 1,
+        "duplicates": 0,
+        "recallAt10": 1,
+        "ndcgAt10": 1,
+        "top": [
+          "OL11355828W"
+        ]
+      },
+      {
+        "id": "Q56",
+        "category": "early",
+        "query": "roman de la rose guillaume de lorris",
+        "latencyMs": 49.51299999999992,
+        "returned": 1,
+        "duplicates": 0,
+        "recallAt10": 1,
+        "ndcgAt10": 1,
+        "top": [
+          "OL3066937W"
+        ]
+      },
+      {
+        "id": "Q57",
+        "category": "early",
+        "query": "etymologiae saint isidore of seville",
+        "latencyMs": 45.24229999999989,
+        "returned": 1,
+        "duplicates": 0,
+        "recallAt10": 1,
+        "ndcgAt10": 1,
+        "top": [
+          "OL2131265W"
+        ]
+      },
+      {
+        "id": "Q58",
+        "category": "early",
+        "query": "elements euclid",
+        "latencyMs": 38.38799999999992,
+        "returned": 10,
+        "duplicates": 0,
+        "recallAt10": 1,
+        "ndcgAt10": 1,
+        "top": [
+          "OL10454085W",
+          "OL10454086W",
+          "OL912133W",
+          "OL1411432W",
+          "OL231413W",
+          "OL1411434W",
+          "OL6697514W",
+          "OL3270759W",
+          "OL169477W",
+          "OL458304W"
+        ]
+      },
+      {
+        "id": "Q59",
+        "category": "absent",
+        "query": "mishneh torah",
+        "latencyMs": 34.50420000000031,
+        "returned": 1,
+        "duplicates": 0,
+        "recallAt10": null,
+        "ndcgAt10": null,
+        "top": [
+          "OL3492913W"
+        ],
+        "explanation": "approximate_only: Nothing in the catalogue matches \"mishneh torah\" exactly; the result is a similar spelling or title. Only this library's catalogue was searched; other sources were not queried."
+      },
+      {
+        "id": "Q60",
+        "category": "absent",
+        "query": "pride and prejudice",
+        "latencyMs": 40.83030000000008,
+        "returned": 7,
+        "duplicates": 0,
+        "recallAt10": null,
+        "ndcgAt10": null,
+        "top": [
+          "OL18165397W",
+          "OL88589W",
+          "OL509102W",
+          "OL4095472W",
+          "OL25769077W",
+          "OL509084W",
+          "OL9157697W"
+        ],
+        "explanation": "approximate_only: Nothing in the catalogue matches \"pride and prejudice\" exactly; all 7 results are similar spellings or titles. Only this library's catalogue was searched; other sources were not queried."
+      },
+      {
+        "id": "Q61",
+        "category": "absent",
+        "query": "legenda aurea",
+        "latencyMs": 37.33050000000003,
+        "returned": 10,
+        "duplicates": 0,
+        "recallAt10": null,
+        "ndcgAt10": null,
+        "top": [
+          "OL21259496W",
+          "OL37256W",
+          "OL6915021W",
+          "OL18832758W",
+          "OL6664492W",
+          "OL3953723W",
+          "OL107357W",
+          "OL10334280W",
+          "OL4297101W",
+          "OL77563W"
+        ],
+        "explanation": "approximate_only: Nothing in the catalogue matches \"legenda aurea\" exactly; all 16 results are similar spellings or titles. Only this library's catalogue was searched; other sources were not queried."
+      },
+      {
+        "id": "Q62",
+        "category": "absent",
+        "query": "9783451312229",
+        "latencyMs": 7.692199999999957,
+        "returned": 0,
+        "duplicates": 0,
+        "recallAt10": null,
+        "ndcgAt10": null,
+        "top": [],
+        "explanation": "identifier_not_held: No work in the catalogue carries isbn13:9783451312229 or isbn10:3451312220. Only this library's catalogue was searched; other sources were not queried."
+      }
+    ]
+  }
+}

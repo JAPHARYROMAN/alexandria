@@ -1,0 +1,118 @@
+# M03-end review mutation checks, 2026-12-02, HEAD 5aceb1d plus the uncommitted review fixes.
+# Each fix is broken in source; its tests must then FAIL: a non-zero exit with at least one failed test.
+# Mutants in the web app (app/, lib/, proxy.ts) rebuild it first; core, test-side and gate mutants do not.
+# Database: PGlite
+A-H1: rights not applied before a read               -> catalogue/passport.test.ts: exit 1, 1 failed  CAUGHT
+    first failing test: the API never serves a rights change recorded before the request, with no cycle run (A-H1)
+A-H1: time pass skipped at read                      -> catalogue/passport.test.ts: exit 1, 1 failed  CAUGHT
+    first failing test: the API never serves a rights change recorded before the request, with no cycle run (A-H1)
+A-H1: consumer loop runs nothing                     -> catalogue/passport.test.ts: exit 1, 1 failed  CAUGHT
+    first failing test: the consumer loop brings new works into search without a cycle run by hand (A-H1)
+A-L4: merge target not required to be shown          -> catalogue/passport.test.ts: exit 1, 1 failed  CAUGHT
+    first failing test: a merged work names its survivor only when the survivor is shown, following later merges (A-L4)
+A-L1: prototype names read as scopes                 -> search/query.test.ts: exit 0, 0 failed  SURVIVED
+A-L2: control characters accepted                    -> search/query.test.ts: exit 1, 1 failed  CAUGHT
+    first failing test: the HTTP API is versioned, carries correlation ids and names every error
+A-L2: unknown route not named                        -> search/query.test.ts: exit 1, 1 failed  CAUGHT
+    first failing test: the HTTP API is versioned, carries correlation ids and names every error
+A-L2: bad request target unhandled                   -> search/query.test.ts: exit 1, 1 failed  CAUGHT
+    first failing test: the HTTP API is versioned, carries correlation ids and names every error
+A-L3: language tags not matched by primary subtag    -> search/query.test.ts: exit 1, 1 failed  CAUGHT
+    first failing test: each filter keeps what it names and excludes what it does not
+A-M3: policy change keeps the cache                  -> search/federation.test.ts: exit 1, 1 failed  CAUGHT
+    first failing test: withdrawing a source deletes its cached metadata at once, and a late answer is not kept (A-M3)
+A-M3: disabling keeps the cache                      -> search/federation.test.ts: exit 1, 1 failed  CAUGHT
+    first failing test: withdrawing a source deletes its cached metadata at once, and a late answer is not kept (A-M3)
+A-M3: late answer stored after withdrawal            -> search/federation.test.ts: exit 1, 1 failed  CAUGHT
+    first failing test: withdrawing a source deletes its cached metadata at once, and a late answer is not kept (A-M3)
+A-M2: share not enforced                             -> search/federation.test.ts: exit 1, 1 failed  CAUGHT
+    first failing test: federation spends only its approved share of the daily budget; the harvest keeps the rest (A-M2)
+A-M2: no share means unlimited                       -> search/federation.test.ts: exit 0, 0 failed  SURVIVED
+A-M2: unit not refunded                              -> discovery/shared-send-slot.test.ts + search/federation.test.ts: exit 1, 2 failed  CAUGHT
+    first failing test: a request still waiting for the shared slot past its deadline is not sent, and its unit is refunded
+A-M2: sent after the deadline (all three checks)     -> discovery/shared-send-slot.test.ts + search/federation.test.ts: exit 1, 2 failed  CAUGHT
+    first failing test: a request still waiting for the shared slot past its deadline is not sent, and its unit is refunded
+A-M2: no in-flight cap                               -> search/federation.test.ts: exit 1, 1 failed  CAUGHT
+    first failing test: at most a few lookups of a source wait at once; a query beyond them is told to ask again (A-M2)
+A-M2: unsent lookup reported as failed               -> search/federation.test.ts: exit 1, 1 failed  CAUGHT
+    first failing test: a lookup still waiting for its slot when the query's time is up is not sent, and is not counted (A-M2)
+A-M4: registry transport without the shared slot     -> discovery/shared-send-slot.test.ts: exit 1, 1 failed  CAUGHT
+    first failing test: transports built from the registry take the shared slot
+A-M4: slot not exclusive                             -> discovery/shared-send-slot.test.ts: exit 1, 3 failed  CAUGHT
+    first failing test: a slot held by a process that died blocks the source only until its lease ends
+A-M4: lease never ends                               -> discovery/shared-send-slot.test.ts: exit null, 0 failed  SURVIVED
+A-M4: start not paced                                -> discovery/shared-send-slot.test.ts: exit 1, 1 failed  CAUGHT
+    first failing test: two processes together keep the approved rate and one request at a time (A-M4)
+B-M1: withheld sources not flagged                   -> pages.test.ts: exit 1, 1 failed  CAUGHT
+    first failing test: a work whose source records are withheld never reads as entered here directly (B-M1)
+B-M1: withheld work reads as entered directly        -> pages.test.ts: exit 1, 1 failed  CAUGHT
+    first failing test: a work whose source records are withheld never reads as entered here directly (B-M1)
+B-M2: count back in the filtered message             -> pages.test.ts: exit 1, 2 failed  CAUGHT
+    first failing test: matches the filters exclude are named without a count, with a way to see them (B-M2)
+B-M2: no link to search without the filters          -> pages.test.ts: exit 1, 1 failed  CAUGHT
+    first failing test: matches the filters exclude are named without a count, with a way to see them (B-M2)
+B-M3: gateway 404 read as a missing work             -> pages.test.ts: exit 1, 1 failed  CAUGHT
+    first failing test: a work page whose API fails says the record is unavailable, not that it does not exist
+B-M4: answer of the wrong shape accepted             -> pages.test.ts: exit 1, 2 failed  CAUGHT
+    first failing test: an API that fails, drops the connection or answers garbage is an error, never 'no results'
+B-M4: forged failure header passed through           -> pages.test.ts: exit 1, 1 failed  CAUGHT
+    first failing test: a client cannot hand the work page a failure through the proxy's header
+B-L1: check again offered after a policy refusal     -> pages.test.ts: exit 1, 1 failed  CAUGHT
+    first failing test: a lookup refused by policy or the daily budget is a warning without 'check again' (B-L1)
+B-L2: API timeout not configurable                   -> pages.test.ts: exit 1, 1 failed  CAUGHT
+    first failing test: a work page whose API fails says the record is unavailable, not that it does not exist
+B-L3: start again repeats a refused query            -> pages.test.ts: exit 1, 1 failed  CAUGHT
+    first failing test: a query the API refuses for itself offers a fresh start, not the same query again (B-L3)
+B-L4: failed search page indexable                   -> pages.test.ts: exit 1, 2 failed  CAUGHT
+    first failing test: an API that fails, drops the connection or answers garbage is an error, never 'no results'
+B-L4: failed work page indexable                     -> pages.test.ts: exit 1, 1 failed  CAUGHT
+    first failing test: a work page whose API fails says the record is unavailable, not that it does not exist
+B-M5: gate skips unread file types                   -> no-mock-gate.test.ts: exit 1, 1 failed  CAUGHT
+    first failing test: the no-mock gate passes the web app as it is, and fails on every planted variant
+B-M5: gate reads one line at a time                  -> no-mock-gate.test.ts: exit 1, 1 failed  CAUGHT
+    first failing test: the no-mock gate passes the web app as it is, and fails on every planted variant
+B-M5: gate passes an empty scan                      -> no-mock-gate.test.ts: exit 1, 1 failed  CAUGHT
+    first failing test: the no-mock gate refuses to pass when it finds nothing to scan
+B-M5: gate misses split arrays                       -> no-mock-gate.test.ts: exit 1, 1 failed  CAUGHT
+    first failing test: the no-mock gate passes the web app as it is, and fails on every planted variant
+# files byte-identical after the run: true; web app rebuilt from restored sources: true
+# not caught or not applied: 3/38
+
+# Survivors of the run above, and what was done (2026-12-02, same tree):
+# - "A-L1: prototype names read as scopes" survived because normalizeIdentifier also refuses an unknown
+#   type (added with the fix), so either guard alone keeps the query text. The mutant now breaks both.
+# - "A-M2: no share means unlimited" survived because the test checked the no-share policy only after
+#   the day's counter row existed (the conflict update refused it). The test now clears the day first,
+#   so the insert path must refuse it.
+# - "A-M4: lease never ends" did not survive a test: the test hung (a slot never freed) until the
+#   runner's 900 s limit (exit null). Every shared-slot test now has a 20 s timeout.
+# Re-run of those three mutants after the changes:
+A-L1: prototype names read as scopes                 -> search/query.test.ts: exit 1, 1 failed  CAUGHT
+    first failing test: queries are read as identifiers only when they are well-formed identifiers
+A-M2: no share means unlimited                       -> search/federation.test.ts: exit 1, 1 failed  CAUGHT
+    first failing test: federation spends only its approved share of the daily budget; the harvest keeps the rest (A-M2)
+A-M4: lease never ends                               -> discovery/shared-send-slot.test.ts: exit 1, 1 failed  CAUGHT
+    first failing test: a slot held by a process that died blocks the source only until its lease ends
+# Result: 38 of 38 caught (35 in the full run, 3 in the re-run).
+#
+# Re-run after two later changes: the read-time rights query became three indexed range checks
+# (migration 0010), and the A-M4 test now checks the database's start times exactly and the
+# arrivals over 10-interval spans instead of single gaps (a single gap read 190.7 ms at 200 ms
+# under a loaded verify run: the arrival stamps share the test's event loop, as D-08).
+A-H1: rights not applied before a read               -> catalogue/passport.test.ts: exit 1, 1 failed  CAUGHT
+    first failing test: the API never serves a rights change recorded before the request, with no cycle run (A-H1)
+A-H1: time pass skipped at read                      -> catalogue/passport.test.ts: exit 1, 1 failed  CAUGHT
+    first failing test: the API never serves a rights change recorded before the request, with no cycle run (A-H1)
+A-H1: consumer loop runs nothing                     -> catalogue/passport.test.ts: exit 1, 1 failed  CAUGHT
+    first failing test: the consumer loop brings new works into search without a cycle run by hand (A-H1)
+# not caught or not applied: 0/3
+A-M4: registry transport without the shared slot     -> discovery/shared-send-slot.test.ts: exit 1, 1 failed  CAUGHT
+    first failing test: transports built from the registry take the shared slot
+A-M4: slot not exclusive                             -> discovery/shared-send-slot.test.ts: exit 1, 3 failed  CAUGHT
+    first failing test: a slot held by a process that died blocks the source only until its lease ends
+A-M4: lease never ends                               -> discovery/shared-send-slot.test.ts: exit 1, 1 failed  CAUGHT
+    first failing test: a slot held by a process that died blocks the source only until its lease ends
+A-M4: start not paced                                -> discovery/shared-send-slot.test.ts: exit 1, 1 failed  CAUGHT
+    first failing test: two processes together keep the approved rate and one request at a time (A-M4)
+# not caught or not applied: 0/4
+# Result: 38 of 38 caught; these 7 caught again after the changes.

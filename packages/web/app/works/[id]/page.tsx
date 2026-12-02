@@ -1,23 +1,37 @@
 // Work page: the Knowledge Passport subset (AX-024.02, Doc VI work page). Everything shown comes from
 // GET /api/v1/works/{id}; a field the catalogue does not have is shown as missing, with the reason.
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { cache } from "react";
-import type { PassportDate, WorkPassport } from "../../../lib/api.ts";
-import { work as fetchWork } from "../../../lib/api.ts";
+import type { ApiResult, PassportDate, WorkPassport } from "../../../lib/api.ts";
+import {
+  failureFromHeader,
+  work as fetchWork,
+  isMissingWork,
+  WORK_FAILURE_HEADER,
+} from "../../../lib/api.ts";
 import { ACCESS_LABEL, dateTime, languageName, sentence, yearRange } from "../../../lib/format.ts";
 import { ErrorState, FieldValue } from "../../ui.tsx";
 
 export const dynamic = "force-dynamic";
 
-/** One API request per page view, shared by the metadata and the page. */
-const work = cache(fetchWork);
+/**
+ * One API request per page view, shared by the metadata and the page. When the proxy already saw the
+ * API fail for this work it hands the failure over, and the page shows it without asking again.
+ */
+const work = cache(
+  async (id: string): Promise<ApiResult<{ work: WorkPassport }>> =>
+    failureFromHeader((await headers()).get(WORK_FAILURE_HEADER)) ?? fetchWork(id),
+);
 
 type Props = { params: Promise<{ id: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const found = await work((await params).id);
-  return { title: found.kind === "ok" ? found.body.work.title : "Work" };
+  if (found.kind === "ok") return { title: found.body.work.title };
+  // A failure is not the work: keep it out of search engines' records of this address.
+  return { title: "Work", robots: { index: false } };
 }
 
 const RIGHTS_ACTION: Record<string, string> = {
@@ -168,10 +182,20 @@ function Sources({ w }: { w: WorkPassport }) {
   return (
     <section aria-labelledby="sources-heading">
       <h2 id="sources-heading">Sources and provenance</h2>
-      {w.sources.length === 0 ? (
+      {w.sources_withheld ? (
         <p className="missing">
-          This work was entered in this library directly; no outside source is recorded.
+          {w.sources.length === 0
+            ? "This work's source records are"
+            : "Some of this work's source records are"}{" "}
+          not shown, because their rights do not permit it.
         </p>
+      ) : null}
+      {w.sources.length === 0 ? (
+        w.sources_withheld ? null : (
+          <p className="missing">
+            This work was entered in this library directly; no outside source is recorded.
+          </p>
+        )
       ) : (
         <div className="table-scroll">
           <table>
@@ -307,19 +331,19 @@ export default async function WorkPage({ params }: Props) {
   const { id } = await params;
   const found = await work(id);
   if (found.kind === "error") {
-    if (found.status === 404 && found.movedTo)
+    if (found.status === 404 && found.code === "not_found" && found.movedTo)
       return (
         <section className="notice" aria-labelledby="moved-heading">
           <h1 id="moved-heading">This work has been merged</h1>
           <p>It was found to be the same work as another record, and its details now live there.</p>
           <p>
-            <a className="button button-secondary" href={`/works/${found.movedTo}`}>
+            <a className="button button-secondary" href={`/works/${encodeURIComponent(found.movedTo)}`}>
               Go to the merged record
             </a>
           </p>
         </section>
       );
-    if (found.status === 404) notFound();
+    if (isMissingWork(found)) notFound();
     return (
       <ErrorState
         failure={found}

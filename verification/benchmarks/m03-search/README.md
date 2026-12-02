@@ -20,7 +20,7 @@ The gold set is `gold-queries.yaml`: 62 labelled queries and 107 judgements. It 
 3. **Each query was written from its target by the category's fixed rule** (table below), not composed freely.
 4. **Absent queries** name works that are in RECORDED Open Library fixtures (`packages/core/test/discovery/fixtures/open-library/`) but not in the working set. Their absence was checked by Open Library id, by title and by ISBN.
 5. **Judgements:**
-   - `tools/m03/gold-pool.ts` lists every candidate work for each query by simple rules that are independent of any ranking: identifier containment, all or half of the query's content words in a title, edition title or creator, or the source's subject tag for topic queries. The full sheet is `pools.txt`.
+   - `tools/m03/gold-pool.ts` lists every candidate work for each query by simple rules that are independent of any ranking (though not of the indexed fields: a relevant work sharing none of the query's words in a title, edition title or creator is never judged; see the M03-end review correction in verification/evidence/M03/gold-set.txt): identifier containment, all or half of the query's content words in a title, edition title or creator, or the source's subject tag for topic queries. The full sheet is `pools.txt`.
    - Each candidate was graded by the scale below; every unlisted work counts as 0.
    - Same-creator siblings of each known-item target were also checked for separate catalogue records of the same work (found: Euclid's *Elements* ×3, Nisard's *Histoire des livres populaires* ×2, *Perspectives on African literature* ×2).
    - Every judged work was confirmed active in the working set (104 of 104).

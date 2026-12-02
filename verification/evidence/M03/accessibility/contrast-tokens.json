@@ -132,6 +132,17 @@
       "passes": true
     },
     {
+      "fg": "link",
+      "bg": "notice",
+      "kind": "text",
+      "use": "links in notices (search without the filters)",
+      "fgHex": "#1f3f73",
+      "bgHex": "#fff6dc",
+      "ratio": 9.65,
+      "required": 4.5,
+      "passes": true
+    },
+    {
       "fg": "ink",
       "bg": "surface",
       "kind": "text",

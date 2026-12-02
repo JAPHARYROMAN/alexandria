@@ -18,6 +18,7 @@ import {
   decodeJson,
   type EditionDraft,
   raiseForStatus,
+  SendDeadlineError,
   type SourceTransport,
   sha256Hex,
   type TransportResponse,
@@ -41,6 +42,12 @@ export const FEDERATION_BUDGET_MS = 2500;
 /** How long a source's answer is reused: a record it has, and a record it said it does not have. */
 export const FOUND_TTL_MS = 24 * 60 * 60 * 1000;
 export const NOT_FOUND_TTL_MS = 60 * 60 * 1000;
+/**
+ * Lookups of one source that may be waiting at once (M03-end review A-M2). Each waits for the
+ * source's one send slot (60 a minute for Open Library), so more could not be sent within a query's
+ * budget anyway; a query beyond this is told the source was not asked, and that asking again may help.
+ */
+export const MAX_LOOKUPS_IN_FLIGHT = 4;
 
 /**
  * The only metadata kept from a source's answer (cached and returned): bibliographic facts and the
@@ -104,6 +111,13 @@ export interface SourceCoverage {
   source_name: string;
   status: CoverageStatus;
   message: string;
+  /**
+   * Whether asking again may give an answer: the source answered too late (D-10), or could not be
+   * asked for a reason that can pass (a network or server error, a request to slow down). A refusal
+   * by policy, the daily budget or an answer that cannot be used would only repeat (M03-end review
+   * B-L1). The web app offers "check again" only for these.
+   */
+  retryable: boolean;
   /** Records it returned (queried or cached). */
   found?: number;
   /** When its answer was given (queried or cached). */
@@ -208,7 +222,7 @@ export class Federation {
         const src = sources.get(a.sourceId);
         const name = src?.name ?? a.sourceId;
         const say = (status: CoverageStatus, message: string): Answer => ({
-          coverage: { source_id: a.sourceId, source_name: name, status, message },
+          coverage: { source_id: a.sourceId, source_name: name, status, message, retryable: false },
           results: [],
         });
         if (page.query.interpreted_as === "text")
@@ -266,8 +280,8 @@ export class Federation {
   ): Promise<Answer> {
     const name = src?.name ?? a.sourceId;
     const base = { source_id: a.sourceId, source_name: name };
-    const say = (status: CoverageStatus, message: string): Answer => ({
-      coverage: { ...base, status, message },
+    const say = (status: CoverageStatus, message: string, retryable = false): Answer => ({
+      coverage: { ...base, status, message, retryable },
       results: [],
     });
     if (!src) return say("unavailable", `${name} is not in the source registry, so it was not asked.`);
@@ -286,6 +300,8 @@ export class Federation {
         `${name} cannot be asked for ${ids.join(" or ")}; it is asked only for ${a.supports}.`,
       );
     const cacheable = src.permitted_operations.includes("index_metadata");
+    // Not permitted to keep metadata: whatever an earlier policy allowed to be cached goes (A-M3).
+    if (!cacheable) await this.#db.query("delete from federation_cache where source_id = $1", [a.sourceId]);
 
     if (cacheable) {
       const { rows } = await this.#db.query<{ records: ExternalRecord[]; retrieved_at: Date | string }>(
@@ -302,6 +318,12 @@ export class Federation {
 
     const flight = `${a.sourceId} ${key}`;
     let p = this.#inflight.get(flight);
+    if (!p && this.#inflightOf(a.sourceId) >= MAX_LOOKUPS_IN_FLIGHT)
+      return say(
+        "unavailable",
+        `${name} was not asked: ${MAX_LOOKUPS_IN_FLIGHT} lookups are already waiting for it, so it may hold records for this identifier that are not shown.`,
+        true,
+      );
     if (!p) {
       const budget = Math.max(1, Math.floor(deadline - performance.now()));
       const started = a.lookup(key, budget).then(async (l) => {
@@ -318,49 +340,85 @@ export class Federation {
       timer = setTimeout(() => resolve(TIMED_OUT), Math.max(0, deadline - performance.now()));
     });
     try {
-      const r = await Promise.race([p, timeout]);
-      if (r === TIMED_OUT)
+      // A lookup that could not be sent before the deadline (it waited for the source's slot) was
+      // not answered in time, as far as this query is concerned.
+      const r = await Promise.race([
+        p.catch((e: unknown) => {
+          if (e instanceof SendDeadlineError) return TIMED_OUT;
+          throw e;
+        }),
+        timeout,
+      ]);
+      if (typeof r === "symbol")
         return say(
           "timed_out",
           `${name} did not answer within ${this.budgetMs} ms, so it may hold records for this identifier that are not shown.`,
+          true,
         );
       return answered(base, "queried", key, r);
     } catch (e) {
       return say(
         "failed",
         `${name} could not be asked (${failureReason(e)}), so it may hold records for this identifier that are not shown.`,
+        e instanceof ConnectorError && (e.errorClass === "transient" || e.errorClass === "rate_limited"),
       );
     } finally {
       clearTimeout(timer);
     }
   }
 
+  #inflightOf(sourceId: string): number {
+    let n = 0;
+    for (const k of this.#inflight.keys()) if (k.startsWith(`${sourceId} `)) n++;
+    return n;
+  }
+
   async #store(a: FederationAdapter, key: string, l: Lookup): Promise<void> {
     const projected = l.records.map(project);
     const ttl = projected.length > 0 ? this.#foundTtlMs : this.#notFoundTtlMs;
     const expires = new Date(l.retrievedAt.getTime() + ttl);
-    await this.#db.query("delete from federation_cache where source_id = $1 and expires_at <= $2", [
-      a.sourceId,
-      this.#now(),
-    ]);
-    await this.#db.query(
-      `insert into federation_cache (source_id, lookup, adapter_version, outcome, records, retrieved_at, expires_at)
-       values ($1, $2, $3, $4, $5::jsonb, $6, $7)
-       on conflict (source_id, lookup) do update
-         set adapter_version = excluded.adapter_version, outcome = excluded.outcome,
-             records = excluded.records, retrieved_at = excluded.retrieved_at,
-             expires_at = excluded.expires_at`,
-      [
+    // An answer that arrives after the source was withdrawn is not kept: the source row is read under
+    // a share lock, so a withdrawal either commits first (and nothing is stored) or waits for this
+    // transaction (and then deletes what it stored) (M03-end review A-M3).
+    await this.#db.transaction(async (tx) => {
+      const { rows } = await tx.query(
+        `select 1 from source where id = $1 and status = 'approved'
+            and 'discover' = any(permitted_operations) and 'index_metadata' = any(permitted_operations)
+          for share`,
+        [a.sourceId],
+      );
+      if (rows.length === 0) return;
+      await tx.query("delete from federation_cache where source_id = $1 and expires_at <= $2", [
         a.sourceId,
-        key,
-        a.version,
-        projected.length > 0 ? "found" : "not_found",
-        JSON.stringify(projected),
-        l.retrievedAt,
-        expires,
-      ],
-    );
+        this.#now(),
+      ]);
+      await tx.query(
+        `insert into federation_cache (source_id, lookup, adapter_version, outcome, records, retrieved_at, expires_at)
+         values ($1, $2, $3, $4, $5::jsonb, $6, $7)
+         on conflict (source_id, lookup) do update
+           set adapter_version = excluded.adapter_version, outcome = excluded.outcome,
+               records = excluded.records, retrieved_at = excluded.retrieved_at,
+               expires_at = excluded.expires_at`,
+        [
+          a.sourceId,
+          key,
+          a.version,
+          projected.length > 0 ? "found" : "not_found",
+          JSON.stringify(projected),
+          l.retrievedAt,
+          expires,
+        ],
+      );
+    });
   }
+}
+
+/** Deletes every cached answer past its expiry; the API process runs it on a schedule (A-M3). */
+export async function purgeExpiredFederationCache(sql: Sql, now: Date = new Date()): Promise<number> {
+  const { rows } = await sql.query("delete from federation_cache where expires_at <= $1 returning lookup", [
+    now,
+  ]);
+  return rows.length;
 }
 
 function answered(
@@ -381,6 +439,7 @@ function answered(
       ...base,
       status,
       message: status === "cached" ? `${message} (Answer retrieved ${at}, reused from the cache.)` : message,
+      retryable: false,
       found: n,
       retrieved_at: at,
     },
@@ -488,9 +547,16 @@ function isbnKey(identifier: string): string | null {
 
 export type TransportFactory = (budgetMs: number) => Promise<SourceTransport>;
 
-/** Transport tuning for a lookup: one attempt, and no longer than the time the query has left. */
-export function federationTuning(budgetMs: number): { timeoutMs: number; maxRetries: 0 } {
-  return { timeoutMs: budgetMs, maxRetries: 0 };
+/**
+ * Transport tuning for a lookup: one attempt, no longer than the time the query has left, and every
+ * request counted against the source's federation share of its daily budget (A-M2).
+ */
+export function federationTuning(budgetMs: number): {
+  timeoutMs: number;
+  maxRetries: 0;
+  quotaShare: "federation";
+} {
+  return { timeoutMs: budgetMs, maxRetries: 0, quotaShare: "federation" };
 }
 
 export class OpenLibraryFederation implements FederationAdapter {
@@ -531,9 +597,12 @@ export class OpenLibraryFederation implements FederationAdapter {
   }
 
   async lookup(key: string, budgetMs: number): Promise<Lookup> {
+    // Nothing is sent once the query's time is up: a request still waiting for its slot then is
+    // dropped and its quota unit given back (A-M2).
+    const deadline = performance.now() + budgetMs;
     const url = openLibraryLookupUrl(key);
     const t = await this.#transport(budgetMs);
-    let res = await get(t, url);
+    let res = await get(t, url, deadline);
     // A record Open Library merged into another answers with /type/redirect: follow it once.
     let body = res.status === 200 ? decode(res) : null;
     if (body && typeKey(body) === "/type/redirect") {
@@ -541,7 +610,7 @@ export class OpenLibraryFederation implements FederationAdapter {
       const id = olidFromKey(kind, body.location);
       if (id === null)
         throw new ConnectorError("unexpected_status", `${res.url}: redirect without a location`);
-      res = await get(t, `${OL_ORIGIN}${kind === "work" ? "/works/" : "/books/"}${id}.json`);
+      res = await get(t, `${OL_ORIGIN}${kind === "work" ? "/works/" : "/books/"}${id}.json`, deadline);
       body = res.status === 200 ? decode(res) : null;
     }
     if (res.status === 404 || res.status === 410) return { records: [], retrievedAt: res.retrievedAt };
@@ -578,10 +647,10 @@ export class OpenLibraryFederation implements FederationAdapter {
   }
 }
 
-function get(t: SourceTransport, url: string): Promise<TransportResponse> {
+function get(t: SourceTransport, url: string, deadline: number): Promise<TransportResponse> {
   if (!isPermittedOpenLibraryUrl(url))
     return Promise.reject(new ConnectorError("policy", `not an approved Open Library endpoint: ${url}`));
-  return t.get(url, { permit: isPermittedOpenLibraryUrl });
+  return t.get(url, { permit: isPermittedOpenLibraryUrl, deadline });
 }
 
 function decode(res: TransportResponse): Record<string, unknown> {

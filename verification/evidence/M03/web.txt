@@ -131,3 +131,22 @@ for screenshots (M03 start); D-10 handled by a "check again" action in the UI (2
    accessibility not checked (M03-T06); design tokens are a draft; no deployed environment; the
    screenshots and runs are on the development machine (Windows 11, Node 26.13.1); mutation checks
    ad hoc on PGlite; one source.
+
+Corrections from the M03-end review (2026-12-02; review-findings.md)
+The text above is kept as written at the time; where it claimed more than it proved:
+- §2 the no-mock gate "scans packages/web/app, packages/web/lib and next.config.mjs" and "9 planted
+  variants exit 1": the gate missed proxy.ts, other folders, .mts files, a record array split over
+  lines, other array names and import() of fixtures, and the planted checks were not committed
+  (B-M5). The gate now scans every file under packages/web except e2e/, .next/ and node_modules/,
+  fails on file types it does not read, and reads whole files; the planted variants (17, a control
+  copy and an empty root) are a committed test, packages/web/e2e/no-mock-gate.test.ts.
+- §3 the error states: the work page's error test covered only HTTP 503. A 404 from a gateway was
+  shown as "Not in this catalogue" (B-M3), an answer of the wrong shape crashed both pages into a
+  blank shell (B-M4), an API that never answered held the work page 16 s (B-L2), "Start again" after
+  a refused query repeated it (B-L3), and error pages were indexable (B-L4). Each is fixed and
+  covered in pages.test.ts (six API faults on both pages).
+- §3 "Entered in this library directly" was also shown for a work whose source records are all
+  withheld by rights (B-M1); the API now says sources_withheld and the pages say the records are not
+  shown.
+- §7 "every page reads without client JavaScript": the app's error page did not (B-M4). It now has
+  a title and an h1, and pages turn an unusable answer into a server-rendered error state.

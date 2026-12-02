@@ -17,7 +17,7 @@ import { randomUUID } from "node:crypto";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { workPassport } from "../catalogue/passport.ts";
 import type { Database } from "../platform/db.ts";
-import { SEARCH_INDEX_VERSION } from "../search/documents.ts";
+import { applyRecordedRightsChanges, SEARCH_INDEX_VERSION } from "../search/documents.ts";
 import { type Federation, federatedSearch } from "../search/federation.ts";
 import { SEARCH_API_VERSION, SearchError, type SearchFilters, type SearchRequest } from "../search/query.ts";
 
@@ -27,6 +27,7 @@ export type ApiErrorCode =
   | "invalid_cursor"
   | "invalid_parameter"
   | "not_found"
+  | "unknown_route"
   | "method_not_allowed"
   | "unavailable"
   | "internal_error";
@@ -37,6 +38,7 @@ const STATUS: Record<ApiErrorCode, number> = {
   invalid_cursor: 400,
   invalid_parameter: 400,
   not_found: 404,
+  unknown_route: 404,
   method_not_allowed: 405,
   unavailable: 503,
   internal_error: 500,
@@ -148,6 +150,14 @@ function send(res: ServerResponse, status: number, body: unknown, extra: Record<
 }
 
 export function createApiHandler(options: ApiOptions) {
+  /**
+   * Rights recorded before a request are applied before it is answered: a revocation is never served
+   * after it is recorded, even before the consumer loop's next cycle (M03-end review A-H1).
+   */
+  const rightsApplied = async <T>(read: () => Promise<T>): Promise<T> => {
+    await applyRecordedRightsChanges(options.db);
+    return read();
+  };
   const log =
     options.log ?? ((e: RequestLogEntry) => console.log(JSON.stringify({ event: "api.request", ...e })));
   return async (req: IncomingMessage, res: ServerResponse): Promise<void> => {
@@ -155,17 +165,20 @@ export function createApiHandler(options: ApiOptions) {
     const given = req.headers[CORRELATION_HEADER];
     const correlationId = typeof given === "string" && CORRELATION_ID.test(given) ? given : randomUUID();
     res.setHeader("X-Correlation-Id", correlationId);
-    const url = new URL(req.url ?? "/", "http://localhost");
+    let url = new URL("http://localhost/");
     let status = 500;
     let errorCode: string | undefined;
     try {
+      try {
+        url = new URL(req.url ?? "/", "http://localhost");
+      } catch {
+        throw new ApiError("invalid_parameter", "the request target is not a valid URL");
+      }
       const route = url.pathname.replace(/\/+$/, "");
       const routes: Record<string, () => Promise<unknown>> = {
         "/api/v1/search": async () => ({
-          ...(await federatedSearch(
-            options.db,
-            parseSearchParams(url.searchParams),
-            options.federation ?? null,
+          ...(await rightsApplied(() =>
+            federatedSearch(options.db, parseSearchParams(url.searchParams), options.federation ?? null),
           )),
           correlation_id: correlationId,
         }),
@@ -188,7 +201,7 @@ export function createApiHandler(options: ApiOptions) {
               for (const name of url.searchParams.keys())
                 throw new ApiError("invalid_parameter", `unknown parameter "${name}"`, name);
               const id = workRoute[1] ?? "";
-              const found = await workPassport(options.db, id);
+              const found = await rightsApplied(() => workPassport(options.db, id));
               if (found.kind === "merged")
                 throw new ApiError(
                   "not_found",
@@ -201,7 +214,8 @@ export function createApiHandler(options: ApiOptions) {
               return { api_version: SEARCH_API_VERSION, work: found.passport, correlation_id: correlationId };
             }
           : undefined);
-      if (!handler) throw new ApiError("not_found", `no resource at ${url.pathname}`);
+      // Not "not_found": that code means the requested work does not exist (M03-end review B-M3).
+      if (!handler) throw new ApiError("unknown_route", `no resource at ${url.pathname}`);
       if (req.method !== "GET" && req.method !== "HEAD")
         throw new ApiError("method_not_allowed", `${req.method} is not allowed; use GET`);
       const body = await handler();
@@ -250,6 +264,12 @@ export function createApiHandler(options: ApiOptions) {
 export function createApiServer(options: ApiOptions): Server {
   const handler = createApiHandler(options);
   return createServer((req, res) => {
-    void handler(req, res);
+    // The handler answers every error itself; this only keeps a failure while answering (a socket
+    // gone mid-write) from ending the process for everyone (M03-end review A-M1).
+    handler(req, res).catch((e) => {
+      console.error(JSON.stringify({ event: "api.unhandled", error: String(e) }));
+      if (!res.headersSent) res.writeHead(500, { "content-type": "application/json" });
+      res.end();
+    });
   });
 }

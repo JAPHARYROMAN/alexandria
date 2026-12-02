@@ -119,3 +119,15 @@ replay of the M02-T06 live capture, 997 works; see search-documents-working-set.
    development machine; no deployed environment (AX-106.03 also asks for one, and for basic
    features to work without the local PC: not yet). The screenshots are visual evidence only; the
    assertions are in journey.json and the tests.
+
+Corrections from the M03-end review (2026-12-02; review-findings.md)
+The text above is kept as written at the time; where it claimed more than it proved:
+- §3 the outage page "passes the axe scan (a 17th state)": true when re-run, but the committed
+  accessibility/axe-scan.json was still the 16-state T06 run (Auditor B re-ran it: 17 states, 51
+  scans, 0 violations). The evidence is now regenerated with every state.
+- §4 "the count is shown only inside the result list's own section": the filtered_out explanation
+  carried a count with no list, and neither the seeded test nor the journey visited it (B-M2). The
+  number is removed from that message; the AX-106.03 test now visits the filtered state and accepts
+  a count only above a list.
+- §2 following the source link was answered locally; the one live request was the record's .json
+  endpoint (disclosed above, the founder's decision).

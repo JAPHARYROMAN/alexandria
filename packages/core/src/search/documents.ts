@@ -24,9 +24,12 @@ import { drain, type OutboxEvent } from "../platform/outbox.ts";
 
 /** Bumped whenever the document shape or text parts change; a full rebuild applies it. */
 /** 2 (M03-T02): adds titles_normalized for trigram matching. */
-export const SEARCH_INDEX_VERSION = 2;
+/** 3: documents say whether source records were withheld (M03-end review B-M1). */
+export const SEARCH_INDEX_VERSION = 3;
 export const SEARCH_CONSUMER = "search-document";
 export const SEARCH_TOPICS = ["work.changed", "rights.decided", "rights.revoked", "source.changed"] as const;
+/** The topics applied before every read (applyRecordedRightsChanges). */
+const RIGHTS_TOPICS = ["rights.decided", "rights.revoked"] as const;
 
 /**
  * Language codes (ISO 639-1, ISO 639-2/B as used by MARC and Open Library, ISO 639-2/T) mapped to the
@@ -76,10 +79,11 @@ export const STEMMING_CONFIGS: readonly string[] = [...new Set(Object.values(LAN
 /**
  * The stored language codes a filter code stands for: every code of the same language in the
  * table above ("en" also matches "eng"), or the code alone when the table does not list it.
- * Norwegian groups no, nb and nn, as its stemmer does.
+ * Norwegian groups no, nb and nn, as its stemmer does. A regional tag stands for its language
+ * ("en-GB" for "en"), as languageConfig reads it (M03-end review A-L3).
  */
 export function equivalentLanguageCodes(code: string): string[] {
-  const c = code.toLowerCase();
+  const c = code.toLowerCase().split("-")[0] ?? "";
   const cfg = LANGUAGE_CONFIG[c];
   if (!cfg) return [c];
   return Object.keys(LANGUAGE_CONFIG)
@@ -125,6 +129,11 @@ export interface SearchDocument {
   languages: string[];
   published: { earliest: number | null; latest: number | null };
   sources: Array<{ sourceId: string; externalId: string; recordKind: string; url: string | null }>;
+  /**
+   * True when the work, or any of its editions, has source records that are not listed because they
+   * may not be indexed. Only that some exist is said: nothing about them (M03-end review B-M1).
+   */
+  sourcesWithheld: boolean;
   accessStatus: "metadata_only" | "unknown";
 }
 
@@ -271,6 +280,14 @@ export async function buildSearchDocument(sql: Sql, workId: string): Promise<Bui
         url: r.url,
       });
 
+  // Every source record of the work and of all its editions, withheld editions included.
+  const allRecords = await one<{ n: number }>(
+    sql,
+    `select count(*)::int as n from source_record
+      where work_id = $1 or edition_id in (select id from edition where work_id = $1)`,
+    [workId],
+  );
+
   const artifacts = await one<{ n: number }>(
     sql,
     "select count(*)::int as n from artifact where work_id = $1 or edition_id = any($2::uuid[])",
@@ -328,6 +345,7 @@ export async function buildSearchDocument(sql: Sql, workId: string): Promise<Bui
       latest: pubLatest.length > 0 ? Math.max(...pubLatest) : null,
     },
     sources,
+    sourcesWithheld: allRecords.n > sources.length,
     accessStatus: artifacts.n > 0 ? "unknown" : "metadata_only",
   };
 
@@ -524,7 +542,11 @@ const writeAffected = async (tx: Sql, event: OutboxEvent) => {
  * work's document rebuilt once (a harvest announces one work many times; rebuilding it per event
  * would cost O(events x editions)). Returns how many events were delivered.
  */
-async function deliverBatch(db: Database, limit: number): Promise<number> {
+async function deliverBatch(
+  db: Database,
+  limit: number,
+  topics: readonly string[] = SEARCH_TOPICS,
+): Promise<number> {
   return db.transaction(async (tx) => {
     const { rows } = await tx.query<OutboxEvent>(
       `select e.id, e.seq::int as seq, e.topic, e.aggregate_kind, e.aggregate_id, e.payload, e.correlation_id
@@ -532,7 +554,7 @@ async function deliverBatch(db: Database, limit: number): Promise<number> {
         where e.topic = any($2)
           and not exists (select 1 from consumer_receipt r where r.consumer = $1 and r.event_id = e.id)
         order by e.seq limit $3`,
-      [SEARCH_CONSUMER, SEARCH_TOPICS, limit],
+      [SEARCH_CONSUMER, topics, limit],
     );
     const works = new Set<string>();
     let delivered = 0;
@@ -575,8 +597,14 @@ export async function runSearchConsumerCycle(
     events += n;
     if (n === 0 || events >= maxEvents) break;
   }
-  const expiryWorks = await db.transaction(async (tx) => {
-    const now = options.now ?? (await one<{ now: Date }>(tx, "select now() as now")).now;
+  const expiryWorks = await timePass(db, options.now);
+  return { events, expiryWorks };
+}
+
+/** Re-evaluates the works whose rights changed by time since the last pass; returns how many. */
+async function timePass(db: Database, at?: Date): Promise<number> {
+  return db.transaction(async (tx) => {
+    const now = at ?? (await one<{ now: Date }>(tx, "select now() as now")).now;
     const state = await maybeOne<{ until: Date }>(
       tx,
       "select expiries_checked_until as until from search_consumer_state where consumer = $1 for update",
@@ -593,7 +621,75 @@ export async function runSearchConsumerCycle(
     );
     return works.length;
   });
-  return { events, expiryWorks };
+}
+
+/**
+ * Applies every rights decision and revocation recorded so far, and every rights change by time up
+ * to now, to the search documents. The API calls it before answering a search or a work page, so
+ * a revocation recorded before a request is never served by it (M03-end review A-H1, founder
+ * decision: a consumer loop and a check at read time). When nothing is pending it costs one
+ * read-only query. Other events (harvests, source changes) are left to the consumer loop.
+ */
+export async function applyRecordedRightsChanges(db: Database): Promise<{ events: number; works: number }> {
+  const pending = await one<{ events: boolean; timed: boolean }>(
+    db,
+    `with s as (select coalesce((select expiries_checked_until from search_consumer_state
+                                  where consumer = $1), 'epoch'::timestamptz) as since)
+     select exists (select 1 from outbox_event e
+                     where e.topic = any($2)
+                       and not exists (select 1 from consumer_receipt r
+                                        where r.consumer = $1 and r.event_id = e.id)) as events,
+            -- One range per indexed column (migration 0010), so each is an index scan, not a pass
+            -- over every decision.
+            exists (select 1 from rights_decision d
+                     where d.expires_at > (select since from s) and d.expires_at <= now())
+              or exists (select 1 from rights_decision d
+                          where d.revoked_at > (select since from s) and d.revoked_at <= now())
+              or exists (select 1 from rights_decision d
+                          where d.decided_at > (select since from s) and d.decided_at <= now()) as timed`,
+    [SEARCH_CONSUMER, RIGHTS_TOPICS],
+  );
+  let events = 0;
+  if (pending.events)
+    for (;;) {
+      let n: number;
+      try {
+        n = await deliverBatch(db, 500, RIGHTS_TOPICS);
+      } catch {
+        n = await drain(db, SEARCH_CONSUMER, [...RIGHTS_TOPICS], writeAffected, { limit: 500 });
+      }
+      events += n;
+      if (n === 0) break;
+    }
+  const works = pending.timed ? await timePass(db) : 0;
+  return { events, works };
+}
+
+/**
+ * Runs consumer cycles every `intervalMs`, one at a time, until stopped: harvests, source changes
+ * and rights changes reach the documents without anyone running a cycle by hand (M03-end review
+ * A-H1). A failed cycle is reported and the next one runs as usual.
+ */
+export function startSearchConsumerLoop(
+  db: Database,
+  options: { intervalMs?: number; onError?: (e: unknown) => void } = {},
+): { stop: () => Promise<void> } {
+  const intervalMs = options.intervalMs ?? 5000;
+  let running: Promise<unknown> | null = null;
+  const timer = setInterval(() => {
+    if (running) return;
+    running = runSearchConsumerCycle(db)
+      .catch((e) => options.onError?.(e))
+      .finally(() => {
+        running = null;
+      });
+  }, intervalMs);
+  return {
+    async stop() {
+      clearInterval(timer);
+      await running;
+    },
+  };
 }
 
 /** Hash of the whole document set: work ids and document hashes in work id order. */

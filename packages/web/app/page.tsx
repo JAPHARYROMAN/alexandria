@@ -2,8 +2,9 @@
 // source warning, retry, no results). Every result comes from the API; with no query nothing is shown
 // but the form (AX-106.03: no counts without a working result list).
 import type { Metadata } from "next";
+import { cache } from "react";
 import type { FederatedPage } from "../lib/api.ts";
-import { type PageParams, search, searchQuery } from "../lib/api.ts";
+import { search as fetchSearch, type PageParams, searchQuery } from "../lib/api.ts";
 import { ACCESS_LABEL, dateTime, languageName, MATCH_LABEL, sentence, yearRange } from "../lib/format.ts";
 import { ErrorState } from "./ui.tsx";
 
@@ -11,9 +12,16 @@ export const dynamic = "force-dynamic";
 
 type Props = { searchParams: Promise<PageParams> };
 
+/** One API request per page view, shared by the metadata and the page. */
+const search = cache((query: string) => fetchSearch(new URLSearchParams(query)));
+
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
-  const q = searchQuery(await searchParams).get("q");
-  return { title: q ? `Search: ${q}` : "Search" };
+  const query = searchQuery(await searchParams);
+  const q = query.get("q");
+  if (!q) return { title: "Search" };
+  // A failed search is not a page of results: keep it out of search engines' records.
+  const failed = (await search(query.toString())).kind === "error";
+  return { title: `Search: ${q}`, ...(failed ? { robots: { index: false } } : {}) };
 }
 
 const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
@@ -77,9 +85,10 @@ function SearchForm({ params }: { params: PageParams }) {
 }
 
 function Coverage({ page, again }: { page: FederatedPage; again: string }) {
-  // A source that answered too late (D-10) or could not be asked (an outage, M03-T07) may answer
-  // if asked again; one that is not permitted or cannot take the query would not.
-  const retry = page.coverage.filter((c) => c.status === "timed_out" || c.status === "failed");
+  // A source that answered too late (D-10) or could not be asked for a reason that can pass (an
+  // outage, M03-T07) may answer if asked again; the API says which (retryable). One refused by policy
+  // or the daily budget, or that cannot take the query, would not (M03-end review B-L1).
+  const retry = page.coverage.filter((c) => c.retryable);
   // An explanation already carries what each source said; otherwise list it when coverage is partial.
   const list = !page.explanation && page.partial_coverage;
   if (!list && retry.length === 0) return null;
@@ -139,6 +148,11 @@ function Results({ page, query }: { page: FederatedPage; query: URLSearchParams 
       {page.explanation ? (
         <div className="notice" role="status">
           <p>{page.explanation.message}</p>
+          {page.explanation.code === "filtered_out" ? (
+            <p>
+              <a href={`/?${new URLSearchParams({ q: query.get("q") ?? "" })}`}>Search without the filters</a>
+            </p>
+          ) : null}
         </div>
       ) : null}
       <Coverage page={page} again={again} />
@@ -185,6 +199,10 @@ function Results({ page, query }: { page: FederatedPage; query: URLSearchParams 
                         ))}
                         <EditionRecords sources={r.sources} workId={r.work_id} />
                       </span>
+                    </p>
+                  ) : r.sources_withheld ? (
+                    <p className="meta">
+                      <span>Source records not shown: their rights do not permit it</span>
                     </p>
                   ) : (
                     <p className="meta">
@@ -255,7 +273,7 @@ export default async function SearchPage({ searchParams }: Props) {
         </p>
       </>
     );
-  const result = await search(query);
+  const result = await search(query.toString());
   return (
     <>
       <h1>Search</h1>
@@ -264,7 +282,11 @@ export default async function SearchPage({ searchParams }: Props) {
         <ErrorState
           failure={result}
           retryHref={
-            result.status === 400 ? `/?${new URLSearchParams({ q: query.get("q") ?? "" })}` : `/?${query}`
+            result.status !== 400
+              ? `/?${query}`
+              : result.field === "q"
+                ? "/" // the query itself was refused: repeating it would only be refused again
+                : `/?${new URLSearchParams({ q: query.get("q") ?? "" })}`
           }
           what="search"
         />

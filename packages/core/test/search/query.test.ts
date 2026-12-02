@@ -7,7 +7,7 @@
 // Data: the RECORDED Open Library fixtures harvested through the real M02 harvest, plus works,
 // editions and rights grants made through the real catalogue and rights APIs.
 import assert from "node:assert/strict";
-import type { AddressInfo } from "node:net";
+import { type AddressInfo, connect } from "node:net";
 import { after, before, test } from "node:test";
 import { recordRightsDecision } from "../../src/admission/rights.ts";
 import { createApiServer, type RequestLogEntry } from "../../src/api/http.ts";
@@ -162,6 +162,9 @@ test("queries are read as identifiers only when they are well-formed identifiers
   assert.match(badCheck.notes.join(), /checksum mismatch; searched as text/);
   assert.deepEqual(interpretIdentifier("Faust: eine Tragödie").identifiers, []);
   assert.deepEqual(interpretIdentifier("1984").identifiers, []);
+  // M03-end review A-L1: a prefix that is an Object.prototype name is text, not an identifier.
+  for (const q of ["constructor: a novel", "toString: notes", "hasOwnProperty: x"])
+    assert.deepEqual(interpretIdentifier(q).identifiers, [], q);
 });
 
 test("an exact ISBN returns the owning work at rank 1, in any of its written forms", async () => {
@@ -299,6 +302,9 @@ test("each filter keeps what it names and excludes what it does not", async () =
   assert.ok(fre.results.every((r) => r.languages.includes("fre")));
   const alias = await run({ q: "bleak house", filters: { languages: ["en"] } });
   assert.ok(has(alias, ids.bleak), "language: en matches eng");
+  // M03-end review A-L3: a regional tag filters by its language.
+  for (const tag of ["en-GB", "EN-us", "eng-x-old"])
+    assert.ok(has(await run({ q: "bleak house", filters: { languages: [tag] } }), ids.bleak), tag);
   assert.ok(!has(await run({ q: "les miserables", filters: { languages: ["en"] } }), ids.miserables));
 
   const nineteenth = await run({ q: "bleak house", filters: { publishedFrom: 1800, publishedTo: 1899 } });
@@ -414,7 +420,7 @@ test("results carry the contract fields and say they are local catalogue records
       .at(-1),
   );
   assert.equal(p.api_version, 1);
-  assert.equal(p.index_version, 2);
+  assert.equal(p.index_version, 3);
   const local = (await run({ q: "bleak house" })).results.find((x) => x.work_id === ids.bleak);
   assert.deepEqual(local?.sources, []);
   assert.equal(local?.retrieved_at, null, "no source record: no retrieval time is invented");
@@ -475,7 +481,11 @@ test("the HTTP API is versioned, carries correlation ids and names every error",
       ["/api/v1/search?q=a&published_from=18th", {}, 400, "invalid_filter", "published_from"],
       ["/api/v1/search?q=a&form=novel", {}, 400, "invalid_filter", "form"],
       ["/api/v1/search?q=a&cursor=zzz", {}, 400, "invalid_cursor", "cursor"],
-      ["/api/v2/search?q=a", {}, 404, "not_found", undefined],
+      ["/api/v2/search?q=a", {}, 404, "unknown_route", undefined],
+      // M03-end review A-L2: a control character in q is refused, not a database error.
+      ["/api/v1/search?q=mis%00erables", {}, 400, "invalid_query", "q"],
+      ["/api/v1/search?q=%00", {}, 400, "invalid_query", "q"],
+      ["/api/v1/search?q=a%1Fb", {}, 400, "invalid_query", "q"],
       ["/api/v1/search?q=a", { method: "POST" }, 405, "method_not_allowed", undefined],
     ];
     for (const [path, init, status, code, field] of errors) {
@@ -488,10 +498,28 @@ test("the HTTP API is versioned, carries correlation ids and names every error",
       if (status === 405) assert.equal(res.headers.get("allow"), "GET, HEAD");
     }
 
+    // M03-end review A-M1: a request target that is not a URL is a 400, and the server goes on.
+    for (const target of ["http://a:b/api/v1/health", "http://[/api/v1/health", "http://x:99999/"]) {
+      const { port } = new URL(base);
+      const answer = await new Promise<string>((resolve, reject) => {
+        const socket = connect(Number(port), "127.0.0.1", () =>
+          socket.write(`GET ${target} HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n`),
+        );
+        let got = "";
+        socket.on("data", (d) => {
+          got += d.toString("utf8");
+        });
+        socket.on("end", () => resolve(got));
+        socket.on("error", reject);
+      });
+      assert.match(answer, /^HTTP\/1\.1 400 /, target);
+      assert.match(answer, /"code":"invalid_parameter"/, target);
+    }
+
     const health = await fetch(`${base}/api/v1/health`);
     const h = (await health.json()) as { status: string; documents: number; index_version: number };
     assert.equal(h.status, "ok");
-    assert.equal(h.index_version, 2);
+    assert.equal(h.index_version, 3);
     assert.ok(h.documents >= PAGED + 4);
 
     assert.ok(log.length >= errors.length + 6);

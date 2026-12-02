@@ -6,8 +6,13 @@
 // Identifier queries the catalogue does not hold are asked of Open Library (M03-T04) when it is
 // approved in the registry and ALEXANDRIA_HTTP_CONTACT names the operator contact; otherwise the
 // responses say Open Library is unavailable and mark coverage partial.
+// The search-document consumer runs every ALEXANDRIA_SEARCH_CYCLE_MS (default 5000) in this process,
+// so harvests and source changes reach search without a cycle run by hand; rights changes are also
+// applied before each search and work page is answered (M03-end review A-H1). Federation answers
+// past their expiry are deleted when the process starts and every 10 minutes (A-M3).
 import { openFromEnv } from "../platform/db.ts";
-import { Federation, OpenLibraryFederation } from "../search/federation.ts";
+import { startSearchConsumerLoop } from "../search/documents.ts";
+import { Federation, OpenLibraryFederation, purgeExpiredFederationCache } from "../search/federation.ts";
 import { createApiServer } from "./http.ts";
 
 if (!process.env.DATABASE_URL && !process.env.ALEXANDRIA_PGLITE_DIR) {
@@ -19,14 +24,34 @@ if (!Number.isInteger(port) || port < 1 || port > 65535) {
   console.error("ALEXANDRIA_API_PORT must be a port number");
   process.exit(2);
 }
+const cycleMs = Number(process.env.ALEXANDRIA_SEARCH_CYCLE_MS ?? 5000);
+if (!Number.isInteger(cycleMs) || cycleMs < 100) {
+  console.error("ALEXANDRIA_SEARCH_CYCLE_MS must be a whole number of milliseconds, at least 100");
+  process.exit(2);
+}
 const db = await openFromEnv();
 const federation = new Federation(db, { adapters: [OpenLibraryFederation.fromRegistry(db)] });
 const server = createApiServer({ db, federation });
+const consumer = startSearchConsumerLoop(db, {
+  intervalMs: cycleMs,
+  onError: (e) => console.error(JSON.stringify({ event: "search.cycle_failed", error: String(e) })),
+});
+const PURGE_EVERY_MS = 10 * 60 * 1000;
+const purge = () =>
+  purgeExpiredFederationCache(db).catch((e) =>
+    console.error(JSON.stringify({ event: "federation.purge_failed", error: String(e) })),
+  );
+void purge();
+const purger = setInterval(purge, PURGE_EVERY_MS);
+purger.unref();
 server.listen(port, "127.0.0.1", () =>
   console.log(
     JSON.stringify({ event: "api.listening", driver: db.driver, url: `http://127.0.0.1:${port}/api/v1` }),
   ),
 );
-const stop = () => server.close(() => void db.close());
+const stop = () => {
+  clearInterval(purger);
+  server.close(() => void consumer.stop().then(() => db.close()));
+};
 process.on("SIGINT", stop);
 process.on("SIGTERM", stop);

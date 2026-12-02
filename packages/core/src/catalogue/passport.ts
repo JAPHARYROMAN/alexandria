@@ -80,6 +80,11 @@ export interface WorkPassport {
   editions: PassportEdition[];
   identifiers: Array<{ type: string; value: string }>;
   sources: PassportSource[];
+  /**
+   * True when some of the work's source records are not listed because they may not be indexed: the
+   * page must not then say the work has no outside source (M03-end review B-M1).
+   */
+  sources_withheld: boolean;
   /** The work's rights for every action, as evaluated now with no jurisdiction (any denial applies). */
   rights: Array<{ action: RightsAction; allowed: boolean; basis: RightsReason }>;
   access_status: { value: SearchDocument["accessStatus"]; note: string };
@@ -129,12 +134,26 @@ export async function workPassport(sql: Sql, workId: string): Promise<PassportLo
     );
     const doc = rows[0]?.document;
     if (!doc) {
-      const w = await tx.query<{ merged_into: string | null }>(
-        "select merged_into::text from work where id = $1",
-        [workId],
-      );
-      const into = w.rows[0]?.merged_into;
-      return into ? { kind: "merged", into } : { kind: "not_found" };
+      // A merged work points to the work it now lives in, following later merges, but only when that
+      // work is itself shown: otherwise the answer would confirm a work search does not show, and name
+      // its survivor (M03-end review A-L4).
+      let into: string | null = workId;
+      for (let hop = 0; hop < 32 && into; hop++) {
+        const w: { rows: Array<{ merged_into: string | null; shown: boolean }> } = await tx.query<{
+          merged_into: string | null;
+          shown: boolean;
+        }>(
+          `select merged_into::text,
+                  exists (select 1 from search_document d where d.work_id = work.id) as shown
+             from work where id = $1`,
+          [into],
+        );
+        const row: { merged_into: string | null; shown: boolean } | undefined = w.rows[0];
+        if (!row) return { kind: "not_found" };
+        if (into !== workId && row.shown) return { kind: "merged", into };
+        into = row.merged_into;
+      }
+      return { kind: "not_found" };
     }
 
     const pairs = doc.sources;
@@ -238,6 +257,7 @@ export async function workPassport(sql: Sql, workId: string): Promise<PassportLo
       })),
       identifiers: doc.identifiers,
       sources,
+      sources_withheld: doc.sourcesWithheld === true,
       rights,
       access_status: { value: doc.accessStatus, note: ACCESS_NOTE[doc.accessStatus] },
       content_hashes: missing(

@@ -5,7 +5,18 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { after, before, test } from "node:test";
 import type { FederatedPage } from "../../core/src/search/federation.ts";
-import { apiJson, BUDGET_MS, links, linksNamed, page, type Site, SLOW_MS, startSite } from "./harness.ts";
+import {
+  API_TIMEOUT_MS,
+  apiJson,
+  BUDGET_MS,
+  links,
+  linksNamed,
+  page,
+  type Site,
+  SLOW_MS,
+  startSite,
+  visibleText,
+} from "./harness.ts";
 
 const PRINCIPIA_ISBN13 = "9780520009288"; // recorded: an Open Library edition this library does not hold
 
@@ -19,6 +30,7 @@ after(async () => {
   await site?.close();
 });
 
+const NOINDEX = '<meta name="robots" content="noindex"/>';
 const search = (q: string, extra = "") => `/?${new URLSearchParams({ q })}${extra}`;
 
 test("with no query the search page shows the form and nothing else: no results, counts or errors", async () => {
@@ -37,6 +49,7 @@ test("results are the API's records for the query, linked to their work pages an
   assert.ok(api.results.length > 0);
   assert.match(p.text, /In this library/);
   assert.match(p.text, new RegExp(`${api.total_matches} works? match`));
+  assert.ok(!p.html.includes(NOINDEX), "a page of results is indexable as before");
   const items = p.html.match(/<li class="result">/g) ?? [];
   assert.equal(items.length, api.results.length, "one item per API result, no more");
   const hrefs = links(p.html);
@@ -136,6 +149,31 @@ test("a source outage is a partial-source warning with check again, not an error
   }
 });
 
+test("a lookup refused by policy or the daily budget is a warning without 'check again' (B-L1)", async () => {
+  const isbn = "9783451312229";
+  site.source.outage = "policy";
+  try {
+    const p = await page(site, search(isbn));
+    const api = await apiJson<FederatedPage>(site, `/api/v1/search?q=${isbn}`);
+    assert.equal(api.coverage[0]?.status, "failed");
+    assert.equal(api.coverage[0]?.retryable, false);
+    assert.match(p.text, /Open Library could not be asked \(the request was not permitted by policy/);
+    assert.deepEqual(linksNamed(p.html, /again$/), [], "asking again would only be refused again");
+    assert.doesNotMatch(p.html, /role="alert"/);
+  } finally {
+    site.source.outage = null;
+  }
+});
+
+test("matches the filters exclude are named without a count, with a way to see them (B-M2)", async () => {
+  const p = await page(site, search("summa", "&language=zzz"));
+  assert.match(p.text, /"summa" matches works in the catalogue, but none pass the filters\./);
+  assert.doesNotMatch(p.text, /\d+ works? match/);
+  assert.deepEqual(linksNamed(p.html, /^Search without the filters$/), [search("summa")]);
+  const unfiltered = await page(site, search("summa"));
+  assert.ok((unfiltered.html.match(/<li class="result">/g) ?? []).length > 0, "the link leads to the list");
+});
+
 test("a count of matches is shown only above a working result list (AX-106.03)", async () => {
   // Every search state the app has; a count may appear only with results whose links all work.
   const states: Array<[string, () => void]> = [
@@ -144,6 +182,8 @@ test("a count of matches is shown only above a working result list (AX-106.03)",
     [search("qqxyzzy"), () => {}],
     [search("principia", "&published_from=soon"), () => {}],
     [search("summa", "&access_status=metadata_only"), () => {}],
+    // M03-end review B-M2: matches that the filters exclude (it used to say "1 work match").
+    [search("summa", "&language=zzz"), () => {}],
     [search(PRINCIPIA_ISBN13), () => {}],
     [
       search("9783451312229"),
@@ -174,16 +214,18 @@ test("a count of matches is shown only above a working result list (AX-106.03)",
       site.fault = "none";
       site.source.outage = null;
     }
-    const count = /(\d+) works? match/.exec(p.text);
+    // Any number next to works, results, records or matches is a count (M03-end review B-M2).
+    const counts = [...p.text.matchAll(/(\d[\d,]*)\s+(?:works?|results?|records?|matches)\b(\s+match)?/g)];
     const items = (p.html.match(/<li class="result">/g) ?? []).length;
     const workLinks = links(p.html).filter((h) => /^\/works\/[0-9a-f-]{36}$/.test(h));
-    if (!count) {
-      assert.equal(workLinks.length, 0, `${path}: no count, so no local results`);
-      continue;
-    }
+    const local = counts.some((c) => /works?\s+match/.test(c[0]));
+    if (!local) assert.equal(workLinks.length, 0, `${path}: no count of works, so no local results`);
+    if (counts.length === 0) continue;
     counted++;
-    assert.ok(Number(count[1]) > 0, `${path}: a count is never zero`);
-    assert.ok(items > 0 && workLinks.length > 0, `${path}: the count stands above a result list`);
+    for (const c of counts) assert.ok(Number(c[1]) > 0, `${path}: a count is never zero ("${c[0]}")`);
+    // Every count stands above a list: local works with working links, or the external records.
+    assert.ok(items > 0, `${path}: the count stands above a result list`);
+    if (local) assert.ok(workLinks.length > 0, `${path}: a count of works stands above the works`);
     for (const href of new Set(workLinks)) {
       const w = await page(site, href);
       assert.equal(w.status, 200, `${path}: ${href} works`);
@@ -193,14 +235,26 @@ test("a count of matches is shown only above a working result list (AX-106.03)",
 });
 
 test("an API that fails, drops the connection or answers garbage is an error, never 'no results'", async () => {
+  // M03-end review: also a 404 from a gateway in front of the API, an answer of another shape
+  // (B-M4: it crashed the page into an empty shell) and an API that never answers.
   for (const [fault, reference] of [
     ["unavailable", "proxy-fault-0001"],
     ["reset", null],
     ["unreadable", "proxy-fault-0002"],
+    ["gateway404", null],
+    ["wrong_shape", "proxy-fault-0003"],
+    ["silent", null],
   ] as const) {
     site.fault = fault;
     try {
       const p = await page(site, search("principia", "&language=lat"));
+      assert.equal(p.status, 200, fault);
+      assert.doesNotMatch(
+        p.html,
+        /id="__next_error__"/,
+        `${fault}: rendered on the server, not the error shell`,
+      );
+      assert.ok(p.html.includes(NOINDEX), `${fault}: a failed search is not indexed (B-L4)`);
       assert.match(p.html, /role="alert"/, fault);
       assert.match(p.text, /The search is unavailable right now/, fault);
       assert.match(p.text, /This is not the same as there being no results/, fault);
@@ -220,6 +274,15 @@ test("a search the API refuses says why and offers to start again", async () => 
   assert.match(p.text, /This search could not be run/);
   assert.match(p.text, /published_from/);
   assert.ok(links(p.html).includes(search("principia")), "start again keeps only the words");
+  assert.ok(p.html.includes(NOINDEX), "a refused search is not a page of results: not indexed");
+});
+
+test("a query the API refuses for itself offers a fresh start, not the same query again (B-L3)", async () => {
+  const tooLong = "principia ".repeat(31); // over the API's 300 characters
+  const p = await page(site, search(tooLong));
+  assert.match(p.html, /role="alert"/);
+  assert.match(p.text, /This search could not be run/);
+  assert.deepEqual(linksNamed(p.html, /^Start again$/), ["/"]);
 });
 
 test("a work page shows the passport: known fields, editions, provenance, rights, and nothing withheld", async () => {
@@ -298,14 +361,72 @@ test("an unknown, invalid or unindexable work is not found; a merged work points
 });
 
 test("a work page whose API fails says the record is unavailable, not that it does not exist", async () => {
-  site.fault = "unavailable";
-  try {
-    const p = await page(site, `/works/${site.ids.controlled}`);
-    assert.match(p.html, /role="alert"/);
-    assert.match(p.text, /The work record is unavailable right now/);
-    assert.doesNotMatch(p.text, /Not in this catalogue|Tractatus/);
-    assert.ok(links(p.html).includes(`/works/${site.ids.controlled}`));
-  } finally {
-    site.fault = "none";
+  // M03-end review: B-M3 (a 404 that is not the API's own "not_found" read as "does not exist"),
+  // B-M4 (an answer of another shape crashed the page), B-L2 (the page waited for a silent API a
+  // second time after the proxy had), B-L4 (failure pages were indexable).
+  for (const fault of [
+    "unavailable",
+    "reset",
+    "unreadable",
+    "gateway404",
+    "wrong_shape",
+    "silent",
+  ] as const) {
+    site.fault = fault;
+    try {
+      const started = Date.now();
+      const p = await page(site, `/works/${site.ids.controlled}`);
+      const ms = Date.now() - started;
+      assert.equal(p.status, 200, fault);
+      assert.doesNotMatch(p.html, /id="__next_error__"/, `${fault}: rendered on the server`);
+      assert.match(p.html, /role="alert"/, fault);
+      assert.match(p.text, /The work record is unavailable right now/, fault);
+      assert.doesNotMatch(p.text, /Not in this catalogue|Tractatus/, fault);
+      assert.ok(p.html.includes(NOINDEX), `${fault}: not indexed`);
+      assert.ok(links(p.html).includes(`/works/${site.ids.controlled}`), `${fault}: try again`);
+      if (fault === "silent")
+        assert.ok(ms < API_TIMEOUT_MS * 1.6, `the API was waited for once, not twice: ${ms} ms`);
+    } finally {
+      site.fault = "none";
+    }
   }
+});
+
+test("a client cannot hand the work page a failure through the proxy's header", async () => {
+  const forged = encodeURIComponent(
+    JSON.stringify({
+      kind: "error",
+      status: 503,
+      code: "unavailable",
+      message: "forged",
+      correlationId: "x",
+    }),
+  );
+  const res = await fetch(`${site.web}/works/${site.ids.controlled}`, {
+    headers: { "x-alexandria-work-failure": forged },
+  });
+  const text = visibleText(await res.text());
+  assert.equal(res.status, 200);
+  assert.match(text, /Tractatus de sphaera/);
+  assert.doesNotMatch(text, /unavailable right now/);
+});
+
+test("a work whose source records are withheld never reads as entered here directly (B-M1)", async () => {
+  const api = await apiJson<{ work: { title: string; sources: unknown[]; sources_withheld: boolean } }>(
+    site,
+    `/api/v1/works/${site.ids.withheld}`,
+  );
+  assert.deepEqual(api.work.sources, []);
+  assert.equal(api.work.sources_withheld, true);
+  const w = await page(site, `/works/${site.ids.withheld}`);
+  assert.equal(w.status, 200);
+  assert.match(w.text, /This work's source records are not shown, because their rights do not permit it\./);
+  assert.doesNotMatch(w.text, /entered in this library directly/i);
+  const first = api.work.title.split(/\s+/).slice(0, 2).join(" ");
+  const s = await page(site, search(first));
+  assert.match(s.text, /Source records not shown: their rights do not permit it/);
+  assert.doesNotMatch(s.text, /Entered in this library directly/);
+  // A work that truly has no source record still says so.
+  const direct = await page(site, `/works/${site.ids.bare}`);
+  assert.match(direct.text, /entered in this library directly/);
 });

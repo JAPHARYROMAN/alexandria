@@ -4,8 +4,9 @@
 //      320 px: no serious or critical violation; at each width the page is no wider than the window
 //      (SC 1.4.10 reflow: 320 CSS px).
 //   2. The keyboard-only journey search → filter → open work → follow the source link, with and
-//      without JavaScript: every stop shows a focus indicator with at least 3:1 contrast, inside the
-//      viewport; the source link is followed without the request leaving the machine.
+//      without JavaScript: every stop shows a focus indicator with at least 3:1 contrast and is not
+//      entirely hidden by the viewport (SC 2.4.11); the source link is followed without the request
+//      leaving the machine.
 //   3. The contrast of every rendered text, computed from the page's colours (SC 1.4.3).
 // With ALEXANDRIA_A11Y_EVIDENCE=<dir> the scan results, the journeys and the contrast sweep are
 // written there as JSON (verification/evidence/M03/accessibility/).
@@ -29,7 +30,7 @@ import {
   localContext,
 } from "./a11y.ts";
 import { colourTokens, PAIRS } from "./contrast-pairs.ts";
-import { apiJson, BUDGET_MS, type Site, SLOW_MS, startSite } from "./harness.ts";
+import { apiJson, BUDGET_MS, type Fault, type Site, SLOW_MS, startSite } from "./harness.ts";
 
 const PRINCIPIA_ISBN13 = "9780520009288";
 const EVIDENCE = process.env.ALEXANDRIA_A11Y_EVIDENCE;
@@ -121,7 +122,46 @@ const STATES: State[] = [
     },
   },
   { name: "unmatched address", path: () => "/no-such-page", status: 404 },
+  // M03-end review: the states its findings added (B-M1, B-M2, B-M3, B-M4, B-L1).
+  { name: "search: none pass the filters", path: () => search("summa", "&language=zzz"), status: 200 },
+  {
+    name: "search: source refused by policy",
+    path: () => search("9783451312229"),
+    status: 200,
+    arrange: () => {
+      site.source.outage = "policy";
+      return () => {
+        site.source.outage = null;
+      };
+    },
+  },
+  {
+    name: "search: answer of the wrong shape",
+    path: () => search("principia"),
+    status: 200,
+    arrange: () => withFault("wrong_shape"),
+  },
+  { name: "work: sources withheld", path: () => `/works/${site.ids.withheld}`, status: 200 },
+  {
+    name: "work: gateway 404",
+    path: () => `/works/${site.ids.controlled}`,
+    status: 200,
+    arrange: () => withFault("gateway404"),
+  },
+  {
+    name: "work: answer of the wrong shape",
+    path: () => `/works/${site.ids.controlled}`,
+    status: 200,
+    arrange: () => withFault("wrong_shape"),
+  },
 ];
+
+function withFault(fault: Fault): () => void {
+  site.fault = fault;
+  return () => {
+    site.fault = "none";
+  };
+}
 
 test("axe finds no serious or critical violation, and every text meets its contrast ratio, in every state at 1440, 375 and 320 px", async () => {
   const scans: Array<{ state: string; path: string; width: number; pageWidth: number; axe: AxeReport }> = [];

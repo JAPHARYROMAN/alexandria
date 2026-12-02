@@ -31,6 +31,7 @@ export const PAIRS: Pair[] = [
   text("ink-muted", "surface-sunken", "hints inside the partial-coverage notice"),
   text("link", "surface", "links on the page"),
   text("link", "surface-raised", "links in result cards; the skip link"),
+  text("link", "notice", "links in notices (search without the filters)"),
   text("ink", "surface", "links on hover"),
   text("accent", "accent-soft", "accent labels: 'Similar spelling', 'Not held by this library'"),
   text("error", "error-surface", "error headings"),
