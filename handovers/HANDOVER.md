@@ -746,3 +746,32 @@ Template: assignment, commit, requirements, changed paths, commands, results, ma
 2. (Done: pushed through `80506ab`; CI green.)
 3. Whether the N5 interpretation (503 until fixed by hand) stands.
 4. C-14 and C-15 still await your confirmation (C-14 implemented on the conservative reading, C-15 per the M01-T11 acceptance).
+
+## 2026-12-02 — M03 approved; M04 started (Chief Engineering Agent)
+
+**Founder decision:** "M03 approved, start M04".
+
+**Founder decisions at M04 start (2026-12-02):**
+- **Storage:** a filesystem adapter for development, plus an S3 adapter. Both pass one contract suite, run against a local MinIO container (exact pinned image, download approved). No cloud account or bucket before M05.
+- **First artifact source:** Project Gutenberg (ADR-004). Its terms, licence and trademark notice, and robot policy are reviewed first (M04-T01). Nothing beyond those policy pages is requested until you approve the envelope.
+- **Parsing:** plain text, HTML and EPUB, parsed in TypeScript in a separate process with time, memory and size limits and no network. No Python yet; PDF, images and OCR wait until a source needs them (ADR-002 updated when a parser ADR is written).
+- **Uploaders:** named staff (you and reviewers), with signed session tokens issued from the command line. No public sign-up; no passwords or email collected.
+
+**M04 tasks and order:**
+- Tasks:
+  - T01: the Gutenberg policy review, which ends in your approval.
+  - T02: artifact storage and fixity.
+  - T03: the isolated parser.
+  - T04: Gutenberg artifacts.
+  - T05: the reader.
+  - T06: staff sign-in and contribution.
+  - T07: rights denial and takedown.
+  - T08: the report and correction queue.
+  - T09: end-to-end on a small genuine corpus.
+- Order:
+  - T01 and T02 do not depend on each other and start first; T01 waits on your approval before T04.
+  - T03 follows T02. T05 and T06 follow T03; T04 follows T01, T02 and T03. T07 follows T04, T05 and T06; T08 follows T05; T09 comes last.
+
+**Interpretation for you to check:** private bookmarks, highlights and notes (AX-027.01) need reader accounts. Under staff-only accounts I left them to M06's personal library: M04 readers are anonymous. Say if you want them for staff in M04.
+
+**Next:** M04-T01 (Gutenberg policy review) and M04-T02 (storage).

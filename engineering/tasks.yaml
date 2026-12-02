@@ -1,8 +1,8 @@
 # Task registry (Doc VII assignment contract).
 # M00 decomposition, 2026-11-30, baseline 90847ad.
 #   M01-M03 are decomposed into atomic tasks with measurable acceptance.
-#   M04-M06 (rest of G1) are epics, to be decomposed atomically at the
-#   start of each milestone.
+#   M04 was decomposed at its start (2026-12-02). M05-M06 (rest of G1) are
+#   epics, to be decomposed atomically at the start of each milestone.
 #   G2-G4 (M07-M13) stay preserved as requirement groups in
 #   requirements/milestone-map.yaml; they are not decomposed yet,
 #   per Doc III AX-110.03 "do not begin every future subsystem simultaneously".
@@ -691,18 +691,142 @@ tasks:
   - verification/evidence/M03/journey/journey-3-outage.png
   - verification/evidence/M03/review-findings.md
 
-# ───────────────────── G1 epics (decompose at milestone start) ─────────────────────
-- id: M04-EPIC
+# ───────────────────── M04 Authorized reader and contribution ─────────────────────
+# Decomposed 2026-12-02 at M04 start, from M04-EPIC and the founder's decisions:
+#   storage: filesystem adapter + the same interface validated against a local
+#   S3-compatible server (MinIO in Docker, exact pinned image); first artifact
+#   source: Project Gutenberg, reviewed and approved before any request; parsing:
+#   plain text, HTML and EPUB in TypeScript in an isolated process (no Python,
+#   PDF or OCR yet); uploads by staff only (no public sign-up).
+# Private bookmarks, highlights and notes (AX-027.01) need reader accounts and are
+#   left to M06 (personal library); M04 readers are anonymous.
+- id: M04-T01
   milestone: M04
-  requirements: [AX-025, AX-027, AX-028, AX-030, AX-031, AX-100, AX-102, AX-104]
-  depends_on: [M01, M03]
+  requirements: [AX-100.02, AX-025.01, AX-033.01]
+  depends_on: [M02-T01]
   scope: >-
-    Object storage adapter (S3-compatible, validated); first rights-reviewed
-    artifact source (Gutenberg per ADR-004); fixity (sha256 on ingest and on
-    read); reader for supported formats with citation anchors; contribution
-    upload → quarantine → isolated parser (Python container ADR) → review →
-    publish; rights denial paths; report/correction queue.
+    Project Gutenberg policy review: terms of use, licence and trademark
+    notice, robot-access policy, mirrors and rate guidance, the exact
+    endpoints and formats to request, User-Agent and contact; a proposed
+    envelope recorded in the source registry as a candidate.
+  acceptance:
+  - The review records each policy URL read, its date, a paraphrase (no full text) and a hash of the page.
+  - The proposed envelope names endpoints, formats, rate, concurrency, daily budget and the rights basis per action (discover, index_metadata, acquire, read, download).
+  - No request is sent to Gutenberg beyond reading its policy pages until the founder approves the envelope (recorded).
   status: NOT STARTED
+- id: M04-T02
+  milestone: M04
+  requirements: [AX-025.02, AX-030.02, AX-031.01]
+  depends_on: [M01-T03]
+  scope: >-
+    Artifact storage: a storage interface with a filesystem adapter and an
+    S3 adapter validated against a local MinIO (exact pinned image);
+    content-addressed originals, never overwritten; representation manifest
+    (migration); SHA-256 fixity on write and on every read; replica and
+    restore. ADR-009.
+  acceptance:
+  - One storage contract suite passes on the filesystem adapter and on MinIO.
+  - Every stored artifact carries id, media type, size, hash, source, acquisition date, rights record, storage location and lifecycle status.
+  - A corrupted or missing object is detected on read and never served; restoring it from a replica passes checksum and metadata verification.
+  - A failed processing job leaves the original's checksum unchanged (test).
+  status: NOT STARTED
+- id: M04-T03
+  milestone: M04
+  requirements: [AX-030.02, AX-027.03, AX-028.02]
+  depends_on: [M04-T02]
+  scope: >-
+    Isolated parser: plain text, HTML and EPUB parsed in a separate
+    TypeScript process with time, memory and size limits and no network,
+    into a safe representation (sanitized XHTML or text, a table of contents
+    and stable anchors); each derivative recorded with process version,
+    input hash, output hash, creation time and rights basis.
+  acceptance:
+  - A hostile corpus (scripts, event handlers, external resources, zip bombs, path traversal, oversize and malformed files) is sanitized or quarantined; no output contains script or a reference that would fetch from outside.
+  - A parser crash or timeout leaves the original intact and the job in an explained error state.
+  - Parsing the same input twice gives the same output hash.
+  status: NOT STARTED
+- id: M04-T04
+  milestone: M04
+  requirements: [AX-025.01, AX-100.02, AX-035.02]
+  depends_on: [M04-T01, M04-T02, M04-T03]
+  scope: >-
+    Gutenberg artifacts within the approved envelope: a bounded set of
+    public-domain texts matched to works in the catalogue by a stated rule,
+    acquired, stored, parsed, with rights decisions per artifact and action.
+  acceptance:
+  - Every request is within the approved envelope (logged and counted).
+  - Each artifact has a rights decision per action with its basis; a work is linked only by the stated rule, never by a guess.
+  - Acquisition is resumable and idempotent (a re-run adds nothing).
+  status: NOT STARTED
+- id: M04-T05
+  milestone: M04
+  requirements: [AX-027.01, AX-027.02, AX-027.03, AX-025.03]
+  depends_on: [M04-T03, M03-T05]
+  scope: >-
+    Reader in the web app: read authorized representations with a table of
+    contents, search within the work, typography and width, light, dark and
+    sepia; citations (work, representation, edition, anchor) that return to
+    the passage; permission-aware download; isolation of document content.
+  acceptance:
+  - A citation opened later returns to the same passage.
+  - A representation whose rights deny reading or download is not served (the page says why); downloads are verified against the stored hash.
+  - Document content cannot run script or fetch from outside (CSP and sanitizer tests); axe-core finds no violations and the reader works by keyboard.
+  status: NOT STARTED
+- id: M04-T06
+  milestone: M04
+  requirements: [AX-028.01, AX-028.02, AX-028.03]
+  depends_on: [M04-T02, M04-T03]
+  scope: >-
+    Staff sign-in and contribution: signed session tokens for named staff
+    issued from the command line; upload with provenance, rights basis and
+    consent captured first; type and size validation, duplicate detection,
+    quarantine, isolated parsing, metadata review and correction, rights
+    review, publication; clear progress and error states.
+  acceptance:
+  - The original's checksum survives processing failure.
+  - Metadata corrections are recorded as edits; a content change is a new version.
+  - Unsafe files are quarantined; publication never bypasses rights review (negative tests for every path).
+  - Without a valid staff token nothing can be uploaded.
+  status: NOT STARTED
+- id: M04-T07
+  milestone: M04
+  requirements: [AX-100.03, AX-031.02, AX-025.02]
+  depends_on: [M04-T04, M04-T05, M04-T06]
+  scope: >-
+    Rights denial and takedown for artifacts: revocation, withdrawn consent
+    and takedown reach the reader, downloads, derivatives, search documents
+    and caches; missing artifacts and lost works shown as explicit absence.
+  acceptance:
+  - End-to-end rights tests cover unknown status, per-edition permission, metadata-only discovery, takedown and cache invalidation.
+  - A revoked artifact is never served after its revocation is recorded.
+  - A missing artifact is recovered from its replica or shown as missing; no text is generated for a lost work.
+  status: NOT STARTED
+- id: M04-T08
+  milestone: M04
+  requirements: [AX-104.02, AX-104.01]
+  depends_on: [M04-T05]
+  scope: >-
+    Report and correction queue: reports on a record, passage, rights issue
+    or metadata error; triage, action (correct, add context, restrict,
+    remove), appeal eligibility and audit; a public correction note linked
+    to the affected version.
+  acceptance:
+  - Reporting, triage, correction, appeal and rights-related removal are tested.
+  - A correction or removal is consistent across search and work pages.
+  status: NOT STARTED
+- id: M04-T09
+  milestone: M04
+  requirements: [AX-025.02, AX-027.01, AX-028.01, AX-100.03]
+  depends_on: [M04-T07, M04-T08]
+  scope: >-
+    End-to-end on a small genuine corpus: a Gutenberg text found in search,
+    read with a citation, downloaded where permitted; a staff upload taken
+    through review to publication; a takedown removing it everywhere.
+  acceptance:
+  - Local reading, external linking, restricted access, missing artifact recovery and rights revocation are demonstrated on genuine artifacts (AX-025.02 gate).
+  status: NOT STARTED
+
+# ───────────────────── G1 epics (decompose at milestone start) ─────────────────────
 - id: M05-EPIC
   milestone: M05
   requirements: [AX-033, AX-044, AX-092, AX-093, AX-094, AX-099]

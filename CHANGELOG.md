@@ -168,3 +168,12 @@ Newest last.
 - API: a malformed request target no longer ends the process; control characters and unknown identifier scopes are refused; a merged work whose survivor may not be shown is not confirmed.
 - Mutation checks: 58/58 caught (38 review mutants on PGlite; 20 re-audit mutants on PostgreSQL 19.0, 2 of them after their tests were corrected). Full suite at c5f377f: PGlite 275 pass + 6 skipped; PostgreSQL 19.0 285/285; web tests 30/30 on both. Three earlier full runs failed only D-12’s timing test, while the machine ran every test 2 to 4 times slower (D-12).
 - Open (D-13): N3, the N5 fail-closed behaviour with no alerting, N11, the A-L3 remainder, B-L4 and the B-M3 residual. Maturity stays L3.
+
+## 2026-12-02 — M03 approved; M04 started
+- Founder decision: "M03 approved, start M04".
+- M04 (authorized reader and contribution) decomposed into M04-T01 to T09 in `engineering/tasks.yaml`, replacing M04-EPIC.
+- Founder decisions at M04 start:
+  - Storage: a filesystem adapter, with the same interface validated against a local S3-compatible server (MinIO in Docker, exact pinned image). No cloud account before M05.
+  - First artifact source: Project Gutenberg. Nothing is requested from it beyond its policy pages until you approve its envelope.
+  - Parsing: plain text, HTML and EPUB, in TypeScript, in an isolated process. No Python, PDF or OCR yet.
+  - Uploads: named staff only, with signed session tokens issued from the command line. No public sign-up; no passwords or email collected.
