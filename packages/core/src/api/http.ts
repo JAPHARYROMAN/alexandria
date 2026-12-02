@@ -17,7 +17,11 @@ import { randomUUID } from "node:crypto";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { workPassport } from "../catalogue/passport.ts";
 import type { Database } from "../platform/db.ts";
-import { applyRecordedRightsChanges, SEARCH_INDEX_VERSION } from "../search/documents.ts";
+import {
+  applyRecordedRightsChanges,
+  RightsNotAppliedError,
+  SEARCH_INDEX_VERSION,
+} from "../search/documents.ts";
 import { type Federation, federatedSearch } from "../search/federation.ts";
 import { SEARCH_API_VERSION, SearchError, type SearchFilters, type SearchRequest } from "../search/query.ts";
 
@@ -225,6 +229,12 @@ export function createApiHandler(options: ApiOptions) {
       let err: ApiError;
       if (e instanceof ApiError) err = e;
       else if (e instanceof SearchError) err = new ApiError(e.code, e.message, e.field);
+      // Recorded rights changes not applied: nothing is answered from documents they may change.
+      else if (e instanceof RightsNotAppliedError)
+        err = new ApiError(
+          "unavailable",
+          "search is unavailable while recorded rights changes are applied; try again shortly",
+        );
       else if (unavailable(e))
         err = new ApiError("unavailable", "the catalogue is unavailable; try again later");
       else

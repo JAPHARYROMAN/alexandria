@@ -32,30 +32,153 @@ export type ApiResult<T> = { kind: "ok"; body: T; correlationId: string | null }
 /** Checks the parts of an answer a page reads, so an answer of another shape is an error, not a crash. */
 type Shape<T> = (body: unknown) => body is T;
 
+// Every entry is checked, not only the top level: an answer with one malformed result, coverage
+// entry or passport field would otherwise crash the page into an empty error shell (re-audit N10).
+type Check = (v: unknown) => boolean;
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null;
 const isArray = (v: unknown): v is unknown[] => Array.isArray(v);
+const str: Check = (v) => typeof v === "string";
+const num: Check = (v) => typeof v === "number" && Number.isFinite(v);
+const bool: Check = (v) => typeof v === "boolean";
+const orNull =
+  (c: Check): Check =>
+  (v) =>
+    v === null || c(v);
+const optional =
+  (c: Check): Check =>
+  (v) =>
+    v === undefined || c(v);
+const arrayOf =
+  (c: Check): Check =>
+  (v) =>
+    isArray(v) && v.every(c);
+const record =
+  (fields: Record<string, Check>): Check =>
+  (v) =>
+    isObject(v) && Object.entries(fields).every(([k, c]) => c(v[k]));
+const strings = arrayOf(str);
+/** A passport field: known with a value, or missing with a reason. */
+const field =
+  (c: Check): Check =>
+  (v) =>
+    isObject(v) && (v.status === "known" ? c(v.value) : str(v.status) && str(v.note));
+const nameRole = record({ name: str, role: str });
+const typeValue = record({ type: str, value: str });
+const years = { earliest_year: orNull(num), latest_year: orNull(num) };
 
+const searchResult = record({
+  work_id: str,
+  title: str,
+  creators: arrayOf(nameRole),
+  form: str,
+  languages: strings,
+  published: record(years),
+  access_status: str,
+  sources: arrayOf(
+    record({
+      source_id: str,
+      source_name: str,
+      external_id: str,
+      record_kind: str,
+      url: orNull(str),
+      retrieved_at: orNull(str),
+    }),
+  ),
+  sources_withheld: bool,
+  retrieved_at: orNull(str),
+  match: record({ kind: str, identifier: optional(str) }),
+});
+const externalResult = record({
+  record_kind: (v) => v === "work" || v === "edition",
+  external_id: str,
+  url: str,
+  title: str,
+  subtitle: orNull(str),
+  published: record({ text: orNull(str), ...years }),
+  languages: strings,
+  publishers: strings,
+  identifiers: strings,
+  works: strings,
+  source_id: str,
+  source_name: str,
+  match: record({ identifier: str }),
+  retrieved_at: str,
+  from_cache: bool,
+});
+const coverage = record({
+  source_id: str,
+  source_name: str,
+  status: str,
+  message: str,
+  retryable: bool,
+  found: optional(num),
+  retrieved_at: optional(str),
+});
 const isSearchPage: Shape<FederatedPage> = (b): b is FederatedPage =>
-  isObject(b) &&
-  typeof b.api_version === "number" &&
-  isArray(b.results) &&
-  isArray(b.external_results) &&
-  isArray(b.coverage) &&
-  typeof b.total_matches === "number" &&
-  (b.next_cursor === null || typeof b.next_cursor === "string") &&
-  (b.explanation === null || (isObject(b.explanation) && typeof b.explanation.message === "string"));
+  record({
+    api_version: num,
+    query: record({ text: str, interpreted_as: str, identifiers: strings, notes: strings }),
+    results: arrayOf(searchResult),
+    external_results: arrayOf(externalResult),
+    coverage: arrayOf(coverage),
+    partial_coverage: bool,
+    total_matches: num,
+    next_cursor: orNull(str),
+    explanation: orNull(record({ code: str, message: str, unfiltered_matches: optional(num) })),
+  })(b);
 
+const passportDate = record({ text: orNull(str), ...years, precision: orNull(str), circa: bool });
 const isWorkAnswer: Shape<{ work: WorkPassport }> = (b): b is { work: WorkPassport } =>
-  isObject(b) &&
-  isObject(b.work) &&
-  typeof b.work.work_id === "string" &&
-  typeof b.work.title === "string" &&
-  isArray(b.work.editions) &&
-  isArray(b.work.sources) &&
-  isArray(b.work.identifiers) &&
-  isArray(b.work.rights) &&
-  isObject(b.work.creators) &&
-  isObject(b.work.access_status);
+  record({
+    work: record({
+      work_id: str,
+      title: str,
+      original_title: field(str),
+      creators: field(arrayOf(nameRole)),
+      domains: field(arrayOf(record({ code: str, label: str, assigned_by: str }))),
+      form: field(str),
+      original_language: field(str),
+      created: field(passportDate),
+      languages: field(strings),
+      editions: arrayOf(
+        record({
+          title: str,
+          language: field(str),
+          publisher: field(str),
+          edition_statement: field(str),
+          relation_to_original: str,
+          translated_from: field(str),
+          published: field(passportDate),
+          identifiers: arrayOf(typeValue),
+          contributors: arrayOf(nameRole),
+        }),
+      ),
+      identifiers: arrayOf(typeValue),
+      sources: arrayOf(
+        record({
+          source_id: str,
+          source_name: str,
+          external_id: str,
+          record_kind: str,
+          url: orNull(str),
+          retrieved_at: str,
+          record_sha256: str,
+          connector_version: str,
+          state: str,
+        }),
+      ),
+      sources_withheld: bool,
+      rights: arrayOf(record({ action: str, allowed: bool, basis: str })),
+      access_status: record({ value: str, note: str }),
+      content_hashes: field(strings),
+      related_works: field(strings),
+      citations: field(strings),
+      assessments: field(
+        arrayOf(record({ dimension: str, value: str, rationale: str, assessor_kind: str, assessed_at: str })),
+      ),
+      preservation_priority: field(record({ value: str, rationale: str, assessed_at: str })),
+    }),
+  })(b);
 
 /**
  * True only when the API itself says the work does not exist: its JSON error code "not_found" with

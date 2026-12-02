@@ -392,6 +392,53 @@ test("a work page whose API fails says the record is unavailable, not that it do
   }
 });
 
+test("an answer with one malformed entry is an error state rendered on the server (re-audit N10)", async () => {
+  // The API's real answer with one entry broken: the page must not crash into the error shell.
+  const first = (xs: unknown) => (xs as Array<Record<string, unknown>>)[0] as Record<string, unknown>;
+  const searchCases: Array<[string, (b: Record<string, unknown>) => void]> = [
+    ["a result without its title", (b) => delete first(b.results).title],
+    ["a null result", (b) => (b.results as unknown[]).splice(0, 1, null)],
+    ["a result's source without its name", (b) => delete first(first(b.results).sources).source_name],
+    ["a null coverage entry", (b) => (b.coverage = [null])],
+  ];
+  for (const [label, malform] of searchCases) {
+    site.fault = "malformed";
+    site.malform = malform;
+    try {
+      const p = await page(site, search("summa"));
+      assert.equal(p.status, 200, label);
+      assert.doesNotMatch(p.html, /id="__next_error__"/, `${label}: rendered on the server`);
+      assert.match(p.html, /role="alert"/, label);
+      assert.match(p.text, /The search is unavailable right now/, label);
+      assert.match(p.text, /Reference for reports: proxy-fault-0004/, label);
+    } finally {
+      site.fault = "none";
+    }
+  }
+  const workCases: Array<[string, (b: Record<string, unknown>) => void]> = [
+    ["an edition without its title", (b) => delete first((b.work as Record<string, unknown>).editions).title],
+    ["no sources_withheld", (b) => delete (b.work as Record<string, unknown>).sources_withheld],
+    ["a null date field", (b) => ((b.work as Record<string, unknown>).created = null)],
+    [
+      "a known field without its value",
+      (b) => ((b.work as Record<string, unknown>).form = { status: "known" }),
+    ],
+  ];
+  for (const [label, malform] of workCases) {
+    site.fault = "malformed";
+    site.malform = malform;
+    try {
+      const p = await page(site, `/works/${site.ids.controlled}`);
+      assert.equal(p.status, 200, label);
+      assert.doesNotMatch(p.html, /id="__next_error__"/, `${label}: rendered on the server`);
+      assert.match(p.html, /role="alert"/, label);
+      assert.match(p.text, /The work record is unavailable right now/, label);
+    } finally {
+      site.fault = "none";
+    }
+  }
+});
+
 test("a client cannot hand the work page a failure through the proxy's header", async () => {
   const forged = encodeURIComponent(
     JSON.stringify({
@@ -420,11 +467,14 @@ test("a work whose source records are withheld never reads as entered here direc
   assert.equal(api.work.sources_withheld, true);
   const w = await page(site, `/works/${site.ids.withheld}`);
   assert.equal(w.status, 200);
-  assert.match(w.text, /This work's source records are not shown, because their rights do not permit it\./);
+  assert.match(
+    w.text,
+    /This work's source records are not shown, because their rights or this library's policies do not permit it\./,
+  );
   assert.doesNotMatch(w.text, /entered in this library directly/i);
   const first = api.work.title.split(/\s+/).slice(0, 2).join(" ");
   const s = await page(site, search(first));
-  assert.match(s.text, /Source records not shown: their rights do not permit it/);
+  assert.match(s.text, /Source records not shown: their rights or this library's policies do not permit it/);
   assert.doesNotMatch(s.text, /Entered in this library directly/);
   // A work that truly has no source record still says so.
   const direct = await page(site, `/works/${site.ids.bare}`);

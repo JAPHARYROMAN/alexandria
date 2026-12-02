@@ -202,7 +202,9 @@ function Results({ page, query }: { page: FederatedPage; query: URLSearchParams 
                     </p>
                   ) : r.sources_withheld ? (
                     <p className="meta">
-                      <span>Source records not shown: their rights do not permit it</span>
+                      <span>
+                        Source records not shown: their rights or this library's policies do not permit it
+                      </span>
                     </p>
                   ) : (
                     <p className="meta">

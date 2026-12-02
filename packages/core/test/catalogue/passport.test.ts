@@ -16,7 +16,11 @@ import { createEdition, createWork } from "../../src/catalogue/works.ts";
 import { createCohort, runHarvest } from "../../src/discovery/harvest.ts";
 import { type Actor, loadActor, systemActor } from "../../src/identity/authz.ts";
 import type { Database } from "../../src/platform/db.ts";
-import { runSearchConsumerCycle, startSearchConsumerLoop } from "../../src/search/documents.ts";
+import {
+  runSearchConsumerCycle,
+  startSearchConsumerLoop,
+  writeSearchDocument,
+} from "../../src/search/documents.ts";
 import { search } from "../../src/search/query.ts";
 import {
   approveOpenLibrary,
@@ -376,4 +380,37 @@ test("the consumer loop brings new works into search without a cycle run by hand
   } finally {
     await loop.stop();
   }
+});
+
+test("a record the source withdrew is not reported as withheld by this library; a denied one is (re-audit N12)", async () => {
+  const work = ids.principia ?? "";
+  const before = await found(work);
+  assert.equal(before.sources_withheld, false);
+  // The source deleted one edition record (what the harvest records on a re-observation).
+  const r = await db.query<{ id: string; state: string }>(
+    `select sr.id::text, sr.state from source_record sr join edition e on e.id = sr.edition_id
+      where e.work_id = $1 order by sr.id limit 1`,
+    [work],
+  );
+  const withdrawn = r.rows[0]?.id ?? "";
+  await db.query("update source_record set state = 'withdrawn' where id = $1", [withdrawn]);
+  await writeSearchDocument(db, work);
+  const after = await found(work);
+  assert.equal(after.sources.length, before.sources.length - 1, "the withdrawn record is not listed");
+  assert.equal(after.sources_withheld, false, "nothing is withheld by this library");
+  // A record this library may not index is withheld.
+  const other = await db.query<{ id: string }>(
+    `select sr.id::text from source_record sr join edition e on e.id = sr.edition_id
+      where e.work_id = $1 and sr.state <> 'withdrawn' order by sr.id limit 1`,
+    [work],
+  );
+  await recordRightsDecision(db, admin, {
+    object: { kind: "source_record", id: other.rows[0]?.id ?? "" },
+    action: "index_metadata",
+    decision: "denied",
+    basis: "test: record withheld",
+  });
+  await runSearchConsumerCycle(db);
+  assert.equal((await found(work)).sources_withheld, true);
+  await db.query("update source_record set state = $2 where id = $1", [withdrawn, r.rows[0]?.state]);
 });

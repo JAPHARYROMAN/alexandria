@@ -15,6 +15,11 @@
 //   re-evaluates works whose rights decisions expired since the previous cycle (no event exists
 //   for that);
 // - full: rebuildSearchDocuments drops every document and builds all of them in one transaction.
+//
+// Every transaction that writes documents takes one lock first (lockSearchWriter) and evaluates
+// rights at the database's clock read after taking it, not at its own start (M03-end re-audit N1):
+// otherwise a cycle that started before a denial was recorded could write a work's document after
+// the API had already applied the denial, and nothing would ever correct it.
 import { evaluateRights } from "../admission/rights.ts";
 import { normalizeTitle } from "../catalogue/text.ts";
 import { type Actor, authorize } from "../identity/authz.ts";
@@ -28,8 +33,41 @@ import { drain, type OutboxEvent } from "../platform/outbox.ts";
 export const SEARCH_INDEX_VERSION = 3;
 export const SEARCH_CONSUMER = "search-document";
 export const SEARCH_TOPICS = ["work.changed", "rights.decided", "rights.revoked", "source.changed"] as const;
-/** The topics applied before every read (applyRecordedRightsChanges). */
-const RIGHTS_TOPICS = ["rights.decided", "rights.revoked"] as const;
+/**
+ * Topics the consumer loop may dead-letter after repeated failures. Rights events, merges and splits
+ * are never dead-lettered: until they are applied the API refuses to answer (re-audit N5).
+ */
+const DRAINABLE_TOPICS = ["work.changed", "source.changed"] as const;
+/** How long a request waits for the document writer lock before answering 503 (re-audit N7). */
+export const READ_TIME_LOCK_WAIT_MS = 3000;
+/** Advisory lock key held by every transaction that writes search documents. */
+export const SEARCH_WRITER_LOCK = 7_300_301;
+
+/**
+ * Raised when recorded rights changes could not be applied before a read: the API then answers 503
+ * instead of serving what those changes may withdraw (M03-end re-audit N5, N7).
+ */
+export class RightsNotAppliedError extends Error {
+  constructor(cause: unknown) {
+    super(`recorded rights changes could not be applied: ${String((cause as Error)?.message ?? cause)}`, {
+      cause,
+    });
+    this.name = "RightsNotAppliedError";
+  }
+}
+
+/**
+ * Takes the search document writer lock for the rest of the transaction, waiting at most `waitMs`
+ * when given (PostgreSQL error 55P03 after that), and returns the database's clock read after it was
+ * taken, as timestamptz text with microseconds: every change committed before this moment is visible
+ * to the statements that follow and is active at the returned time.
+ */
+async function lockSearchWriter(tx: Sql, waitMs?: number): Promise<string> {
+  if (waitMs !== undefined) await tx.query(`set local lock_timeout = ${Math.max(1, Math.round(waitMs))}`);
+  await tx.query("select pg_advisory_xact_lock($1)", [SEARCH_WRITER_LOCK]);
+  if (waitMs !== undefined) await tx.query("set local lock_timeout = 0");
+  return (await one<{ at: string }>(tx, "select clock_timestamp()::text as at")).at;
+}
 
 /**
  * Language codes (ISO 639-1, ISO 639-2/B as used by MARC and Open Library, ISO 639-2/T) mapped to the
@@ -131,7 +169,9 @@ export interface SearchDocument {
   sources: Array<{ sourceId: string; externalId: string; recordKind: string; url: string | null }>;
   /**
    * True when the work, or any of its editions, has source records that are not listed because they
-   * may not be indexed. Only that some exist is said: nothing about them (M03-end review B-M1).
+   * may not be indexed (rights, the source's policy, a restriction or a review hold). Only that some
+   * exist is said: nothing about them (M03-end review B-M1). A record the source itself withdrew is
+   * not withheld by this library and does not count (re-audit N12).
    */
   sourcesWithheld: boolean;
   accessStatus: "metadata_only" | "unknown";
@@ -176,15 +216,19 @@ const byKey =
   };
 const uniqueSorted = (xs: Iterable<string>) => [...new Set(xs)].sort();
 
-const indexable = async (sql: Sql, kind: "work" | "edition" | "source_record", id: string) =>
-  (await evaluateRights(sql, { kind, id }, "index_metadata")).allowed;
+const indexable = async (sql: Sql, kind: "work" | "edition" | "source_record", id: string, at?: string) =>
+  (await evaluateRights(sql, { kind, id }, "index_metadata", at === undefined ? {} : { at })).allowed;
 
 /**
  * The search document of a work as the catalogue and rights stand now, or null when the work must
  * not be indexed (unknown, not active, or its metadata may not be indexed). Evaluated without a
  * jurisdiction, so any country's denial applies (C-14, conservative reading).
  */
-export async function buildSearchDocument(sql: Sql, workId: string): Promise<BuiltDocument | null> {
+export async function buildSearchDocument(
+  sql: Sql,
+  workId: string,
+  at?: string,
+): Promise<BuiltDocument | null> {
   const w = await maybeOne<{
     title: string;
     title_normalized: string;
@@ -206,7 +250,7 @@ export async function buildSearchDocument(sql: Sql, workId: string): Promise<Bui
     [workId],
   );
   if (w?.lifecycle !== "active") return null;
-  if (!(await indexable(sql, "work", workId))) return null;
+  if (!(await indexable(sql, "work", workId, at))) return null;
 
   const { rows: creatorRows } = await sql.query<{ name: string; normalized: string; role: string }>(
     `select a.display_name as name, a.name_normalized as normalized, wa.role
@@ -237,7 +281,7 @@ export async function buildSearchDocument(sql: Sql, workId: string): Promise<Bui
     [workId],
   );
   const editions: Array<(typeof editionRows)[number]> = [];
-  for (const e of editionRows) if (await indexable(sql, "edition", e.id)) editions.push(e);
+  for (const e of editionRows) if (await indexable(sql, "edition", e.id, at)) editions.push(e);
   const editionIds = editions.map((e) => e.id);
 
   const { rows: identRows } = await sql.query<{ owner: string | null; type: string; value: string }>(
@@ -264,27 +308,33 @@ export async function buildSearchDocument(sql: Sql, workId: string): Promise<Bui
     external_id: string;
     record_kind: string;
     url: string | null;
+    state: string;
   }>(
-    `select id::text, source_id, external_id, record_kind, url from source_record
+    `select id::text, source_id, external_id, record_kind, url, state from source_record
       where work_id = $1 or edition_id = any($2::uuid[])
       order by source_id, external_id`,
     [workId, editionIds],
   );
   const sources: SearchDocument["sources"] = [];
+  let listedNotWithdrawn = 0;
   for (const r of recordRows)
-    if (await indexable(sql, "source_record", r.id))
+    if (await indexable(sql, "source_record", r.id, at)) {
+      if (r.state !== "withdrawn") listedNotWithdrawn++;
       sources.push({
         sourceId: r.source_id,
         externalId: r.external_id,
         recordKind: r.record_kind,
         url: r.url,
       });
+    }
 
-  // Every source record of the work and of all its editions, withheld editions included.
+  // Every source record of the work and of all its editions, withheld editions included, except
+  // those the source withdrew.
   const allRecords = await one<{ n: number }>(
     sql,
     `select count(*)::int as n from source_record
-      where work_id = $1 or edition_id in (select id from edition where work_id = $1)`,
+      where (work_id = $1 or edition_id in (select id from edition where work_id = $1))
+        and state <> 'withdrawn'`,
     [workId],
   );
 
@@ -345,7 +395,7 @@ export async function buildSearchDocument(sql: Sql, workId: string): Promise<Bui
       latest: pubLatest.length > 0 ? Math.max(...pubLatest) : null,
     },
     sources,
-    sourcesWithheld: allRecords.n > sources.length,
+    sourcesWithheld: allRecords.n > listedNotWithdrawn,
     accessStatus: artifacts.n > 0 ? "unknown" : "metadata_only",
   };
 
@@ -408,12 +458,16 @@ export function titlesNormalized(d: SearchDocument): string {
   return [...new Set([first, ...rest])].filter((t) => t.length > 0).join(" | ");
 }
 
-/** Writes, replaces or removes the search document of one work; returns what happened. */
+/**
+ * Writes, replaces or removes the search document of one work; returns what happened. Rights are
+ * evaluated at `at` (the writer lock's clock) when given, else at the transaction's start.
+ */
 export async function writeSearchDocument(
   sql: Sql,
   workId: string,
+  at?: string,
 ): Promise<"written" | "unchanged" | "removed" | "absent"> {
-  const built = await buildSearchDocument(sql, workId);
+  const built = await buildSearchDocument(sql, workId, at);
   if (!built) {
     const r = await sql.query("delete from search_document where work_id = $1", [workId]);
     return r.affectedRows > 0 ? "removed" : "absent";
@@ -511,7 +565,7 @@ export async function worksAffectedBy(sql: Sql, event: OutboxEvent): Promise<str
  * Works whose rights may have changed by the passage of time since `from` (exclusive) up to `to`
  * (inclusive): a decision that expired, or a decision or revocation dated after it was recorded.
  */
-async function worksWithRightsTimeChanges(sql: Sql, from: Date, to: Date): Promise<string[]> {
+async function worksWithRightsTimeChanges(sql: Sql, from: string, to: string): Promise<string[]> {
   const { rows } = await sql.query<{ id: string | null }>(
     `with d as (
        select * from rights_decision
@@ -533,31 +587,57 @@ export interface SearchCycleResult {
   expiryWorks: number;
 }
 
+/** The drain's handler: one event in the drain's transaction, under the writer lock. */
 const writeAffected = async (tx: Sql, event: OutboxEvent) => {
-  for (const id of await worksAffectedBy(tx, event)) await writeSearchDocument(tx, id);
+  const at = await lockSearchWriter(tx);
+  const works = await worksAffectedBy(tx, event);
+  for (const id of works) await writeSearchDocument(tx, id, at);
+  if (event.topic.startsWith("rights.")) await purgeFederationCacheOf(tx, works);
+  await tx.query("delete from search_read_time_event where event_id = $1", [event.id]);
 };
+
+/**
+ * Deletes federation's cached answers for every identifier of `works` and their editions: after a
+ * rights change, an identifier this library holds is not looked up elsewhere and nothing cached for
+ * it may be served (founder decision on re-audit N4).
+ */
+async function purgeFederationCacheOf(tx: Sql, works: Iterable<string>): Promise<void> {
+  const ids = [...works];
+  if (ids.length === 0) return;
+  await tx.query(
+    `delete from federation_cache c
+      using identifier i
+      where c.lookup = i.type || ':' || i.value
+        and (i.work_id = any($1::uuid[]) or i.edition_id in (select id from edition where work_id = any($1::uuid[])))`,
+    [ids],
+  );
+}
+
+/** Removes delivered events from the events the API applies before answering (migration 0011). */
+async function clearReadTimeEvents(tx: Sql, ids: string[]): Promise<void> {
+  if (ids.length > 0)
+    await tx.query("delete from search_read_time_event where event_id = any($1::uuid[])", [ids]);
+}
 
 /**
  * Delivers up to `limit` pending events in one transaction: their receipts, and each affected
  * work's document rebuilt once (a harvest announces one work many times; rebuilding it per event
  * would cost O(events x editions)). Returns how many events were delivered.
  */
-async function deliverBatch(
-  db: Database,
-  limit: number,
-  topics: readonly string[] = SEARCH_TOPICS,
-): Promise<number> {
+async function deliverBatch(db: Database, limit: number): Promise<number> {
   return db.transaction(async (tx) => {
+    const at = await lockSearchWriter(tx);
     const { rows } = await tx.query<OutboxEvent>(
       `select e.id, e.seq::int as seq, e.topic, e.aggregate_kind, e.aggregate_id, e.payload, e.correlation_id
          from outbox_event e
         where e.topic = any($2)
           and not exists (select 1 from consumer_receipt r where r.consumer = $1 and r.event_id = e.id)
         order by e.seq limit $3`,
-      [SEARCH_CONSUMER, topics, limit],
+      [SEARCH_CONSUMER, SEARCH_TOPICS, limit],
     );
     const works = new Set<string>();
-    let delivered = 0;
+    const rightsWorks = new Set<string>();
+    const delivered: string[] = [];
     for (const event of rows) {
       // A receipt another consumer process committed first means that process delivers the event.
       const r = await tx.query(
@@ -565,11 +645,54 @@ async function deliverBatch(
         [SEARCH_CONSUMER, event.id],
       );
       if (r.rows.length === 0) continue;
-      delivered++;
-      for (const id of await worksAffectedBy(tx, event)) works.add(id);
+      delivered.push(event.id);
+      for (const id of await worksAffectedBy(tx, event)) {
+        works.add(id);
+        if (event.topic.startsWith("rights.")) rightsWorks.add(id);
+      }
     }
-    for (const id of [...works].sort()) await writeSearchDocument(tx, id);
-    return delivered;
+    for (const id of [...works].sort()) await writeSearchDocument(tx, id, at);
+    await purgeFederationCacheOf(tx, rightsWorks);
+    await clearReadTimeEvents(tx, delivered);
+    return delivered.length;
+  });
+}
+
+/**
+ * Applies up to `limit` of the events the API applies before answering (rights decisions and
+ * revocations, merges and splits; migration 0011), in one transaction under the writer lock, waiting
+ * for the lock at most `waitMs`. An event already received but dead-lettered is applied too: it was
+ * never applied. Returns how many were applied.
+ */
+async function deliverReadTimeEvents(db: Database, limit: number, waitMs: number): Promise<number> {
+  return db.transaction(async (tx) => {
+    const at = await lockSearchWriter(tx, waitMs);
+    const { rows } = await tx.query<OutboxEvent>(
+      `select e.id, e.seq::int as seq, e.topic, e.aggregate_kind, e.aggregate_id, e.payload, e.correlation_id
+         from search_read_time_event p join outbox_event e on e.id = p.event_id
+        order by p.seq limit $1`,
+      [limit],
+    );
+    const works = new Set<string>();
+    const rightsWorks = new Set<string>();
+    for (const event of rows) {
+      for (const id of await worksAffectedBy(tx, event)) {
+        works.add(id);
+        if (event.topic.startsWith("rights.")) rightsWorks.add(id);
+      }
+      await tx.query(
+        `insert into consumer_receipt(consumer, event_id) values ($1, $2)
+         on conflict (consumer, event_id) do update set outcome = 'processed', processed_at = now()`,
+        [SEARCH_CONSUMER, event.id],
+      );
+    }
+    for (const id of [...works].sort()) await writeSearchDocument(tx, id, at);
+    await purgeFederationCacheOf(tx, rightsWorks);
+    await clearReadTimeEvents(
+      tx,
+      rows.map((r) => r.id),
+    );
+    return rows.length;
   });
 }
 
@@ -592,7 +715,9 @@ export async function runSearchConsumerCycle(
     try {
       n = await deliverBatch(db, limit);
     } catch {
-      n = await drain(db, SEARCH_CONSUMER, SEARCH_TOPICS, writeAffected, { limit });
+      // One event at a time; rights events, merges and splits are left for the next attempt and
+      // the API's own delivery, never dead-lettered (re-audit N5).
+      n = await drain(db, SEARCH_CONSUMER, [...DRAINABLE_TOPICS], writeAffected, { limit });
     }
     events += n;
     if (n === 0 || events >= maxEvents) break;
@@ -601,19 +726,23 @@ export async function runSearchConsumerCycle(
   return { events, expiryWorks };
 }
 
-/** Re-evaluates the works whose rights changed by time since the last pass; returns how many. */
-async function timePass(db: Database, at?: Date): Promise<number> {
+/**
+ * Re-evaluates the works whose rights changed by time since the last pass; returns how many. `at`
+ * (tests) moves the end of the pass; rights are always evaluated at the writer lock's clock.
+ */
+async function timePass(db: Database, at?: Date, waitMs?: number): Promise<number> {
   return db.transaction(async (tx) => {
-    const now = at ?? (await one<{ now: Date }>(tx, "select now() as now")).now;
-    const state = await maybeOne<{ until: Date }>(
+    const clock = await lockSearchWriter(tx, waitMs);
+    const now = at ? at.toISOString() : clock;
+    const state = await maybeOne<{ until: string }>(
       tx,
-      "select expiries_checked_until as until from search_consumer_state where consumer = $1 for update",
+      "select expiries_checked_until::text as until from search_consumer_state where consumer = $1 for update",
       [SEARCH_CONSUMER],
     );
     // The first cycle starts from the epoch: a document built before then reflects any earlier change.
-    const from = state?.until ?? new Date(0);
-    const works = now > from ? await worksWithRightsTimeChanges(tx, from, now) : [];
-    for (const id of works) await writeSearchDocument(tx, id);
+    const from = state?.until ?? "1970-01-01T00:00:00Z";
+    const works = await worksWithRightsTimeChanges(tx, from, now);
+    for (const id of works) await writeSearchDocument(tx, id, clock);
     await tx.query(
       `insert into search_consumer_state(consumer, expiries_checked_until) values ($1, $2)
        on conflict (consumer) do update set expiries_checked_until = greatest(search_consumer_state.expiries_checked_until, excluded.expiries_checked_until)`,
@@ -624,21 +753,24 @@ async function timePass(db: Database, at?: Date): Promise<number> {
 }
 
 /**
- * Applies every rights decision and revocation recorded so far, and every rights change by time up
- * to now, to the search documents. The API calls it before answering a search or a work page, so
- * a revocation recorded before a request is never served by it (M03-end review A-H1, founder
- * decision: a consumer loop and a check at read time). When nothing is pending it costs one
- * read-only query. Other events (harvests, source changes) are left to the consumer loop.
+ * Applies every rights decision and revocation, merge and split recorded so far, and every rights
+ * change by time up to now, to the search documents. The API calls it before answering a search or
+ * a work page, so a revocation recorded before a request is never served by it (M03-end review
+ * A-H1, founder decision: a consumer loop and a check at read time). When nothing is pending it
+ * costs one read-only query of constant cost (migration 0011). Harvests and source policy changes
+ * are left to the consumer loop. Raises RightsNotAppliedError when the changes cannot be applied
+ * (an event that fails, or the writer lock not free within `waitMs`): the caller must then not
+ * answer from the documents.
  */
-export async function applyRecordedRightsChanges(db: Database): Promise<{ events: number; works: number }> {
+export async function applyRecordedRightsChanges(
+  db: Database,
+  options: { batch?: number; waitMs?: number } = {},
+): Promise<{ events: number; works: number }> {
   const pending = await one<{ events: boolean; timed: boolean }>(
     db,
     `with s as (select coalesce((select expiries_checked_until from search_consumer_state
                                   where consumer = $1), 'epoch'::timestamptz) as since)
-     select exists (select 1 from outbox_event e
-                     where e.topic = any($2)
-                       and not exists (select 1 from consumer_receipt r
-                                        where r.consumer = $1 and r.event_id = e.id)) as events,
+     select exists (select 1 from search_read_time_event) as events,
             -- One range per indexed column (migration 0010), so each is an index scan, not a pass
             -- over every decision.
             exists (select 1 from rights_decision d
@@ -647,22 +779,22 @@ export async function applyRecordedRightsChanges(db: Database): Promise<{ events
                           where d.revoked_at > (select since from s) and d.revoked_at <= now())
               or exists (select 1 from rights_decision d
                           where d.decided_at > (select since from s) and d.decided_at <= now()) as timed`,
-    [SEARCH_CONSUMER, RIGHTS_TOPICS],
+    [SEARCH_CONSUMER],
   );
-  let events = 0;
-  if (pending.events)
-    for (;;) {
-      let n: number;
-      try {
-        n = await deliverBatch(db, 500, RIGHTS_TOPICS);
-      } catch {
-        n = await drain(db, SEARCH_CONSUMER, [...RIGHTS_TOPICS], writeAffected, { limit: 500 });
+  const waitMs = options.waitMs ?? READ_TIME_LOCK_WAIT_MS;
+  try {
+    let events = 0;
+    if (pending.events)
+      for (;;) {
+        const n = await deliverReadTimeEvents(db, options.batch ?? 500, waitMs);
+        events += n;
+        if (n === 0) break;
       }
-      events += n;
-      if (n === 0) break;
-    }
-  const works = pending.timed ? await timePass(db) : 0;
-  return { events, works };
+    const works = pending.timed ? await timePass(db, undefined, waitMs) : 0;
+    return { events, works };
+  } catch (e) {
+    throw new RightsNotAppliedError(e);
+  }
 }
 
 /**
@@ -710,12 +842,13 @@ export async function rebuildSearchDocuments(
 ): Promise<{ documents: number; sha256: string }> {
   authorize(actor, "search.rebuild");
   return db.transaction(async (tx) => {
+    const at = await lockSearchWriter(tx);
     const started = (await one<{ now: Date }>(tx, "select clock_timestamp() as now")).now;
     await tx.query("delete from search_document");
     const { rows } = await tx.query<{ id: string }>(
       "select id::text from work where lifecycle = 'active' order by id",
     );
-    for (const r of rows) await writeSearchDocument(tx, r.id);
+    for (const r of rows) await writeSearchDocument(tx, r.id, at);
     const set = await searchDocumentSetHash(tx);
     await tx.query(
       `insert into search_index_build(index_version, documents, set_sha256, started_at, finished_at)

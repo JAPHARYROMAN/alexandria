@@ -52,9 +52,18 @@ export const API_TIMEOUT_MS = 2500;
 /**
  * Faults the proxy can put between the web app and the API. "gateway404": something in front of the
  * API answers 404 with an HTML page; "wrong_shape": an answer that is JSON but not the API's (version
- * skew, another service); "silent": the request is accepted and never answered (M03-end review).
+ * skew, another service); "silent": the request is accepted and never answered (M03-end review);
+ * "malformed": the API's real answer with one entry broken by `site.malform` (re-audit N10).
  */
-export type Fault = "none" | "unavailable" | "reset" | "unreadable" | "gateway404" | "wrong_shape" | "silent";
+export type Fault =
+  | "none"
+  | "unavailable"
+  | "reset"
+  | "unreadable"
+  | "gateway404"
+  | "wrong_shape"
+  | "silent"
+  | "malformed";
 
 /**
  * Recorded Open Library answers. A request for an identifier in `slow` is answered SLOW_MS late,
@@ -102,6 +111,8 @@ export interface Site {
   ids: Record<string, string>;
   source: SourceUnderTest;
   fault: Fault;
+  /** For the "malformed" fault: changes the API's parsed answer in place. */
+  malform: (body: Record<string, unknown>) => void;
   close(): Promise<void>;
 }
 
@@ -223,7 +234,10 @@ async function seed(db: Database): Promise<Record<string, string>> {
 }
 
 /** Forwards to the API unless a fault is set. */
-function proxy(api: string, site: { fault: Fault }): Server {
+function proxy(
+  api: string,
+  site: { fault: Fault; malform: (body: Record<string, unknown>) => void },
+): Server {
   return createServer((req, res) => {
     switch (site.fault) {
       case "unavailable":
@@ -249,6 +263,30 @@ function proxy(api: string, site: { fault: Fault }): Server {
         return;
       case "silent":
         return; // closed with the server (closeAllConnections)
+      case "malformed": {
+        const upstream = request(`${api}${req.url}`, { method: req.method, headers: req.headers }, (up) => {
+          const chunks: Buffer[] = [];
+          up.on("data", (c: Buffer) => chunks.push(c));
+          up.on("end", () => {
+            const body = JSON.parse(Buffer.concat(chunks).toString("utf8")) as Record<string, unknown>;
+            try {
+              site.malform(body);
+            } catch {
+              // An answer the case cannot break is sent unchanged: the test then fails on what it shows.
+            }
+            const text = JSON.stringify(body);
+            res.writeHead(up.statusCode ?? 502, {
+              "content-type": "application/json",
+              "x-correlation-id": "proxy-fault-0004",
+              "content-length": Buffer.byteLength(text),
+            });
+            res.end(text);
+          });
+        });
+        upstream.on("error", () => req.socket.destroy());
+        req.pipe(upstream);
+        return;
+      }
       case "none": {
         const upstream = request(`${api}${req.url}`, { method: req.method, headers: req.headers }, (up) => {
           res.writeHead(up.statusCode ?? 502, up.headers);
@@ -287,7 +325,7 @@ export async function startSite(): Promise<Site> {
   });
   const apiServer = createApiServer({ db, federation, log: () => {} });
   const api = await listen(apiServer);
-  const site = { fault: "none" as Fault };
+  const site = { fault: "none" as Fault, malform: (_body: Record<string, unknown>) => {} };
   const proxyServer = proxy(api, site);
   const proxied = await listen(proxyServer);
 

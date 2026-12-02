@@ -11,15 +11,21 @@
 //      next_start one interval (60 s / rate_limit_per_minute) plus a margin past that moment. Two
 //      requests can never both take the same start, and the start is stamped when the request is
 //      about to be sent, not when it was planned, so a late local timer cannot bring two sends closer.
-// Both are read from the source row each time, so a changed approval applies from the next request.
+// Both are read from the source row each time, so a changed approval applies from the next request,
+// and a start is taken only while the source is approved: a request still waiting when the source is
+// disabled is refused, never sent (M03-end re-audit N8).
 //
 // What this guarantees exactly: starts taken in the database are at least one interval plus the
-// margin apart, and never more than max_concurrency slots are held at once. Each send then follows
-// its start after one database answer and the process's own scheduling. The margin absorbs ordinary
-// differences in that delay between processes; a process stalled longer than the margin after taking
-// its start (a long GC pause, an overloaded machine) can send one request closer than one interval
-// after another process's. The number of starts in any period still keeps the approved rate. The
-// in-process RateLimiter has the same limit (D-08).
+// margin apart, and never more than max_concurrency slots are held at once. A start is the moment a
+// request may go out, not the moment its first byte reaches the source: after it come one database
+// answer, the process's own scheduling and, when the process has no open connection to the source,
+// connection setup (DNS, TCP and TLS: hundreds of milliseconds). So two requests can reach the source
+// closer than one interval when the first was delayed after its start longer than the second, by more
+// than the margin: a stalled process, or a first request that had to open a connection while the
+// next one reused an open one (measured in the re-audit: 301 ms apart at a 500 ms interval with a
+// 250 ms connection delay). The number of starts in any period, and so the rate over any minute,
+// still keeps the approved envelope, and one request at a time still holds. The in-process
+// RateLimiter has the same limit (D-08).
 import { randomUUID } from "node:crypto";
 import type { Sql } from "../platform/db.ts";
 import { ConnectorError } from "./connector.ts";
@@ -149,27 +155,33 @@ async function start(
   );
   for (;;) {
     const r = (
-      await db.query<{ wait_ms: number; interval_ms: number | null }>(
+      await db.query<{ wait_ms: number; interval_ms: number | null; status: string }>(
         `select greatest(0, extract(epoch from (p.next_start - clock_timestamp())) * 1000)::double precision as wait_ms,
-                (60000.0 / s.rate_limit_per_minute)::double precision as interval_ms
+                (60000.0 / s.rate_limit_per_minute)::double precision as interval_ms, s.status
            from source_send_pace p join source s on s.id = p.source_id
           where p.source_id = $1`,
         [sourceId],
       )
     ).rows[0];
+    if (r && r.status !== "approved")
+      throw new ConnectorError(
+        "policy",
+        `source ${sourceId} is ${r.status}; only approved sources may be contacted`,
+      );
     const interval = Number(r?.interval_ms);
     if (!r || !(interval > 0))
       throw new ConnectorError("policy", `source ${sourceId} has no approved rate limit`);
     const wait = Number(r.wait_ms);
     if (deadline !== undefined && performance.now() + wait >= deadline) return null;
     if (wait > 0) await sleep(Math.ceil(wait));
-    // Taken only if next_start has passed: a request that lost the race (or whose timer fired a
-    // little early) reads the new next_start and waits again.
+    // Taken only if next_start has passed and the source is still approved: a request that lost the
+    // race (or whose timer fired a little early, or whose source was disabled meanwhile) reads again.
     const step = interval + paceMarginMs(interval);
     const taken = await db.query<{ taken_ms: number }>(
       `update source_send_pace
           set next_start = clock_timestamp() + make_interval(secs => $2::double precision / 1000)
         where source_id = $1 and next_start <= clock_timestamp()
+          and exists (select 1 from source s where s.id = $1 and s.status = 'approved')
         returning (extract(epoch from next_start) * 1000 - $2::double precision)::double precision as taken_ms`,
       [sourceId, step],
     );

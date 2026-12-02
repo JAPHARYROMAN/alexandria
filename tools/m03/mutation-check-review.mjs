@@ -17,6 +17,8 @@ const QUERY = `${T}/search/query.test.ts`;
 const FED = `${T}/search/federation.test.ts`;
 const PASSPORT = `${T}/catalogue/passport.test.ts`;
 const SLOT = `${T}/discovery/shared-send-slot.test.ts`;
+const READ_TIME = `${T}/search/read-time-rights.test.ts`;
+const MIG11 = "db/migrations/0011_m03_reaudit_read_time_events.sql";
 
 const C = "packages/core/src";
 const HTTP = `${C}/api/http.ts`;
@@ -45,7 +47,7 @@ const MUTATIONS = [
   ],
   [
     "A-H1: time pass skipped at read",
-    [[DOCS, "const works = pending.timed ? await timePass(db) : 0;", "const works = 0;"]],
+    [[DOCS, "const works = pending.timed ? await timePass(db, undefined, waitMs) : 0;", "const works = 0;"]],
     [PASSPORT],
   ],
   [
@@ -205,7 +207,7 @@ const MUTATIONS = [
   // B findings: the web app.
   [
     "B-M1: withheld sources not flagged",
-    [[DOCS, "sourcesWithheld: allRecords.n > sources.length,", "sourcesWithheld: false,"]],
+    [[DOCS, "sourcesWithheld: allRecords.n > listedNotWithdrawn,", "sourcesWithheld: false,"]],
     [PAGES],
   ],
   [
@@ -315,6 +317,140 @@ const MUTATIONS = [
     "B-M5: gate misses split arrays",
     [[GATE, String.raw`pattern: /([=:(,?]|\breturn|=>)\s*\[\s*\{/g,`, String.raw`pattern: /=\s*\[\{/g,`]],
     [NOMOCK],
+  ],
+  // Re-audit of the fixes (R-): each fix of a re-audit finding or mutation survivor. The race tests
+  // in read-time-rights.test.ts and the S2b test need PostgreSQL: run with DATABASE_URL.
+  [
+    "R-N1: no document writer lock",
+    [[DOCS, '  await tx.query("select pg_advisory_xact_lock($1)", [SEARCH_WRITER_LOCK]);\n', ""]],
+    [READ_TIME],
+  ],
+  [
+    "R-N1: rights evaluated at the transaction's start",
+    [[DOCS, '"select clock_timestamp()::text as at"', '"select now()::text as at"']],
+    [READ_TIME],
+  ],
+  [
+    "R-N2: merges and splits not applied before reads",
+    [
+      [
+        MIG11,
+        "\n        or (new.topic = 'work.changed' and new.payload ->> 'change' in ('merged', 'split')))\n  execute",
+        ")\n  execute",
+      ],
+    ],
+    [READ_TIME],
+  ],
+  [
+    "R-N6: rights events not marked for the read",
+    [[MIG11, "when (new.topic in ('rights.decided', 'rights.revoked')", "when (new.topic in ('none')"]],
+    [READ_TIME, PASSPORT],
+  ],
+  [
+    "R-S1: only the first batch applied before a read",
+    [[DOCS, "        if (n === 0) break;\n", "        break;\n"]],
+    [READ_TIME],
+  ],
+  [
+    "R-N5: the loop dead-letters rights events",
+    [[DOCS, "[...DRAINABLE_TOPICS]", "[...SEARCH_TOPICS]"]],
+    [READ_TIME],
+  ],
+  [
+    "R-N5: unapplied rights answered as a server error",
+    [[HTTP, "else if (e instanceof RightsNotAppliedError)", "else if (e === null)"]],
+    [READ_TIME],
+  ],
+  [
+    "R-N7: no limit on the wait for the writer lock",
+    [
+      [
+        DOCS,
+        "  if (waitMs !== undefined) await tx.query(`set local lock_timeout",
+        "  if (false) await tx.query(`set local lock_timeout",
+      ],
+    ],
+    [READ_TIME],
+  ],
+  [
+    "R-N8: start taken for a source disabled during the wait",
+    [
+      [
+        SHARED,
+        "\n          and exists (select 1 from source s where s.id = $1 and s.status = 'approved')",
+        "",
+      ],
+      [SHARED, 'if (r && r.status !== "approved")', "if (r === null)"],
+    ],
+    [SLOT],
+  ],
+  [
+    "R-S2a: registry transports get a 1 ms lease",
+    [
+      [
+        SOURCE_T,
+        "const leaseMs = 2 * (timeoutMs ?? 30_000)",
+        "const leaseMs = 1 || 2 * (timeoutMs ?? 30_000)",
+      ],
+    ],
+    [SLOT],
+  ],
+  [
+    "R-S4: the transport ignores the deadline after the in-process slot",
+    [[TRANSPORT, "      if (deadline !== undefined && performance.now() >= deadline) throw late();\n", ""]],
+    [SLOT],
+  ],
+  ["R-S2b: cache stored without the share lock", [[FED_SRC, "\n          for share`,", "`,"]], [FED]],
+  [
+    "R-S3: redirect follow-up sent without the query's deadline",
+    [[FED_SRC, ".json`, deadline);", ".json`, Number.POSITIVE_INFINITY);"]],
+    [FED],
+  ],
+  [
+    "R-N9: a lookup's transport is not closed",
+    [[FED_SRC, "      (t as { close?: () => void }).close?.();\n", ""]],
+    [FED],
+  ],
+  ["R-N4: a held identifier is looked up", [[FED_SRC, "        if (held)\n", "        if (false)\n"]], [FED]],
+  [
+    "R-N4: cached answers kept after a rights change",
+    [
+      [
+        DOCS,
+        "  if (ids.length === 0) return;\n  await tx.query(\n    `delete from federation_cache c",
+        "  if (ids.length >= 0) return;\n  await tx.query(\n    `delete from federation_cache c",
+      ],
+    ],
+    [FED],
+  ],
+  [
+    "R-N4: a held identifier said to be absent",
+    [[QUERY_SRC, "if (ids.length > 0 && held)", "if (false)"]],
+    [FED],
+  ],
+  [
+    "R-N12: records the source withdrew counted as withheld",
+    [[DOCS, "\n        and state <> 'withdrawn'`,", "`,"]],
+    [PASSPORT],
+  ],
+  [
+    "R-N10: search answer entries not checked",
+    [
+      [API, "    results: arrayOf(searchResult),", "    results: (v: unknown) => isArray(v),"],
+      [API, "    coverage: arrayOf(coverage),", "    coverage: (v: unknown) => isArray(v),"],
+    ],
+    [PAGES],
+  ],
+  [
+    "R-N10: nested fields not checked",
+    [
+      [
+        API,
+        "    isObject(v) && Object.entries(fields).every(([k, c]) => c(v[k]));",
+        "    isObject(v) && fields !== null;",
+      ],
+    ],
+    [PAGES],
   ],
 ];
 

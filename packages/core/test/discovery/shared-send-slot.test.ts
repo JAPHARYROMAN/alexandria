@@ -33,6 +33,12 @@ let admin: Actor;
 before(async () => {
   server = await startFaultServer("127.0.0.1", {
     // Holds the response a while, so overlapping requests would show.
+    "/slower": (_q, res) => {
+      setTimeout(() => {
+        res.writeHead(200, { "content-type": "application/json" });
+        res.end('{"ok":true}');
+      }, 400);
+    },
     "/slow": (_q, res) => {
       setTimeout(() => {
         res.writeHead(200, { "content-type": "application/json" });
@@ -261,6 +267,90 @@ test("a request still waiting for the shared slot past its deadline is not sent,
   await db.query(
     "update source_send_pace set next_start = clock_timestamp() where source_id = 'fault-source'",
   );
+});
+
+test("registry transports in two processes hold the slot for the whole request (re-audit S2a)", {
+  timeout: 20_000,
+}, async () => {
+  // Each transport has its own in-process limiter, as in two processes; responses take 400 ms, longer
+  // than the 200 ms interval, so a slot whose lease ended before the response would let the other
+  // process send while the first request is still in progress.
+  await db.query(
+    "update source_send_pace set next_start = clock_timestamp() where source_id = 'fault-source'",
+  );
+  const before = server.arrivals.length;
+  const make = () =>
+    testOnlyTransportForSource(
+      db,
+      "fault-source",
+      { userAgent: UA, maxRetries: 0, timeoutMs: 5000 },
+      { ...LOCAL, limiter: new RateLimiter(RATE, 1) },
+    );
+  const a = await make();
+  const b = await make();
+  const slow = `http://fault.test:${server.port}/slower`;
+  try {
+    await Promise.all([a.get(slow), a.get(slow), b.get(slow), b.get(slow)]);
+  } finally {
+    a.close();
+    b.close();
+  }
+  const arrivals = server.arrivals.slice(before).sort((x, y) => x.at - y.at);
+  assert.equal(arrivals.length, 4);
+  let overlaps = 0;
+  for (let i = 1; i < arrivals.length; i++)
+    if ((arrivals[i]?.at ?? 0) < (arrivals[i - 1]?.closedAt ?? Number.POSITIVE_INFINITY)) overlaps++;
+  assert.equal(overlaps, 0, "two requests in progress at once");
+});
+
+test("a request waiting for its start is refused once the source is disabled, not sent (re-audit N8)", {
+  timeout: 20_000,
+}, async () => {
+  await db.query(
+    "update source_send_pace set next_start = clock_timestamp() + interval '800 milliseconds' where source_id = 'fault-source'",
+  );
+  const t = processTransport(true);
+  const before = server.arrivals.length;
+  try {
+    const p = t.get(url());
+    await sleep(200);
+    await disableSource(db, admin, "fault-source", "kill switch during the start wait (test)");
+    await assert.rejects(p, /fault-source is disabled; only approved sources may be contacted/);
+  } finally {
+    t.close();
+  }
+  await sleep(800);
+  assert.equal(server.arrivals.length, before, "nothing was sent");
+  await approve();
+  await db.query(
+    "update source_send_pace set next_start = clock_timestamp() where source_id = 'fault-source'",
+  );
+});
+
+test("without a shared slot, a request whose deadline passes while it waits for the in-process limiter is not sent (re-audit S4)", {
+  timeout: 20_000,
+}, async () => {
+  const t = new HttpTransport({
+    sourceId: "fault-source",
+    userAgent: UA,
+    allowedHosts: [`fault.test:${server.port}`],
+    limiter: new RateLimiter(60, 1), // the next start is 1,000 ms after the first
+    maxRetries: 0,
+    timeoutMs: 5000,
+    ...LOCAL,
+  });
+  const before = server.arrivals.length;
+  try {
+    await t.get(url());
+    await assert.rejects(
+      t.get(url(), { deadline: performance.now() + 200 }),
+      /ran out before it could be sent/,
+    );
+  } finally {
+    t.close();
+  }
+  await sleep(1200);
+  assert.equal(server.arrivals.length, before + 1, "only the first request was sent");
 });
 
 test("a request waiting for the shared slot is refused once the source is disabled", {

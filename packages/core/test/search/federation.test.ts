@@ -25,8 +25,8 @@ import { reserveDailyRequest } from "../../src/discovery/request-quota.ts";
 import { approveSource, disableSource } from "../../src/discovery/source-registry.ts";
 import { testOnlyTransportForSource } from "../../src/discovery/source-transport.ts";
 import { type Actor, loadActor } from "../../src/identity/authz.ts";
-import type { Database } from "../../src/platform/db.ts";
-import { runSearchConsumerCycle } from "../../src/search/documents.ts";
+import { type Database, openPostgres } from "../../src/platform/db.ts";
+import { applyRecordedRightsChanges, runSearchConsumerCycle } from "../../src/search/documents.ts";
 import {
   EXTERNAL_RECORD_FIELDS,
   type FederatedPage,
@@ -44,7 +44,7 @@ import {
 import type { SearchRequest } from "../../src/search/query.ts";
 import { approveOpenLibrary } from "../discovery/fixtures/harvest-fixtures.ts";
 import { loadRecorded, recordedBody, serveRecorded } from "../discovery/fixtures/open-library-harness.ts";
-import { freshDb, insertPrincipal } from "../helpers.ts";
+import { freshDb, freshPostgres, insertPrincipal, PG_URL } from "../helpers.ts";
 
 const PRINCIPIA_ISBN13 = "9780520009288"; // recorded: /isbn/ redirects to /books/OL7708128M.json
 const PRINCIPIA_ISBN10 = "0520009282";
@@ -457,11 +457,22 @@ test("a merged record is followed once to the record it now lives under", async 
     key: "/works/OL1W",
     location: "/works/OL104736W",
   });
-  const page = await ask(federation(t), "OL1W");
+  // Both requests carry the query's deadline: the follow-up is not sent after the budget either
+  // (re-audit S3).
+  const deadlines: Array<number | undefined> = [];
+  const watched: SourceTransport = {
+    get: (url, options) => {
+      deadlines.push(options?.deadline);
+      return t.get(url, options);
+    },
+  };
+  const page = await ask(federation(watched), "OL1W");
   assert.deepEqual(t.calls, [
     "https://openlibrary.org/works/OL1W.json",
     "https://openlibrary.org/works/OL104736W.json",
   ]);
+  assert.equal(deadlines.length, 2);
+  assert.ok(typeof deadlines[0] === "number" && deadlines[1] === deadlines[0], JSON.stringify(deadlines));
   const r = only(page.external_results);
   assert.equal(r.external_id, "OL104736W");
   assert.equal(r.match.identifier, "olid_work:OL1W");
@@ -814,4 +825,122 @@ test("at most a few lookups of a source wait at once; a query beyond them is tol
   );
   // Once they have finished, the source is asked again.
   assert.equal(only((await ask(federation(recorded()), PRINCIPIA_ISBN13)).coverage).status, "queried");
+});
+
+test("an answer stored while the source is being withdrawn is not kept (A-M3; re-audit S2b)", {
+  skip: PG_URL ? false : "needs DATABASE_URL (two connections)",
+  timeout: 30_000,
+}, async () => {
+  const { db: pg, url } = await freshPostgres({ max: 4 });
+  const other = await openPostgres({ connectionString: url, max: 1 });
+  try {
+    await approveOpenLibrary(pg, await insertPrincipal(pg, ["admin", "reviewer"], "founder (S2b test)"));
+    const f = new Federation(pg, {
+      adapters: [new OpenLibraryFederation(async () => recorded())],
+      budgetMs: 2000,
+      onCacheError: (e) => {
+        throw e;
+      },
+    });
+    // A withdrawal in progress in another process: disableSource's own statements, not yet committed.
+    let commit = () => {};
+    const committed = new Promise<void>((resolve) => {
+      commit = resolve;
+    });
+    let locked = () => {};
+    const isLocked = new Promise<void>((resolve) => {
+      locked = resolve;
+    });
+    const withdrawal = other.transaction(async (tx) => {
+      await tx.query(
+        "update source set status = 'disabled', disabled_reason = 'test' where id = 'open-library'",
+      );
+      await tx.query("delete from federation_cache where source_id = 'open-library'");
+      locked();
+      await committed;
+    });
+    await isLocked;
+    const query = federatedSearch(pg, { q: PRINCIPIA_ISBN13 }, f);
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    commit();
+    await withdrawal;
+    await query;
+    await f.settled();
+    const rows = await pg.query("select lookup from federation_cache where source_id = 'open-library'");
+    assert.equal(rows.rows.length, 0, "metadata of a withdrawn source was kept");
+  } finally {
+    await other.close();
+    await pg.close();
+  }
+});
+
+test("each lookup closes its transport when it ends, answered or failed (re-audit N9)", async () => {
+  await clearCache();
+  let closed = 0;
+  const inner = recorded();
+  const answering = { get: inner.get.bind(inner), close: () => closed++ };
+  assert.equal(only((await ask(federation(answering), PRINCIPIA_ISBN13)).coverage).status, "queried");
+  assert.equal(closed, 1);
+  const failing = {
+    get: async () => {
+      throw new ConnectorError("transient", "connection reset (test)");
+    },
+    close: () => closed++,
+  };
+  assert.equal(only((await ask(federation(failing), isbn13("978000000399"))).coverage).status, "failed");
+  assert.equal(closed, 2);
+});
+
+test("an identifier this library holds but may not show is not looked up, and its cached answer goes (re-audit N4)", async () => {
+  // Founder decision: the page says it cannot be looked up here, without saying why.
+  await clearCache();
+  const first = await ask(federation(recorded()), PRINCIPIA_ISBN13);
+  assert.equal(only(first.external_results).result_kind, "external");
+  assert.equal((await db.query("select 1 from federation_cache")).rows.length, 1, "the answer is cached");
+  // This library then records the same ISBN on an edition it may not show.
+  const work = await createWork(db, admin, { title: "A withheld treatise (N4)" });
+  const edition = await createEdition(db, admin, {
+    workId: work,
+    title: "A withheld treatise, the edition",
+    identifiers: [{ type: "isbn13", value: PRINCIPIA_ISBN13 }],
+  });
+  await recordRightsDecision(db, admin, {
+    object: { kind: "work", id: work },
+    action: "index_metadata",
+    decision: "granted",
+    basis: "test: grant",
+  });
+  await recordRightsDecision(db, admin, {
+    object: { kind: "edition", id: edition },
+    action: "index_metadata",
+    decision: "denied",
+    basis: "test: rights holder objection",
+  });
+  await applyRecordedRightsChanges(db);
+  assert.equal(
+    (await db.query("select 1 from federation_cache")).rows.length,
+    0,
+    "the cached answer was deleted with the denial",
+  );
+  const t = recorded();
+  const page = await ask(federation(t), PRINCIPIA_ISBN13);
+  assert.deepEqual(page.results, []);
+  assert.deepEqual(page.external_results, [], "the source's record is not shown");
+  assert.deepEqual(t.calls, [], "the source was not asked");
+  const c = only(page.coverage);
+  assert.equal(c.status, "unavailable");
+  assert.equal(c.retryable, false);
+  assert.match(c.message, /cannot be looked up here/);
+  assert.equal(page.explanation?.code, "no_match");
+  assert.match(page.explanation?.message ?? "", /cannot be looked up here/);
+  assert.doesNotMatch(JSON.stringify(page), /No work in the catalogue carries|withheld|denied|rights/i);
+  // A cached answer recorded before is not served either (the deletion is not the only guard).
+  await db.query(
+    `insert into federation_cache (source_id, lookup, adapter_version, outcome, records, retrieved_at, expires_at)
+     select source_id, 'isbn13:' || $1, adapter_version, outcome, records, retrieved_at, expires_at
+       from (values ('open-library', '1', 'found', '[{"title":"x"}]'::jsonb, now(), now() + interval '1 day'))
+            v(source_id, adapter_version, outcome, records, retrieved_at, expires_at)`,
+    [PRINCIPIA_ISBN13],
+  );
+  assert.deepEqual((await ask(federation(recorded()), PRINCIPIA_ISBN13)).external_results, []);
 });

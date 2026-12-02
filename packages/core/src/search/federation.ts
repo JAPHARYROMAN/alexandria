@@ -29,6 +29,7 @@ import { mapOpenLibrary, olidFromKey, olRef, typeKey } from "../discovery/connec
 import { transportForSource } from "../discovery/source-transport.ts";
 import type { Sql } from "../platform/db.ts";
 import {
+  identifierHeld,
   LOCAL_ONLY_TAIL,
   type SearchExplanation,
   type SearchFilters,
@@ -217,6 +218,13 @@ export class Federation {
     const ids = page.query.identifiers;
     const localMatch =
       page.total_matches > 0 || (page.explanation?.unfiltered_matches ?? 0) > 0 || Boolean(req.cursor);
+    // An identifier this library holds but may not show is not looked up elsewhere, and no cached
+    // answer for it is served (founder decision on re-audit N4).
+    const held =
+      page.query.interpreted_as === "identifier" &&
+      !localMatch &&
+      !hasFilters(req.filters) &&
+      (await identifierHeld(this.#db, ids));
     const answers = await Promise.all(
       this.adapters.map((a): Promise<Answer> | Answer => {
         const src = sources.get(a.sourceId);
@@ -240,6 +248,8 @@ export class Federation {
             "not_supported",
             `${name} was not asked because the filters cannot be applied to its records; search without filters to include it.`,
           );
+        if (held)
+          return say("unavailable", `${name} was not asked: this identifier cannot be looked up here.`);
         return this.#ask(a, src, ids, deadline);
       }),
     );
@@ -600,8 +610,18 @@ export class OpenLibraryFederation implements FederationAdapter {
     // Nothing is sent once the query's time is up: a request still waiting for its slot then is
     // dropped and its quota unit given back (A-M2).
     const deadline = performance.now() + budgetMs;
-    const url = openLibraryLookupUrl(key);
     const t = await this.#transport(budgetMs);
+    try {
+      return await this.#ask(t, key, deadline);
+    } finally {
+      // Each lookup has its own transport: its kept-alive connections are closed with it, not left
+      // open until the source drops them (M03-end re-audit N9).
+      (t as { close?: () => void }).close?.();
+    }
+  }
+
+  async #ask(t: SourceTransport, key: string, deadline: number): Promise<Lookup> {
+    const url = openLibraryLookupUrl(key);
     let res = await get(t, url, deadline);
     // A record Open Library merged into another answers with /type/redirect: follow it once.
     let body = res.status === 200 ? decode(res) : null;

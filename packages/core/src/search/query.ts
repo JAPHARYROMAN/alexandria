@@ -507,7 +507,8 @@ export async function search(sql: Sql, req: SearchRequest): Promise<SearchPage> 
     }
     if (shown.length === 0) {
       const unfiltered = f.where.length > 0 ? await countOf(tx, m.cte, m.params) : 0;
-      explanation = explain(n, ids, unfiltered, position !== null, interpreted.notes);
+      const held = unfiltered === 0 && position === null && (await identifierHeld(tx, ids));
+      explanation = explain(n, ids, unfiltered, position !== null, interpreted.notes, held);
     }
     return {
       api_version: SEARCH_API_VERSION,
@@ -534,12 +535,35 @@ async function countOf(sql: Sql, cte: string, params: unknown[]): Promise<number
 /** The end of every local explanation; federation.ts replaces it with what each source said. */
 export const LOCAL_ONLY_TAIL = "Only this library's catalogue was searched; other sources were not queried.";
 
+/**
+ * True when this library holds one of `ids` (on a work, an edition or a source record), whether or
+ * not any work carrying it may be shown. A held identifier that no shown work carries is not looked
+ * up at other sources and is not said to be absent: that would be untrue, and saying why would tell
+ * what may not be shown (founder decision on re-audit N4).
+ */
+export async function identifierHeld(sql: Sql, ids: readonly string[]): Promise<boolean> {
+  if (ids.length === 0) return false;
+  const { rows } = await sql.query(
+    `with q as (select split_part(x, ':', 1) as type, substr(x, strpos(x, ':') + 1) as value
+                 from unnest($1::text[]) x)
+     select 1 from identifier i join q on q.type = i.type and q.value = i.value
+      where i.work_id is not null or i.edition_id is not null
+     union all
+     select 1 from source_record sr join q on q.value = sr.external_id
+      where q.type in ('olid_work', 'olid_edition')
+     limit 1`,
+    [ids],
+  );
+  return rows.length > 0;
+}
+
 function explain(
   n: Normalized,
   ids: string[],
   unfiltered: number,
   paged: boolean,
   notes: string[],
+  held = false,
 ): SearchExplanation {
   const federation = "not_queried" as const;
   const tail = LOCAL_ONLY_TAIL;
@@ -554,6 +578,8 @@ function explain(
       unfiltered_matches: unfiltered,
       federation,
     };
+  if (ids.length > 0 && held)
+    return { code: "no_match", message: `${ids.join(" or ")} cannot be looked up here. ${tail}`, federation };
   if (ids.length > 0)
     return {
       code: "identifier_not_held",

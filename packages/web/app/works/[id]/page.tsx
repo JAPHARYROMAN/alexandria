@@ -187,7 +187,7 @@ function Sources({ w }: { w: WorkPassport }) {
           {w.sources.length === 0
             ? "This work's source records are"
             : "Some of this work's source records are"}{" "}
-          not shown, because their rights do not permit it.
+          not shown, because their rights or this library's policies do not permit it.
         </p>
       ) : null}
       {w.sources.length === 0 ? (

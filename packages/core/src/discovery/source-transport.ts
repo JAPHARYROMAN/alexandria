@@ -10,6 +10,7 @@ import { ConnectorError } from "./connector.ts";
 import {
   HttpTransport,
   type HttpTransportOptions,
+  type RateLimiter,
   type Resolver,
   sourceLimiter,
   userAgentFromEnv,
@@ -44,6 +45,8 @@ export interface TestTransportOverrides {
   schemes?: readonly ("https" | "http")[];
   resolver?: Resolver;
   addressPolicy?: AddressPolicy;
+  /** Its own in-process limiter, as in another process (the shared slot must then keep the envelope). */
+  limiter?: RateLimiter;
 }
 
 export function transportForSource(
@@ -110,7 +113,7 @@ async function build(
     sourceId,
     userAgent,
     allowedHosts: row.allowed_hosts,
-    limiter: sourceLimiter(sourceId, row.rate_limit_per_minute, concurrency),
+    limiter: overrides.limiter ?? sourceLimiter(sourceId, row.rate_limit_per_minute, concurrency),
     beforeRequest: dailyQuotaHook(db, sourceId, options.quotaShare ?? "any"),
     sendSlot: sharedSendSlot(db, sourceId, { leaseMs }),
   } as HttpTransportOptions);

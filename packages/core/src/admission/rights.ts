@@ -164,7 +164,8 @@ export interface RightsEvaluation {
 
 export interface EvaluateOptions {
   jurisdiction?: string;
-  at?: Date;
+  /** A Date, or a timestamptz text (keeps the database's microseconds). */
+  at?: Date | string;
 }
 
 export async function evaluateRights(
