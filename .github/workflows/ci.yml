@@ -55,6 +55,7 @@ jobs:
           --health-retries 30
     env:
       DATABASE_URL: postgres://postgres@127.0.0.1:5432/postgres
+      ALEXANDRIA_TEST_S3: http://127.0.0.1:55470
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -62,8 +63,19 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      # M04-T02: the object store contract and the artifact tests also run against an S3-compatible
+      # server (Versity S3 Gateway, same digest and settings as docker-compose.test.yml). It is started
+      # with docker run because a service container cannot be given its command. Test-only keys.
+      - run: |
+          docker run -d --name s3 -p 127.0.0.1:55470:7070 \
+            -e ROOT_ACCESS_KEY=alexandria-test -e ROOT_SECRET_KEY=alexandria-test-secret-not-a-credential \
+            -e VGW_PORT=:7070 -e VGW_QUIET=true --tmpfs /data --tmpfs /meta \
+            versity/versitygw@sha256:8319a530d08d537426e2f855bae5280709795dc73a3f0c347973ef915d6343c5 \
+            posix --sidecar /meta /data
+          for i in $(seq 1 30); do curl -s -o /dev/null "$ALEXANDRIA_TEST_S3" && exit 0; sleep 1; done
+          docker logs s3; exit 1
       - run: >-
-          node tools/require-env.mjs DATABASE_URL &&
+          node tools/require-env.mjs DATABASE_URL ALEXANDRIA_TEST_S3 &&
           node --test --test-reporter=spec --test-reporter-destination=stdout
           --test-reporter=./tools/ci-annotations.mjs --test-reporter-destination=stdout
           "packages/*/test/**/*.test.ts"

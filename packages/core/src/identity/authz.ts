@@ -32,6 +32,8 @@ export const PERMISSIONS = {
   "queue.pause": ["admin"],
   "search.rebuild": ["admin"],
   "role.grant": ["admin"],
+  "artifact.store": ["admin"],
+  "artifact.verify": ["admin"],
 } as const satisfies Record<string, readonly Role[]>;
 
 export type Permission = keyof typeof PERMISSIONS;
@@ -42,6 +44,8 @@ export const SYSTEM_PERMISSIONS: ReadonlySet<Permission> = new Set<Permission>([
   "job.enqueue",
   "queue.pause",
   "search.rebuild",
+  "artifact.store",
+  "artifact.verify",
 ]);
 
 export class AuthorizationError extends Error {

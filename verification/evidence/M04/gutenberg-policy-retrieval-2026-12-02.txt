@@ -1,0 +1,35 @@
+M04-T01 Project Gutenberg policy review: retrieval log
+=====================================================
+Retrieved by: CEA (Chief Engineering Agent), 2026-12-02 (UTC).
+User-Agent on every automated request: "Alexandria-policy-review/0.1 (policy review; contact pending)".
+No personal contact details were sent. Only the policy pages below were requested; nothing else.
+
+1. From this machine (curl, sequential, 3 s apart, redirects followed up to 3)
+-----------------------------------------------------------------------------
+retrieved_at          url -> http status, final url, bytes, sha256
+2026-12-02T14:34:38Z https://www.gutenberg.org/policy/terms_of_use.html -> 503 https://www.gutenberg.org/policy/terms_of_use.html 913 28c493eb3933b145b87c99536b263b8d10860069cf455b5b6ced4930518eafb9
+2026-12-02T14:34:43Z https://www.gutenberg.org/policy/robot_access.html -> 503 https://www.gutenberg.org/policy/robot_access.html 913 28c493eb3933b145b87c99536b263b8d10860069cf455b5b6ced4930518eafb9
+2026-12-02T14:34:48Z https://www.gutenberg.org/policy/license.html -> 503 https://www.gutenberg.org/policy/license.html 913 28c493eb3933b145b87c99536b263b8d10860069cf455b5b6ced4930518eafb9
+2026-12-02T14:34:52Z https://www.gutenberg.org/policy/permission.html -> 503 https://www.gutenberg.org/policy/permission.html 913 28c493eb3933b145b87c99536b263b8d10860069cf455b5b6ced4930518eafb9
+2026-12-02T14:34:58Z https://www.gutenberg.org/help/mirroring.html -> 503 https://www.gutenberg.org/help/mirroring.html 913 28c493eb3933b145b87c99536b263b8d10860069cf455b5b6ced4930518eafb9
+2026-12-02T14:35:03Z https://www.gutenberg.org/ebooks/offline_catalogs.html -> 503 https://www.gutenberg.org/ebooks/offline_catalogs.html 913 28c493eb3933b145b87c99536b263b8d10860069cf455b5b6ced4930518eafb9
+2026-12-02T14:35:07Z https://www.gutenberg.org/help/copyright.html -> 503 https://www.gutenberg.org/help/copyright.html 913 28c493eb3933b145b87c99536b263b8d10860069cf455b5b6ced4930518eafb9
+2026-12-02T14:35:12Z https://www.gutenberg.org/robots.txt -> 503 https://www.gutenberg.org/robots.txt 913 28c493eb3933b145b87c99536b263b8d10860069cf455b5b6ced4930518eafb9
+
+Every page, robots.txt included, returned the same 913-byte maintenance page
+(title "Temporarily Down for Maintenance"). Headers of https://www.gutenberg.org/:
+HTTP/1.1 503 Service Unavailable; retry-after: 21600; cache-control: no-store.
+
+2. In a real browser on the same connection (the Claude desktop app's browser pane)
+-----------------------------------------------------------------------------------
+https://www.gutenberg.org/policy/terms_of_use.html: HTTP 503, the same maintenance page.
+
+3. From a different network (an agent fetcher, not this machine), 2026-12-02 ~14:37Z
+-----------------------------------------------------------------------------------
+All 8 URLs: HTTP 503, Retry-After 21600 (robots.txt: one dropped connection, then 503).
+So the outage is site-wide, not a block on this machine or region.
+
+Earlier: 2026-11-30 ~14:40Z, the M00 probe got the same 503 (verification/evidence/M00/field-probes.txt).
+
+Result: no policy text could be read. M04-T01 is blocked (B-03). Nothing was requested
+from Gutenberg beyond these policy pages. Next attempt after the Retry-After window.

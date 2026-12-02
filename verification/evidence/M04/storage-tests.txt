@@ -1,0 +1,80 @@
+# M04-T02 storage tests, 2026-12-02T15:16Z, HEAD 5f46d9b plus the uncommitted T02 work.
+# Windows 11, Node v26.13.1. S3-compatible server: Versity S3 Gateway v1.11.0,
+#   versity/versitygw@sha256:8319a530d08d537426e2f855bae5280709795dc73a3f0c347973ef915d6343c5 (docker-compose.test.yml, tmpfs).
+# Test bytes are SYNTHETIC (labelled in each object); no external request is made by these tests.
+#
+# 1. npm run verify (PGlite; S3 cases skip without ALEXANDRIA_TEST_S3):
+#    ℹ tests 308
+#    ℹ pass 302
+#    ℹ fail 0
+#    ℹ skipped 6
+#    ℹ tests 30
+#    ℹ pass 30
+#    ℹ fail 0
+#    ℹ skipped 0
+#    EXIT=0
+# 2. DATABASE_URL=postgres://postgres@127.0.0.1:55432/postgres ALEXANDRIA_TEST_S3=http://127.0.0.1:55470 npm run test:pg
+#    (PostgreSQL 19.0 and the S3 server; nothing skipped):
+#    ℹ tests 334
+#    ℹ pass 334
+#    ℹ fail 0
+#    ℹ skipped 0
+#    EXIT=0
+# 3. Mutation checks: verification/evidence/M04/storage-mutation-checks.txt (25/25 caught).
+#
+# Storage tests from run 2 (spec reporter):
+▶ two filesystem stores
+  ✔ storing needs artifact.store and a granted acquire decision; a refusal writes nothing (1135.8479ms)
+  ✔ a stored artifact carries id, media type, size, hash, source, acquisition date, rights record, location and status (1002.6127ms)
+  ✔ storing the same bytes again for the same edition returns the existing artifact and writes nothing new (988.5847ms)
+  ✔ a corrupted copy is detected on read, never served, and rewritten from the good copy (1080.4993ms)
+  ✔ a missing copy is restored from the replica; the restored artifact passes checksum and metadata verification (969.948ms)
+  ✔ when no copy is good nothing is served and the artifact is marked damaged; an unreachable store changes no status (731.7495ms)
+  ✔ a processing job that fails leaves the original's checksum unchanged, and its key cannot take other bytes (684.6286ms)
+  ✔ a revoked acquire decision stops new storage, but keeps what was stored (withdrawal is a separate act) (528.8886ms)
+  ✔ a store that accepts the bytes but returns other bytes fails the write check: nothing is recorded (452.1877ms)
+  ✔ other bytes already under an original's key are a damaged object: storing replaces them (457.3086ms)
+  ✔ a withdrawn artifact is never served, even with good copies; only staff run the scan (470.4076ms)
+✔ two filesystem stores (8505.0863ms)
+▶ a filesystem primary and an S3 replica
+  ✔ storing needs artifact.store and a granted acquire decision; a refusal writes nothing (436.8641ms)
+  ✔ a stored artifact carries id, media type, size, hash, source, acquisition date, rights record, location and status (452.1055ms)
+  ✔ storing the same bytes again for the same edition returns the existing artifact and writes nothing new (479.9347ms)
+  ✔ a corrupted copy is detected on read, never served, and rewritten from the good copy (624.2099ms)
+  ✔ a missing copy is restored from the replica; the restored artifact passes checksum and metadata verification (426.2211ms)
+  ✔ when no copy is good nothing is served and the artifact is marked damaged; an unreachable store changes no status (447.4267ms)
+  ✔ a processing job that fails leaves the original's checksum unchanged, and its key cannot take other bytes (434.7199ms)
+  ✔ a revoked acquire decision stops new storage, but keeps what was stored (withdrawal is a separate act) (403.4264ms)
+  ✔ a store that accepts the bytes but returns other bytes fails the write check: nothing is recorded (422.3492ms)
+  ✔ other bytes already under an original's key are a damaged object: storing replaces them (400.7445ms)
+  ✔ a withdrawn artifact is never served, even with good copies; only staff run the scan (356.6629ms)
+✔ a filesystem primary and an S3 replica (4885.5839ms)
+✔ the fixity log cannot be edited or deleted (328.024ms)
+✔ the database refuses stored bytes without their acquisition record (AX-025.02) (285.6234ms)
+✔ filesystem: bytes put under a key come back identical, every byte value included (27.3746ms)
+✔ filesystem: a missing key reads as null, not an error (4.5368ms)
+✔ filesystem: bytes that do not match their stated sha256 are refused (2.2792ms)
+✔ filesystem: a conditional write never replaces an existing object (11.8253ms)
+✔ filesystem: two conditional writes of one key at once: exactly one creates it (10.7761ms)
+✔ filesystem: list gives the keys under a prefix in order, and nothing else (33.6614ms)
+✔ filesystem: delete removes an object (8.0712ms)
+✔ filesystem: unsafe or malformed keys are refused before any request (3.4133ms)
+✔ filesystem: empty and oversized objects are refused (71.9801ms)
+✔ filesystem: an original's content-addressed key round-trips (7.6545ms)
+▶ S3-compatible server
+  ✔ S3: bytes put under a key come back identical, every byte value included (125.7352ms)
+  ✔ S3: a missing key reads as null, not an error (36.3275ms)
+  ✔ S3: bytes that do not match their stated sha256 are refused (22.266ms)
+  ✔ S3: a conditional write never replaces an existing object (41.2449ms)
+  ✔ S3: two conditional writes of one key at once: exactly one creates it (34.9794ms)
+  ✔ S3: list gives the keys under a prefix in order, and nothing else (76.8093ms)
+  ✔ S3: delete removes an object (30.5989ms)
+  ✔ S3: unsafe or malformed keys are refused before any request (8.5474ms)
+  ✔ S3: empty and oversized objects are refused (72.4716ms)
+  ✔ S3: an original's content-addressed key round-trips (21.168ms)
+  ✔ wrong credentials are refused by the server, and the error names no secret (8.9537ms)
+✔ S3-compatible server (480.6176ms)
+✔ an S3 store is configured only with a bare http(s) endpoint, a valid bucket and credentials (0.597ms)
+✔ an unreachable S3 endpoint is an ObjectStoreError, not a hang (0.9492ms)
+✔ filesystem: writes go through a temporary file that is never listed or left behind (9.9236ms)
+✔ filesystem: a file placed under the root by something else is read as it is (the artifact layer checks hashes) (2.6809ms)

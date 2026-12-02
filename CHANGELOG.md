@@ -177,3 +177,17 @@ Newest last.
   - First artifact source: Project Gutenberg. Nothing is requested from it beyond its policy pages until you approve its envelope.
   - Parsing: plain text, HTML and EPUB, in TypeScript, in an isolated process. No Python, PDF or OCR yet.
   - Uploads: named staff only, with signed session tokens issued from the command line. No public sign-up; no passwords or email collected.
+
+## 2026-12-02 — M04-T02 artifact storage; M04-T01 blocked
+- Founder decision: MinIO images could not be pulled (Docker Hub refused; the quay.io repository has no tags), so the S3-compatible test server is Versity S3 Gateway v1.11.0, pinned by digest in `docker-compose.test.yml` (port 55470, tmpfs, test-only keys).
+- Storage (`packages/core/src/storage/`, ADR-009): one `ObjectStore` interface with a filesystem adapter and an S3 adapter (own SigV4 signing with `node:crypto`, no SDK). Both pass one 10-case contract suite. Bytes are checked on the way in (the filesystem adapter hashes them; the S3 adapter states the SHA-256 twice and the server refuses a mismatch). Originals are content-addressed and written conditionally, so a key never takes other bytes.
+- Artifacts (`artifacts.ts`, migration 0012):
+  - `storeOriginal` needs `artifact.store` and a granted acquire decision. It writes every configured store and reads each copy back. One transaction records the full AX-025.02 record, the copies, the fixity checks, an audit event and `work.changed`. The same bytes again for the same owner return the existing artifact.
+  - `readArtifact` checks the hash on every read and serves nothing that differs. A corrupted or missing copy is recorded in the append-only `fixity_event` log, marked, and rewritten from a good copy. With no good copy the artifact is marked damaged or missing. An unreachable store changes no status. Withdrawn artifacts are never served.
+  - `verifyArtifacts` is the scan (`artifact.verify`).
+  - The database refuses stored bytes without their acquisition record, and stored derivatives without their manifest (AX-030.02).
+- An M01 test fixture now carries the acquisition record that migration 0012 requires.
+- CI: the PostgreSQL job starts the S3 server (`docker run` of the pinned image) and requires `ALEXANDRIA_TEST_S3`, so the S3 tests cannot silently skip.
+- 25/25 mutation checks caught (two first-run survivors, a store that returns other bytes and a damaged object already under the key, led to two new tests). Full suite: PGlite 302 pass + 6 skipped; PostgreSQL 19.0 with the S3 server 334/334; web tests 30/30.
+- Ledger: AX-025.02 and AX-031.01 are PARTIALLY IMPLEMENTED (L3); AX-030.02 is PARTIALLY IMPLEMENTED (L1, schema only).
+- M04-T01 is BLOCKED: every Gutenberg policy page answered HTTP 503 (Retry-After 21600) from three vantage points on 2026-12-02; nothing else was requested (B-03; `verification/evidence/M04/gutenberg-policy-retrieval-2026-12-02.txt`).

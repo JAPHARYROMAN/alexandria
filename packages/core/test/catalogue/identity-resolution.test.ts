@@ -77,8 +77,10 @@ async function seed(db: Database) {
     identifiers: [{ type: "isbn13", value: ISBN_DE }],
   });
   await db.query(
-    `insert into artifact(edition_id, representation, media_type, sha256, byte_size, storage_locator)
-     values ($1, 'original', 'application/pdf', $2, 1000, 'fixture://scan')`,
+    // Since M04-T02 (migration 0012) stored bytes need their acquisition record.
+    `insert into artifact(edition_id, representation, media_type, sha256, byte_size, storage_locator,
+       acquisition_method, acquired_at, acquisition_rights)
+     values ($1, 'original', 'application/pdf', $2, 1000, 'fixture://scan', 'import', now(), '{"fixture": true}')`,
     [e1859, SHA_SCAN],
   );
   const principlesA = await createWork(db, reviewer, {

@@ -707,14 +707,24 @@ entries:
   owner: null
   blockers: []
 - id: AX-025.02
-  status: NOT STARTED
+  status: PARTIALLY IMPLEMENTED
   generation: G1
   milestones: [M04]
-  maturity: L0
+  maturity: L3
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
-  owner: null
+  - "M04-T02: stored originals carry id, media type, size, hash, source, acquisition method and date, rights evaluation, storage location and lifecycle status; the database refuses stored bytes without that record; filesystem and S3-compatible (Versity S3 Gateway) stores; PGlite and PostgreSQL 19.0; 25/25 mutation checks caught (verification/evidence/M04/). Synthetic bytes only: no real artifact, reader or external-link journey yet (M04-T04, T05, T09)"
+  owner: CEA
   blockers: []
+  implementation_paths:
+  - db/migrations/0012_m04_artifact_storage.sql
+  - packages/core/src/storage/artifacts.ts
+  - packages/core/src/storage/object-store.ts
+  - packages/core/src/storage/fs-store.ts
+  - packages/core/src/storage/s3-store.ts
+  test_ids:
+  - packages/core/test/storage/artifacts.test.ts
+  - packages/core/test/storage/object-store.test.ts
 - id: AX-025.03
   status: NOT STARTED
   generation: G1
@@ -869,14 +879,19 @@ entries:
   owner: null
   blockers: []
 - id: AX-030.02
-  status: NOT STARTED
+  status: PARTIALLY IMPLEMENTED
   generation: G1–G2
   milestones: [M04]
-  maturity: L0
+  maturity: L1
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
-  owner: null
+  - "M04-T02: the derivative manifest is designed into the schema (processor_version, input_sha256, rights_basis; required for stored derivatives by artifact_derivative_manifest_check) and originals are never replaced (a failed processing job leaves the checksum unchanged, tested); no derivative is produced yet (M04-T03)"
+  owner: CEA
   blockers: []
+  implementation_paths:
+  - db/migrations/0012_m04_artifact_storage.sql
+  test_ids:
+  - packages/core/test/storage/artifacts.test.ts
 - id: AX-030.03
   status: NOT STARTED
   generation: G1–G2
@@ -887,14 +902,20 @@ entries:
   owner: null
   blockers: []
 - id: AX-031.01
-  status: NOT STARTED
+  status: PARTIALLY IMPLEMENTED
   generation: G1–G4
   milestones: [M04, M12]
-  maturity: L0
+  maturity: L3
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
-  owner: null
+  - "M04-T02: SHA-256 fixity on write (read back) and on every read; a corrupted or missing copy is never served, is recorded in the append-only fixity_event log and rewritten from a good copy; the scan restores missing replicas; filesystem and S3-compatible stores; 25/25 mutation checks caught (verification/evidence/M04/). Local stores only: no second physical location, no scheduled scan, no alerting"
+  owner: CEA
   blockers: []
+  implementation_paths:
+  - packages/core/src/storage/artifacts.ts
+  - db/migrations/0012_m04_artifact_storage.sql
+  test_ids:
+  - packages/core/test/storage/artifacts.test.ts
 - id: AX-031.02
   status: NOT STARTED
   generation: G1–G4

@@ -775,3 +775,43 @@ Template: assignment, commit, requirements, changed paths, commands, results, ma
 **Interpretation for you to check:** private bookmarks, highlights and notes (AX-027.01) need reader accounts. Under staff-only accounts I left them to M06's personal library: M04 readers are anonymous. Say if you want them for staff in M04.
 
 **Next:** M04-T01 (Gutenberg policy review) and M04-T02 (storage).
+
+## 2026-12-02 — M04-T02 artifact storage; M04-T01 blocked (Chief Engineering Agent)
+
+**Founder decision:** the S3-compatible test server is Versity S3 Gateway v1.11.0 (Apache-2.0), pinned by digest, because MinIO images could not be pulled.
+
+**M04-T02: VERIFIED WITHIN SCOPE.**
+- What it does:
+  - Artifact bytes are kept in every configured object store, under keys derived from their SHA-256.
+  - Each copy is checked when it is written and on every read.
+  - Bad or missing copies are repaired from a good one.
+  - Nothing that differs from the record is ever served.
+- Storing needs the admin permission `artifact.store` and a granted acquire decision. The rights evaluation is kept with the artifact.
+- Design and limits are in ADR-009 (`architecture/decisions/ADR-009-artifact-storage.md`).
+- Tests:
+  - The contract suite ran on the filesystem and on the S3 server.
+  - The artifact tests ran on two filesystem stores and on a filesystem primary with an S3 replica.
+  - 25/25 mutation checks caught.
+  - PGlite 302 pass + 6 skipped; PostgreSQL 19.0 with the S3 server 334/334.
+- Evidence:
+  - `verification/evidence/M04/storage-tests.txt`
+  - `verification/evidence/M04/storage-mutation-checks.txt`
+- Limits for you to know:
+  - Synthetic bytes only; no real artifact is stored until T04.
+  - Local stores only (no cloud provider or second location before M05).
+  - Objects up to 64 MiB, held in memory.
+  - Bytes are written before the database transaction, so a failed transaction can leave an unreferenced object. It is harmless and listable, but there is no cleanup job.
+  - Good reads are not logged.
+  - No scheduled scan or alerting.
+
+**M04-T01: BLOCKED (B-03).**
+- Every Gutenberg policy page answered HTTP 503, with Retry-After 21600 (6 hours).
+- This held from the command line, the built-in browser and a second network.
+- Nothing beyond the policy pages was requested.
+- Next attempt: the policy pages only, after the window.
+
+**To run the S3 tests locally:** `docker compose -f docker-compose.test.yml up -d s3`, then set `ALEXANDRIA_TEST_S3=http://127.0.0.1:55470`.
+
+**Next:**
+- M04-T03 (the isolated parser), which depends only on T02.
+- Re-probe Gutenberg's policy pages for T01.

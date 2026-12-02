@@ -6,6 +6,9 @@
 #   docker compose -f docker-compose.test.yml up -d --wait
 #   $env:DATABASE_URL = "postgres://postgres@127.0.0.1:55432/postgres"; npm run test:pg
 #   docker compose -f docker-compose.test.yml down
+# The s3 service (M04-T02) is a local S3-compatible server for the object storage tests:
+#   docker compose -f docker-compose.test.yml up -d s3
+#   $env:ALEXANDRIA_TEST_S3 = "http://127.0.0.1:55470"   (test-only credentials below; data on tmpfs)
 services:
   postgres:
     image: postgres@sha256:cac45fb483caee3668946088a1c0532db89d5285c28dbfeac889b4068296e06f
@@ -21,3 +24,19 @@ services:
       interval: 1s
       timeout: 3s
       retries: 30
+  s3:
+    # Versity S3 Gateway v1.11.0 (Apache-2.0), pinned by digest; founder decision 2026-12-02, after
+    # MinIO's images stopped being publicly available. Published on 127.0.0.1 only. The access key
+    # and secret are throwaway values for this local test container, not credentials for anything.
+    image: versity/versitygw@sha256:8319a530d08d537426e2f855bae5280709795dc73a3f0c347973ef915d6343c5
+    environment:
+      ROOT_ACCESS_KEY: alexandria-test
+      ROOT_SECRET_KEY: alexandria-test-secret-not-a-credential
+      VGW_PORT: ":7070"
+      VGW_QUIET: "true"
+    command: ["posix", "--sidecar", "/meta", "/data"]
+    ports:
+      - "127.0.0.1:55470:7070"
+    tmpfs:
+      - /data
+      - /meta

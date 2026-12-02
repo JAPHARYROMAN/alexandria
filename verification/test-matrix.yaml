@@ -300,6 +300,15 @@ tests:
   evidence: verification/evidence/M03/review-findings.md; verification/evidence/M03/review-mutation-checks.txt
   reviewer: independent agent review (5aceb1d) and re-audit (b292307) + mutation checks; the corrections in c5f377f are not re-audited
   limitations: Reviewers are agents of the same model family as the author, not humans. Open parts in D-13 (N3 by founder decision; N5 fails closed with no alerting; N11; A-L3 remainder; B-L4; B-M3 residual). The races run on PostgreSQL only; the shared send slot was not run across operating-system processes or live.
+- id: M04-V02
+  requirement_ids: [AX-025.02, AX-030.02, AX-031.01]
+  fixture: "SYNTHETIC labelled test bytes stored through the real APIs (catalogue works and editions, rights decisions, jobs); two filesystem stores in temporary directories, and a filesystem primary with an S3 replica on Versity S3 Gateway v1.11.0 (docker-compose.test.yml, pinned by digest, tmpfs, test-only keys); corruption, deletion, a store that returns other bytes, a damaged object under the key and an unreachable store injected by the tests"
+  command: "npm run verify; DATABASE_URL=postgres://postgres@127.0.0.1:55432/postgres ALEXANDRIA_TEST_S3=http://127.0.0.1:55470 npm run test:pg; ALEXANDRIA_TEST_S3=http://127.0.0.1:55470 node tools/m04/mutation-check-t02.mjs"
+  expected: "One storage contract suite passes on the filesystem adapter and on the S3-compatible server; every stored artifact carries id, media type, size, hash, source, acquisition date, rights record, storage location and lifecycle status; a corrupted or missing object is detected on read and never served; restoring it from a replica passes checksum and metadata verification; a failed processing job leaves the original's checksum unchanged"
+  actual: "Contract 10/10 on the filesystem and 10/10 on the S3 server (plus wrong credentials → 403 with no secret in the error); artifact cases 11/11 on each store set, plus the append-only fixity log and the database's record check. npm run verify exit 0 (core PGlite 302 pass + 6 skipped; web 30/30); npm run test:pg 334/334 on PostgreSQL 19.0 with the S3 server, none skipped. Mutations 25/25 caught (two first-run survivors led to two new tests)."
+  evidence: verification/evidence/M04/storage-tests.txt; verification/evidence/M04/storage-mutation-checks.txt; architecture/decisions/ADR-009-artifact-storage.md
+  reviewer: mutation checks (author-chosen, ad hoc); no independent review yet
+  limitations: "Synthetic bytes, no real artifact yet; local stores only (no cloud provider or second physical location until M05); Versity S3 Gateway stands in for S3; objects up to 64 MiB, held in memory; an unreferenced object can be left if the database transaction fails; no scheduled scan or alerting; CI not yet run for this commit."
 required_fields:
 - id
 - requirement_ids

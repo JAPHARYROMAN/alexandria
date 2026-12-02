@@ -694,7 +694,8 @@ tasks:
 # ───────────────────── M04 Authorized reader and contribution ─────────────────────
 # Decomposed 2026-12-02 at M04 start, from M04-EPIC and the founder's decisions:
 #   storage: filesystem adapter + the same interface validated against a local
-#   S3-compatible server (MinIO in Docker, exact pinned image); first artifact
+#   S3-compatible server (MinIO in Docker, exact pinned image; MinIO could not be
+#   pulled, so the founder chose Versity S3 Gateway on 2026-12-02); first artifact
 #   source: Project Gutenberg, reviewed and approved before any request; parsing:
 #   plain text, HTML and EPUB in TypeScript in an isolated process (no Python,
 #   PDF or OCR yet); uploads by staff only (no public sign-up).
@@ -713,23 +714,36 @@ tasks:
   - The review records each policy URL read, its date, a paraphrase (no full text) and a hash of the page.
   - The proposed envelope names endpoints, formats, rate, concurrency, daily budget and the rights basis per action (discover, index_metadata, acquire, read, download).
   - No request is sent to Gutenberg beyond reading its policy pages until the founder approves the envelope (recorded).
-  status: NOT STARTED
+  status: BLOCKED
+  status_notes:
+  - "2026-12-02: every Gutenberg policy page answered HTTP 503 (Retry-After 21600), from curl, the built-in browser and a second network; nothing else was requested (verification/evidence/M04/gutenberg-policy-retrieval-2026-12-02.txt). Blocker B-03; re-probe the policy pages only, after the Retry-After window."
 - id: M04-T02
   milestone: M04
   requirements: [AX-025.02, AX-030.02, AX-031.01]
   depends_on: [M01-T03]
   scope: >-
     Artifact storage: a storage interface with a filesystem adapter and an
-    S3 adapter validated against a local MinIO (exact pinned image);
+    S3 adapter validated against a local S3-compatible server (exact pinned image);
     content-addressed originals, never overwritten; representation manifest
     (migration); SHA-256 fixity on write and on every read; replica and
     restore. ADR-009.
   acceptance:
-  - One storage contract suite passes on the filesystem adapter and on MinIO.
+  - One storage contract suite passes on the filesystem adapter and on the local S3-compatible server (founder, 2026-12-02: Versity S3 Gateway, MinIO images unavailable).
   - Every stored artifact carries id, media type, size, hash, source, acquisition date, rights record, storage location and lifecycle status.
   - A corrupted or missing object is detected on read and never served; restoring it from a replica passes checksum and metadata verification.
   - A failed processing job leaves the original's checksum unchanged (test).
-  status: NOT STARTED
+  status: VERIFIED WITHIN SCOPE
+  status_notes:
+  - "Acceptance 1: the object store contract (10 cases) passes on FsObjectStore and on S3ObjectStore against Versity S3 Gateway v1.11.0 (pinned by digest, tmpfs), with own SigV4 signing (no SDK); wrong credentials get HTTP 403 and the error names no secret."
+  - "Acceptance 2: migration 0012 adds source, acquisition method and date, the rights evaluation (acquisition_rights), lifecycle status, and the derivative manifest columns (AX-030.02); the database refuses stored bytes without the acquisition record. storeOriginal needs artifact.store and a granted acquire decision (default deny, deny wins), and records audit and work.changed."
+  - "Acceptance 3: originals are content-addressed (sha256/aa/bb/<hash>) and written conditionally; every copy is read back on write; every read checks the hash and serves nothing that differs; a corrupted or missing copy is recorded in the append-only fixity_event log, marked, and rewritten from a good copy; a scan restores a missing replica and the restored artifact passes checksum and metadata checks; with no good copy the artifact is marked damaged or missing; an unreachable store changes no status; a withdrawn artifact is never served."
+  - "Acceptance 4: a processing job that fails (compute/jobs.ts, retries exhausted) leaves the stored bytes and their checksum unchanged, and the original's key refuses other bytes."
+  - "Each artifact case runs on two filesystem stores and on a filesystem primary with an S3 replica. Full suite: npm run verify exit 0 (core PGlite 302 pass + 6 skipped; web tests 30/30); npm run test:pg with ALEXANDRIA_TEST_S3: 334/334 on PostgreSQL 19.0, none skipped. Mutation checks 25/25 caught (2 survivors of the first run, a store that returns other bytes and a damaged object already under the key, led to two new tests). CI runs the S3 tests in the PostgreSQL job."
+  - "Limitations: local stores only (no cloud provider or second physical location until M05); Versity S3 Gateway stands in for S3; whole objects in memory up to 64 MiB; bytes are written before the database transaction, so a failed transaction can leave an unreferenced object (no cleanup job); good reads are not logged; no real artifact stored yet (M04-T04); no independent review yet."
+  evidence:
+  - verification/evidence/M04/storage-tests.txt
+  - verification/evidence/M04/storage-mutation-checks.txt
+  - architecture/decisions/ADR-009-artifact-storage.md
 - id: M04-T03
   milestone: M04
   requirements: [AX-030.02, AX-027.03, AX-028.02]
