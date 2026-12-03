@@ -10,10 +10,17 @@
 // so harvests and source changes reach search without a cycle run by hand; rights changes are also
 // applied before each search and work page is answered (M03-end review A-H1). Federation answers
 // past their expiry are deleted when the process starts and every 10 minutes (A-M3).
+// Staff routes (M04-T06) are served when ALEXANDRIA_SESSION_SECRET is set; they also need
+// ALEXANDRIA_STORE_DIR (and optionally ALEXANDRIA_STORE_REPLICA_DIR) for contributed files, and parse
+// uploads in this process. A secret that is set but weak stops the server (fail closed).
+import { loadSessionSecret } from "../identity/session.ts";
 import { openFromEnv } from "../platform/db.ts";
+import { startParseWorker } from "../processing/parse-worker.ts";
 import { startSearchConsumerLoop } from "../search/documents.ts";
 import { Federation, OpenLibraryFederation, purgeExpiredFederationCache } from "../search/federation.ts";
+import { storesFromEnv } from "../storage/stores-from-env.ts";
 import { createApiServer } from "./http.ts";
+import type { StaffOptions } from "./staff-routes.ts";
 
 if (!process.env.DATABASE_URL && !process.env.ALEXANDRIA_PGLITE_DIR) {
   console.error("Set DATABASE_URL (PostgreSQL) or ALEXANDRIA_PGLITE_DIR (local PGlite directory).");
@@ -29,9 +36,30 @@ if (!Number.isInteger(cycleMs) || cycleMs < 100) {
   console.error("ALEXANDRIA_SEARCH_CYCLE_MS must be a whole number of milliseconds, at least 100");
   process.exit(2);
 }
+let staff: StaffOptions | null = null;
+if (process.env.ALEXANDRIA_SESSION_SECRET !== undefined) {
+  try {
+    const secret = loadSessionSecret();
+    const stores = storesFromEnv();
+    if (!stores) throw new Error("staff sign-in needs ALEXANDRIA_STORE_DIR for contributed files");
+    staff = { secret, stores };
+  } catch (e) {
+    console.error((e as Error).message);
+    process.exit(2);
+  }
+}
 const db = await openFromEnv();
 const federation = new Federation(db, { adapters: [OpenLibraryFederation.fromRegistry(db)] });
-const server = createApiServer({ db, federation });
+const server = createApiServer({ db, federation, staff });
+const parser = staff
+  ? startParseWorker(db, staff.stores, {
+      onError: (e) => console.error(JSON.stringify({ event: "parse.worker_failed", error: String(e) })),
+    })
+  : null;
+if (!staff)
+  console.log(
+    JSON.stringify({ event: "api.staff_disabled", reason: "ALEXANDRIA_SESSION_SECRET is not set" }),
+  );
 const consumer = startSearchConsumerLoop(db, {
   intervalMs: cycleMs,
   onError: (e) => console.error(JSON.stringify({ event: "search.cycle_failed", error: String(e) })),
@@ -51,7 +79,7 @@ server.listen(port, "127.0.0.1", () =>
 );
 const stop = () => {
   clearInterval(purger);
-  server.close(() => void consumer.stop().then(() => db.close()));
+  server.close(() => void Promise.all([consumer.stop(), parser?.stop()]).then(() => db.close()));
 };
 process.on("SIGINT", stop);
 process.on("SIGTERM", stop);

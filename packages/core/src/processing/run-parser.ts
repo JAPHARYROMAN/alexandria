@@ -21,6 +21,8 @@ export const DEFAULT_MEMORY_MB = 512;
 /** The outcome line embeds the document once; escaping can at most double it. */
 const MAX_STDOUT_BYTES = 2 * LIMITS.outputBytes + 1024 * 1024;
 const MAX_STDERR_BYTES = 16 * 1024;
+/** The parser inherits no environment variable (typed so it also checks where Next.js requires NODE_ENV). */
+const EMPTY_ENV = {} as NodeJS.ProcessEnv;
 
 export type ParseFailureClass = "parse_timeout" | "parse_memory" | "parse_crash" | "parse_protocol";
 
@@ -56,7 +58,7 @@ export function runParser(
         worker,
         mediaType,
       ],
-      { stdio: ["pipe", "pipe", "pipe"], env: {}, windowsHide: true },
+      { stdio: ["pipe", "pipe", "pipe"], env: EMPTY_ENV, windowsHide: true },
     );
     const out: Buffer[] = [];
     let outBytes = 0;

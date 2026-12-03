@@ -46,13 +46,18 @@ export function issueSessionToken(
 ): string {
   if (!(ttlSeconds > 0 && ttlSeconds <= 60 * 60 * 24 * 30))
     throw new Error("ttl must be within (0, 30 days]");
-  const body = Buffer.from(
-    JSON.stringify({ sub: principalId, exp: Math.floor(now.getTime() / 1000) + ttlSeconds, v: 1 }),
-  ).toString("base64url");
+  return signClaims(secret, { sub: principalId, exp: Math.floor(now.getTime() / 1000) + ttlSeconds, v: 1 });
+}
+
+/** `body.signature`, body = base64url(JSON claims). */
+export function signClaims(secret: Buffer, claims: Record<string, unknown>): string {
+  const body = Buffer.from(JSON.stringify(claims)).toString("base64url");
   return `${body}.${sign(secret, body)}`;
 }
 
-export function verifySessionToken(secret: Buffer, token: string, now = new Date()): string {
+/** The claims of a token this secret signed; malformed or forged tokens are refused. */
+export function readSignedClaims(secret: Buffer, token: string): Record<string, unknown> {
+  if (token.length > 4096) throw new InvalidSessionError("malformed token");
   const [body, sig, extra] = token.split(".");
   if (!body || !sig || extra !== undefined) throw new InvalidSessionError("malformed token");
   const expected = Buffer.from(sign(secret, body));
@@ -60,12 +65,19 @@ export function verifySessionToken(secret: Buffer, token: string, now = new Date
   if (expected.length !== given.length || !timingSafeEqual(expected, given)) {
     throw new InvalidSessionError("bad signature");
   }
-  let claims: { sub?: unknown; exp?: unknown; v?: unknown };
+  let claims: unknown;
   try {
     claims = JSON.parse(Buffer.from(body, "base64url").toString("utf8"));
   } catch {
     throw new InvalidSessionError("malformed claims");
   }
+  if (typeof claims !== "object" || claims === null || Array.isArray(claims))
+    throw new InvalidSessionError("malformed claims");
+  return claims as Record<string, unknown>;
+}
+
+export function verifySessionToken(secret: Buffer, token: string, now = new Date()): string {
+  const claims = readSignedClaims(secret, token);
   if (claims.v !== 1 || typeof claims.sub !== "string" || typeof claims.exp !== "number") {
     throw new InvalidSessionError("malformed claims");
   }

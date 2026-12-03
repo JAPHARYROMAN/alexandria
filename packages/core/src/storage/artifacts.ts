@@ -23,7 +23,21 @@ import { type ObjectStore, ObjectStoreError, originalKey, sha256Hex } from "./ob
 /** The stores an artifact is kept in. The first is read first; every one holds a full copy. */
 export type StoreSet = readonly [ObjectStore, ...ObjectStore[]];
 
-export type ArtifactOwner = { kind: "edition"; id: string } | { kind: "work"; id: string };
+/** A contribution owns its uploaded originals until publication moves them to an edition (M04-T06). */
+export type ArtifactOwner =
+  | { kind: "edition"; id: string }
+  | { kind: "work"; id: string }
+  | { kind: "contribution"; id: string };
+
+const OWNER_COLUMN = { edition: "edition_id", work: "work_id", contribution: "contribution_id" } as const;
+
+/** The basis on which a contributed original was transformed: its uploader's recorded consent. */
+export interface ConsentBasis {
+  allowed: true;
+  reason: "contributor_consent";
+  contributionId: string;
+  consentVersion: string;
+}
 
 export interface NewOriginal {
   bytes: Uint8Array;
@@ -175,8 +189,8 @@ export interface NewDerivative {
   mediaType: string;
   processor: string;
   processorVersion: string;
-  /** The rights evaluation that allowed the transformation. */
-  rights: RightsEvaluation;
+  /** The rights evaluation (or, for a contribution, the consent) that allowed the transformation. */
+  rights: RightsEvaluation | ConsentBasis;
   /** The checks of the copies writeCopies wrote. */
   checks: Check[];
 }
@@ -195,7 +209,7 @@ export async function insertDerivative(
   correlationId: string | null = null,
 ): Promise<{ artifactId: string; created: boolean }> {
   const key = originalKey(d.sha256);
-  const ownerColumn = d.original.owner.kind === "edition" ? "edition_id" : "work_id";
+  const ownerColumn = OWNER_COLUMN[d.original.owner.kind];
   const inserted = await maybeOne<{ id: string }>(
     tx,
     `insert into artifact(${ownerColumn}, representation, derived_from, processor, processor_version, input_sha256,
@@ -249,18 +263,22 @@ export async function insertDerivative(
     },
     correlationId,
   });
-  await publish(
-    tx,
-    "work.changed",
-    "work",
-    await workOf(tx, d.original.owner),
-    { change: "derivative_stored", artifactId: id, derivedFrom: d.original.id },
-    correlationId,
-  );
+  // A contribution's artifacts belong to no work until publication; nothing is announced for them.
+  const workId = await workOf(tx, d.original.owner);
+  if (workId)
+    await publish(
+      tx,
+      "work.changed",
+      "work",
+      workId,
+      { change: "derivative_stored", artifactId: id, derivedFrom: d.original.id },
+      correlationId,
+    );
   return { artifactId: id, created: true };
 }
 
-async function workOf(sql: Sql, owner: ArtifactOwner): Promise<string> {
+async function workOf(sql: Sql, owner: ArtifactOwner): Promise<string | null> {
+  if (owner.kind === "contribution") return null;
   if (owner.kind === "work") return owner.id;
   return (await one<{ work_id: string }>(sql, "select work_id::text from edition where id = $1", [owner.id]))
     .work_id;
@@ -274,6 +292,10 @@ export async function storeOriginal(
   options: { correlationId?: string; rightsAt?: EvaluateOptions["at"] } = {},
 ): Promise<{ artifactId: string; created: boolean; sha256: string }> {
   authorize(actor, "artifact.store");
+  if (input.owner.kind === "contribution")
+    throw new Error(
+      "a contributed original is stored through its contribution (contribution/contributions.ts)",
+    );
   if (!/^[a-z]+\/[a-z0-9.+-]+$/.test(input.mediaType))
     throw new Error(`invalid media type: ${input.mediaType}`);
   const rights = await evaluateRights(
@@ -283,9 +305,35 @@ export async function storeOriginal(
     options.rightsAt ? { at: options.rightsAt } : {},
   );
   if (!rights.allowed) throw new AcquisitionNotPermittedError(rights);
+  return insertOriginal(
+    db,
+    stores,
+    actor,
+    input,
+    { action: "acquire", object: input.owner, ...rights },
+    options.correlationId,
+  );
+}
+
+/**
+ * Stores an original whose acquisition the caller has established, and records `acquisitionRights`
+ * as its basis: storeOriginal after its rights check, or a contribution with its uploader's claim
+ * and consent. Not for any other caller.
+ */
+export async function insertOriginal(
+  db: Database,
+  stores: StoreSet,
+  actor: Actor,
+  input: NewOriginal,
+  acquisitionRights: Record<string, unknown>,
+  correlationId?: string,
+): Promise<{ artifactId: string; created: boolean; sha256: string }> {
+  if (!/^[a-z]+\/[a-z0-9.+-]+$/.test(input.mediaType))
+    throw new Error(`invalid media type: ${input.mediaType}`);
+  const options = { correlationId };
   const sha256 = sha256Hex(input.bytes);
   const key = originalKey(sha256);
-  const ownerColumn = input.owner.kind === "edition" ? "edition_id" : "work_id";
+  const ownerColumn = OWNER_COLUMN[input.owner.kind];
 
   const existing = await maybeOne<{ id: string }>(
     db,
@@ -313,7 +361,7 @@ export async function storeOriginal(
           input.sourceRecordId ?? null,
           input.acquisitionMethod,
           input.acquiredAt ?? new Date(),
-          JSON.stringify({ action: "acquire", object: input.owner, ...rights }),
+          JSON.stringify(acquisitionRights),
         ],
       );
       for (const store of stores)
@@ -336,14 +384,16 @@ export async function storeOriginal(
         },
         correlationId: options.correlationId ?? null,
       });
-      await publish(
-        tx,
-        "work.changed",
-        "work",
-        await workOf(tx, input.owner),
-        { change: "artifact_stored", artifactId: id },
-        options.correlationId ?? null,
-      );
+      const workId = await workOf(tx, input.owner);
+      if (workId)
+        await publish(
+          tx,
+          "work.changed",
+          "work",
+          workId,
+          { change: "artifact_stored", artifactId: id },
+          options.correlationId ?? null,
+        );
       return { artifactId: id, created: true, sha256 };
     });
   } catch (e) {

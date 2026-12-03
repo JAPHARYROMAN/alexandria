@@ -1,0 +1,100 @@
+# M04-T06 staff sign-in and contribution tests, 2026-12-03, HEAD 3546400 plus the uncommitted T06 work. Windows 11, Node v26.13.1.
+# Inputs are SYNTHETIC (written by the tests: HTML essays, pasted text, binary text with a NUL byte, an EPUB zip bomb, executable and PDF signatures); staff, tokens and catalogue rows made through the real APIs. No issued token appears in this file.
+
+## 1. The three T06 core test files on PGlite (contributions, staff tokens, staff API)
+✔ only staff contribute, and provenance, a rights claim and consent come first: nothing is stored before them (1528.4194ms)
+✔ content is checked for size and type before anything is stored (1074.7191ms)
+✔ from upload to publication: extraction, suggestions, recorded edits, submission and another reviewer's approval (1288.4387ms)
+✔ metadata corrections are edits: stale and empty edits are refused, and an edit returns a submitted contribution to draft (1363.2685ms)
+✔ new content is a new version: earlier versions are kept unchanged and parsed apart; the same content twice is refused (1187.9945ms)
+✔ unsafe content is quarantined, kept unchanged, and can never be submitted or published (1183.8171ms)
+✔ a parser crash leaves the original's checksum unchanged and the contribution in a stated error state; a retry succeeds (1106.2475ms)
+✔ publication never bypasses the rights review: every other path is refused, in the code and in the database (1055.7552ms)
+✔ without consent to publication a contribution is kept and parsed but never submitted or published (1002.1344ms)
+✔ a rejection comes back with the reviewer's reason; after changes and another review it is published (1005.8429ms)
+✔ possible duplicates are shown, never linked by themselves; a link to an existing work is a recorded choice (1193.3111ms)
+✔ every staff route refuses a missing, malformed, forged, expired or revoked token, and stores nothing (1629.9419ms)
+{"event":"api.error","correlation_id":"f3951782-01d3-4488-906c-02d69057d509","error":"ApiError: staff sign-in is not configured on this server"}
+✔ without staff configured, the staff routes answer 503 and the public routes still work (1039.2981ms)
+✔ a signed-in member without a staff role can see who they are but contribute nothing (1019.6081ms)
+✔ upload to publication through the API, with the four-eyes rule and clear errors (1619.3269ms)
+✔ a token issued to a named staff member stands for them, with roles read from the database (1497.7637ms)
+✔ forged, foreign, malformed, older-format and tampered tokens are refused (1034.3553ms)
+✔ expired, revoked and disabled: each refused from the next request on (1022.5046ms)
+✔ lifetimes are bounded and every issue, revocation and change of staff names who did it (1036.813ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13233.145
+EXIT=0
+
+## 2. The same files on PostgreSQL 19.0 (DATABASE_URL, container alexandria-postgres-1; ALEXANDRIA_TEST_S3 set)
+✔ only staff contribute, and provenance, a rights claim and consent come first: nothing is stored before them (555.2029ms)
+✔ content is checked for size and type before anything is stored (505.764ms)
+✔ from upload to publication: extraction, suggestions, recorded edits, submission and another reviewer's approval (1000.6625ms)
+✔ metadata corrections are edits: stale and empty edits are refused, and an edit returns a submitted contribution to draft (651.3956ms)
+✔ new content is a new version: earlier versions are kept unchanged and parsed apart; the same content twice is refused (760.401ms)
+✔ unsafe content is quarantined, kept unchanged, and can never be submitted or published (732.2879ms)
+✔ a parser crash leaves the original's checksum unchanged and the contribution in a stated error state; a retry succeeds (622.4545ms)
+✔ publication never bypasses the rights review: every other path is refused, in the code and in the database (620.1519ms)
+✔ without consent to publication a contribution is kept and parsed but never submitted or published (484.9647ms)
+✔ a rejection comes back with the reviewer's reason; after changes and another review it is published (538.9056ms)
+✔ possible duplicates are shown, never linked by themselves; a link to an existing work is a recorded choice (667.5745ms)
+✔ every staff route refuses a missing, malformed, forged, expired or revoked token, and stores nothing (593.6965ms)
+{"event":"api.error","correlation_id":"a9991f3e-dafd-42c4-9f33-a9d3affba9ac","error":"ApiError: staff sign-in is not configured on this server"}
+✔ without staff configured, the staff routes answer 503 and the public routes still work (462.626ms)
+✔ a signed-in member without a staff role can see who they are but contribute nothing (636.8872ms)
+✔ upload to publication through the API, with the four-eyes rule and clear errors (942.5645ms)
+✔ a token issued to a named staff member stands for them, with roles read from the database (568.3646ms)
+✔ forged, foreign, malformed, older-format and tampered tokens are refused (459.9278ms)
+✔ expired, revoked and disabled: each refused from the next request on (607.2636ms)
+✔ lifetimes are bounded and every issue, revocation and change of staff names who did it (441.0889ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7362.9582
+EXIT=0
+
+## 3. Staff web pages in Chromium (packages/web/e2e/staff.test.ts, production build of the web app)
+✔ the staff journey works without JavaScript, with the four-eyes rule, and every state is accessible (16945.5593ms)
+✔ forms from another site are refused, a revoked token signs the browser out, an API outage is said (1973.7001ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 21150.2768
+EXIT=0
+
+## 4. Full gates on the same code
+npm run verify: EXIT=0
+  ℹ tests 392
+  ℹ pass 386
+  ℹ fail 0
+  ℹ cancelled 0
+  ℹ skipped 6
+  ℹ duration_ms 92734.1331
+  ℹ tests 32
+  ℹ pass 32
+  ℹ fail 0
+  ℹ cancelled 0
+  ℹ skipped 0
+  ℹ duration_ms 25337.3611
+  (first block: core on PGlite; second block: web tests)
+DATABASE_URL=postgres://postgres@127.0.0.1:55432/postgres ALEXANDRIA_TEST_S3=http://127.0.0.1:55470 npm run test:pg: EXIT=0
+  ℹ tests 418
+  ℹ pass 418
+  ℹ fail 0
+  ℹ cancelled 0
+  ℹ skipped 0
+  ℹ duration_ms 76287.3452

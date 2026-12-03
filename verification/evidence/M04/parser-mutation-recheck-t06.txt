@@ -1,0 +1,57 @@
+# M04-T03 mutation checks, 2026-12-03, HEAD 3546400 plus the uncommitted T03 work.
+# Each invariant is broken in source; its tests must then FAIL: a non-zero exit with at least one failed test.
+# Database: PGlite
+output: script content kept                        -> parser/hostile-corpus.test.ts: exit 1, 2 failed, 7 s  CAUGHT
+    first failing test: script element
+output: event handlers and styles kept             -> parser/hostile-corpus.test.ts: exit 1, 2 failed, 7 s  CAUGHT
+    first failing test: event handlers, styles and javascript:, data:, vbscript: and protocol-relative links
+output: text not escaped                           -> parser/hostile-corpus.test.ts: exit 1, 3 failed, 7 s  CAUGHT
+    first failing test: script in a comment and CDATA
+output: quotes in attributes not escaped           -> parser/hostile-corpus.test.ts: exit 1, 1 failed, 7 s  CAUGHT
+    first failing test: a quote that would end the attribute
+output: any scheme kept as a link                  -> parser/hostile-corpus.test.ts: exit 1, 1 failed, 7 s  CAUGHT
+    first failing test: event handlers, styles and javascript:, data:, vbscript: and protocol-relative links
+limits: no depth limit                             -> parser/hostile-corpus.test.ts: exit 1, 1 failed, 7 s  CAUGHT
+    first failing test: deep nesting is flattened, not a crash
+limits: no element budget                          -> parser/hostile-corpus.test.ts: exit 1, 1 failed, 9 s  CAUGHT
+    first failing test: more elements than the limit
+zip: entry count unlimited                         -> parser/hostile-corpus.test.ts: exit 1, 1 failed, 7 s  CAUGHT
+    first failing test: more entries than the limit
+zip: unsafe names accepted                         -> parser/hostile-corpus.test.ts: exit 1, 6 failed, 7 s  CAUGHT
+    first failing test: a path-traversal entry name: ../evil.xhtml
+zip: compression ratio unchecked                   -> parser/hostile-corpus.test.ts: exit 1, 1 failed, 8 s  CAUGHT
+    first failing test: a high compression ratio (zip bomb)
+zip: overlapping entries accepted                  -> parser/hostile-corpus.test.ts: exit 1, 1 failed, 7 s  CAUGHT
+    first failing test: entries that share one compressed stream (overlap)
+zip: inflate not bounded by the declared size      -> parser/hostile-corpus.test.ts: exit 1, 1 failed, 7 s  CAUGHT
+    first failing test: an entry that inflates past its declared size
+zip: CRC-32 unchecked                              -> parser/hostile-corpus.test.ts: exit 1, 1 failed, 7 s  CAUGHT
+    first failing test: a CRC-32 mismatch and a truncated archive are refused
+epub: paths may leave the archive                  -> parser/hostile-corpus.test.ts: exit 1, 1 failed, 7 s  CAUGHT
+    first failing test: manifest items outside the archive are not followed; the rest is read
+process: permission model off                      -> parser/isolation.test.ts: exit 1, 6 failed, 1 s  CAUGHT
+    first failing test: the parser process cannot reach the network, read or write other files, start processes or evaluate strings
+process: environment inherited                     -> parser/isolation.test.ts: exit 1, 1 failed, 3 s  CAUGHT
+    first failing test: the parser process cannot reach the network, read or write other files, start processes or evaluate strings
+process: no deadline                               -> parser/isolation.test.ts: exit 1, 2 failed, 32 s  CAUGHT
+    first failing test: a parser that never finishes is killed at the deadline: parse_timeout
+process: heap exhaustion reported as a crash       -> parser/isolation.test.ts: exit 1, 1 failed, 3 s  CAUGHT
+    first failing test: a parser that exhausts its heap: parse_memory
+process: an outcome for other bytes accepted       -> parser/isolation.test.ts: exit 1, 1 failed, 3 s  CAUGHT
+    first failing test: a parser that answers with no outcome, or an outcome for other bytes: parse_protocol
+job: transform decision not checked                -> processing/parse-job.test.ts: exit 1, 1 failed, 23 s  CAUGHT
+    first failing test: without a granted transform decision nothing is parsed: transform_not_permitted
+job: quarantined input retried                     -> processing/parse-job.test.ts: exit 1, 1 failed, 22 s  CAUGHT
+    first failing test: a hostile input is quarantined with its reason; the original stays intact and is not retried
+job: failure state not recorded                    -> processing/parse-job.test.ts: exit 1, 5 failed, 22 s  CAUGHT
+    first failing test: a parser crash leaves the original intact and the job failed with parse_crash; a retry with a working parser succeeds
+manifest: input hash is the output's               -> processing/parse-job.test.ts: exit 1, 1 failed, 23 s  CAUGHT
+    first failing test: a parse job stores a derivative with its manifest: process version, input hash, output hash, creation time, rights basis
+manifest: no work.changed event                    -> processing/parse-job.test.ts: exit 1, 1 failed, 22 s  CAUGHT
+    first failing test: a parse job stores a derivative with its manifest: process version, input hash, output hash, creation time, rights basis
+db: derivatives not unique per processor version   -> processing/parse-job.test.ts: exit 1, 2 failed, 22 s  CAUGHT
+    first failing test: a parse job stores a derivative with its manifest: process version, input hash, output hash, creation time, rights basis
+determinism: anchors not from document order       -> parser/reader-document.test.ts: exit 1, 6 failed, 2 s  CAUGHT
+    first failing test: the same input parsed twice, in two processes, gives the same bytes and output hash
+# files byte-identical after the run: true
+# not caught or not applied: 0/26

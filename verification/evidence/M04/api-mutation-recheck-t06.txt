@@ -1,0 +1,46 @@
+# M03-end review mutation checks, 2026-12-03, HEAD 3546400 plus the uncommitted review fixes.
+# Each fix is broken in source; its tests must then FAIL: a non-zero exit with at least one failed test.
+# Mutants in the web app (app/, lib/, proxy.ts) rebuild it first; core, test-side and gate mutants do not.
+# Database: PGlite
+A-H1: rights not applied before a read               -> catalogue/passport.test.ts: exit 1, 1 failed  CAUGHT
+    first failing test: the API never serves a rights change recorded before the request, with no cycle run (A-H1)
+A-H1: time pass skipped at read                      -> catalogue/passport.test.ts: exit 1, 1 failed  CAUGHT
+    first failing test: the API never serves a rights change recorded before the request, with no cycle run (A-H1)
+A-H1: consumer loop runs nothing                     -> catalogue/passport.test.ts: exit 1, 1 failed  CAUGHT
+    first failing test: the consumer loop brings new works into search without a cycle run by hand (A-H1)
+# files byte-identical after the run: true; web app rebuilt from restored sources: true
+# not caught or not applied: 0/3
+review[A-H1] EXIT=0
+# M03-end review mutation checks, 2026-12-03, HEAD 3546400 plus the uncommitted review fixes.
+# Each fix is broken in source; its tests must then FAIL: a non-zero exit with at least one failed test.
+# Mutants in the web app (app/, lib/, proxy.ts) rebuild it first; core, test-side and gate mutants do not.
+# Database: PGlite
+A-L2: control characters accepted                    -> search/query.test.ts: exit 1, 1 failed  CAUGHT
+    first failing test: the HTTP API is versioned, carries correlation ids and names every error
+A-L2: unknown route not named                        -> search/query.test.ts: exit 1, 1 failed  CAUGHT
+    first failing test: the HTTP API is versioned, carries correlation ids and names every error
+A-L2: bad request target unhandled                   -> search/query.test.ts: exit 1, 1 failed  CAUGHT
+    first failing test: the HTTP API is versioned, carries correlation ids and names every error
+# files byte-identical after the run: true; web app rebuilt from restored sources: true
+# not caught or not applied: 0/3
+review[A-L2] EXIT=0
+# M03-end review mutation checks, 2026-12-03, HEAD 3546400 plus the uncommitted review fixes.
+# Each fix is broken in source; its tests must then FAIL: a non-zero exit with at least one failed test.
+# Mutants in the web app (app/, lib/, proxy.ts) rebuild it first; core, test-side and gate mutants do not.
+# Database: PGlite
+R-N5: the loop dead-letters rights events            -> search/read-time-rights.test.ts: exit 1, 1 failed  CAUGHT
+    first failing test: a rights event that cannot be applied stops the search answering, and is never dead-lettered (re-audit N5)
+R-N5: unapplied rights answered as a server error    -> search/read-time-rights.test.ts: exit 1, 1 failed  CAUGHT
+    first failing test: a rights event that cannot be applied stops the search answering, and is never dead-lettered (re-audit N5)
+# files byte-identical after the run: true; web app rebuilt from restored sources: true
+# not caught or not applied: 0/2
+review[R-N5] EXIT=0
+# M03-T05 mutation checks, 2026-12-03, HEAD 3546400 plus the uncommitted T05 work.
+# Each invariant is broken in source; its tests must then FAIL: a non-zero exit with at least one failed or cancelled test.
+# Core mutants run one core test file; web mutants rebuild the web app and run packages/web/e2e.
+# Database: PGlite
+route: merged work without moved_to                  -> catalogue/passport.test.ts exit 1, 1 failed  CAUGHT
+route: unknown parameter accepted                    -> catalogue/passport.test.ts exit 1, 1 failed  CAUGHT
+# files byte-identical after the run: true; web app rebuilt from restored sources: true
+# not caught or not applied: 0/2
+t05[route:] EXIT=0

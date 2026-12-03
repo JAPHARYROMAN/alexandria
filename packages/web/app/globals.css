@@ -469,3 +469,115 @@ ul.plain {
 dl.fields dd {
   overflow-wrap: anywhere;
 }
+
+/* Staff pages (M04-T06): navigation, forms. Only the tokens and colour pairs above are used. */
+.staff-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: var(--border-width) solid var(--color-border);
+  padding-bottom: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.staff-links,
+.staff-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+}
+
+.staff-filters a[aria-current="page"] {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.staff-who {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  align-items: center;
+}
+
+.staff-form {
+  display: grid;
+  gap: var(--space-2);
+  max-width: var(--measure);
+}
+
+.staff-form fieldset {
+  display: grid;
+  gap: var(--space-2);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  margin: 0 0 var(--space-4);
+  min-width: 0;
+}
+
+.staff-form legend {
+  font-weight: 600;
+  padding: 0 var(--space-1);
+}
+
+.staff-form label {
+  font-weight: 600;
+}
+
+.staff-form label.check {
+  font-weight: 400;
+}
+
+.staff-form .hint {
+  margin: 0 0 var(--space-2);
+}
+
+.staff-form input[type="checkbox"],
+.staff-form input[type="radio"] {
+  width: 1.25rem;
+  height: 1.25rem;
+  vertical-align: -0.2rem;
+  accent-color: var(--color-ink);
+}
+
+textarea,
+input[type="file"] {
+  font: inherit;
+  color: inherit;
+  border: var(--border-width) solid var(--color-ink-muted);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-raised);
+  padding: var(--space-2) var(--space-3);
+  max-width: 100%;
+}
+
+textarea,
+input[type="file"] {
+  width: 100%;
+}
+
+textarea {
+  resize: vertical;
+}
+
+/* Grid items may shrink below their content's intrinsic width (a file input is wide), down to 320 px. */
+.staff-form > *,
+.staff-form fieldset > * {
+  min-width: 0;
+}
+
+.staff-form input[type="text"],
+.staff-form select {
+  width: 100%;
+}
+
+.consent-text {
+  border-left: 3px solid var(--color-notice-border);
+  padding-left: var(--space-3);
+}
+
+dl.fields > div {
+  display: contents;
+}

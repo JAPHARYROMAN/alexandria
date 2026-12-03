@@ -100,7 +100,7 @@ const MUTATIONS = [
   ],
   // The process.
   ["process: permission model off", RUN, [['"--permission",', ""]], [ISOLATION]],
-  ["process: environment inherited", RUN, [["env: {},", "env: process.env,"]], [ISOLATION]],
+  ["process: environment inherited", RUN, [["env: EMPTY_ENV,", "env: process.env,"]], [ISOLATION]],
   [
     "process: no deadline",
     RUN,
@@ -120,7 +120,7 @@ const MUTATIONS = [
     [ISOLATION],
   ],
   // The job.
-  ["job: transform decision not checked", PJOB, [["if (!rights.allowed)", "if (false)"]], [JOB]],
+  ["job: transform decision not checked", PJOB, [["if (!evaluation.allowed)", "if (false)"]], [JOB]],
   [
     "job: quarantined input retried",
     PJOB,

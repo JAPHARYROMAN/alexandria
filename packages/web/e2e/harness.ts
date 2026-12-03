@@ -12,8 +12,11 @@
 // connection, an unreadable body) so the error states are produced by real failures, not by flags.
 import assert from "node:assert/strict";
 import { type ChildProcess, spawn } from "node:child_process";
+import { randomBytes } from "node:crypto";
+import { mkdtemp } from "node:fs/promises";
 import { createServer, request, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
+import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { recordRightsDecision } from "../../core/src/admission/rights.ts";
@@ -30,9 +33,13 @@ import {
 import { FixtureTransport } from "../../core/src/discovery/fixture-transport.ts";
 import { createCohort, runHarvest } from "../../core/src/discovery/harvest.ts";
 import { type Actor, loadActor, systemActor } from "../../core/src/identity/authz.ts";
+import { addStaffMember, issueStaffToken, revokeStaffToken } from "../../core/src/identity/staff-auth.ts";
 import type { Database } from "../../core/src/platform/db.ts";
+import { type ParseWorker, startParseWorker } from "../../core/src/processing/parse-worker.ts";
 import { runSearchConsumerCycle } from "../../core/src/search/documents.ts";
 import { Federation, OpenLibraryFederation } from "../../core/src/search/federation.ts";
+import type { StoreSet } from "../../core/src/storage/artifacts.ts";
+import { FsObjectStore } from "../../core/src/storage/fs-store.ts";
 import {
   approveOpenLibrary,
   openLibrarySource,
@@ -113,7 +120,63 @@ export interface Site {
   fault: Fault;
   /** For the "malformed" fault: changes the API's parsed answer in place. */
   malform: (body: Record<string, unknown>) => void;
+  /** With startSite({ staff: true }) (M04-T06): staff sign-in, contribution and parsing. */
+  staff: StaffUnderTest | null;
   close(): Promise<void>;
+}
+
+export interface StaffUnderTest {
+  /** Two named reviewers (each may review the other's contribution) and a principal with no staff role. */
+  ids: { uploader: string; reviewer: string; contributor: string };
+  /** A token for each, issued as the command line issues them. Never printed by the tests. */
+  tokens: { uploader: string; reviewer: string; contributor: string };
+  /** Parses what was uploaded, as the API server's worker would; resolves when the queue is idle. */
+  drain(): Promise<number>;
+  issue(principalId: string, ttlSeconds?: number): Promise<{ token: string; tokenId: string }>;
+  revoke(tokenId: string): Promise<void>;
+  db: Database;
+}
+
+/** Two filesystem stores in new temporary directories. */
+async function tempStores(): Promise<StoreSet> {
+  const dir = () => mkdtemp(join(tmpdir(), "alexandria-e2e-store-"));
+  return [new FsObjectStore(await dir(), "primary"), new FsObjectStore(await dir(), "replica")];
+}
+
+async function startStaff(
+  db: Database,
+): Promise<{ options: { secret: Buffer; stores: StoreSet }; staff: StaffUnderTest; worker: ParseWorker }> {
+  const secret = randomBytes(32);
+  const stores = await tempStores();
+  const worker = startParseWorker(db, stores, { autostart: false });
+  const ids = {
+    uploader: await addStaffMember(db, { name: "Ada Uploader (test)", roles: ["reviewer"], addedBy: "e2e" }),
+    reviewer: await addStaffMember(db, { name: "Ben Reviewer (test)", roles: ["reviewer"], addedBy: "e2e" }),
+    contributor: await insertPrincipal(db, ["contributor"], "Cy Contributor (test)"),
+  };
+  const issue = async (principalId: string, ttlSeconds = 3600) => {
+    const t = await issueStaffToken(db, secret, { principalId, ttlSeconds, issuedBy: "e2e" });
+    return { token: t.token, tokenId: t.tokenId };
+  };
+  const tokens = {
+    uploader: (await issue(ids.uploader)).token,
+    reviewer: (await issue(ids.reviewer)).token,
+    contributor: (await issue(ids.contributor)).token,
+  };
+  return {
+    options: { secret, stores },
+    worker,
+    staff: {
+      ids,
+      tokens,
+      drain: () => worker.drain(),
+      issue,
+      async revoke(tokenId) {
+        await revokeStaffToken(db, tokenId, "e2e");
+      },
+      db,
+    },
+  };
 }
 
 async function listen(server: Server): Promise<string> {
@@ -315,15 +378,16 @@ async function waitFor(url: string, child: ChildProcess, log: () => string): Pro
 }
 
 /** Seeds a database, starts the API, the proxy and `next start` (needs `next build` first). */
-export async function startSite(): Promise<Site> {
+export async function startSite(options: { staff?: boolean } = {}): Promise<Site> {
   const db = await freshDb();
   const ids = await seed(db);
+  const staff = options.staff ? await startStaff(db) : null;
   const source = new SourceUnderTest();
   const federation = new Federation(db, {
     adapters: [new OpenLibraryFederation(async () => source)],
     budgetMs: BUDGET_MS,
   });
-  const apiServer = createApiServer({ db, federation, log: () => {} });
+  const apiServer = createApiServer({ db, federation, log: () => {}, staff: staff?.options ?? null });
   const api = await listen(apiServer);
   const site = { fault: "none" as Fault, malform: (_body: Record<string, unknown>) => {} };
   const proxyServer = proxy(api, site);
@@ -351,8 +415,10 @@ export async function startSite(): Promise<Site> {
     api,
     ids,
     source,
+    staff: staff?.staff ?? null,
     async close() {
       child.kill();
+      await staff?.worker.stop();
       if (child.exitCode === null) await new Promise((r) => child.once("exit", r));
       proxyServer.closeAllConnections();
       await new Promise((r) => proxyServer.close(r));

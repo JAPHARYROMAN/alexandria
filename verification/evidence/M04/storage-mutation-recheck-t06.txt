@@ -1,0 +1,61 @@
+# M04-T02 mutation checks re-run after M04-T06 (storage/artifacts.ts: contribution owner, insertOriginal; migration 0014 recreated artifact_original_uq).
+# First run (2026-12-03, without ALEXANDRIA_TEST_S3): 21/25. The three S3 mutants ran no test (S3 tests skipped without the server: 0 s), and
+# "db: same bytes stored twice for one owner" survived because it edited the index in 0012, which 0014 now drops and recreates (an equivalent
+# mutant). The runner now edits the live definition in 0014. Run below: with ALEXANDRIA_TEST_S3 (Versity S3 Gateway, local container).
+
+# M04-T02 mutation checks, 2026-12-03, HEAD 3546400 plus the uncommitted T02 work.
+# Each invariant is broken in source; its tests must then FAIL: a non-zero exit with at least one failed test.
+# Database: PGlite
+# S3-compatible server: yes (ALEXANDRIA_TEST_S3)
+fs: conditional write replaces                 -> object-store.test.ts: exit 1, 2 failed, 1 s  CAUGHT
+    first failing test: filesystem: a conditional write never replaces an existing object
+fs: bytes not checked against sha256           -> object-store.test.ts: exit 1, 1 failed, 0 s  CAUGHT
+    first failing test: filesystem: bytes that do not match their stated sha256 are refused
+fs: create is not exclusive (rename, not link) -> object-store.test.ts: exit 1, 2 failed, 0 s  CAUGHT
+    first failing test: filesystem: a conditional write never replaces an existing object
+keys: '..' allowed                             -> object-store.test.ts: exit 1, 2 failed, 0 s  CAUGHT
+    first failing test: filesystem: unsafe or malformed keys are refused before any request
+size: empty object accepted                    -> object-store.test.ts: exit 1, 2 failed, 0 s  CAUGHT
+    first failing test: filesystem: empty and oversized objects are refused
+s3: conditional write replaces                 -> object-store.test.ts: exit 1, 2 failed, 0 s  CAUGHT
+    first failing test: S3: a conditional write never replaces an existing object
+s3: bytes not checked on the way in            -> object-store.test.ts: exit 1, 1 failed, 0 s  CAUGHT
+    first failing test: S3: bytes that do not match their stated sha256 are refused
+s3: missing key read as an error               -> object-store.test.ts: exit 1, 4 failed, 0 s  CAUGHT
+    first failing test: S3: a missing key reads as null, not an error
+store: permission not checked                  -> artifacts.test.ts: exit 1, 2 failed, 21 s  CAUGHT
+    first failing test: storing needs artifact.store and a granted acquire decision; a refusal writes nothing
+store: acquire decision not checked            -> artifacts.test.ts: exit 1, 4 failed, 21 s  CAUGHT
+    first failing test: storing needs artifact.store and a granted acquire decision; a refusal writes nothing
+store: write not read back                     -> artifacts.test.ts: exit 1, 4 failed, 21 s  CAUGHT
+    first failing test: a store that accepts the bytes but returns other bytes fails the write check: nothing is recorded
+store: damaged object under the key kept       -> artifacts.test.ts: exit 1, 2 failed, 22 s  CAUGHT
+    first failing test: other bytes already under an original's key are a damaged object: storing replaces them
+store: concurrent duplicate is an error        -> artifacts.test.ts: exit 1, 2 failed, 21 s  CAUGHT
+    first failing test: storing the same bytes again for the same edition returns the existing artifact and writes nothing new
+store: no work.changed event                   -> artifacts.test.ts: exit 1, 2 failed, 21 s  CAUGHT
+    first failing test: a stored artifact carries id, media type, size, hash, source, acquisition date, rights record, location and status
+read: hash not compared                        -> artifacts.test.ts: exit 1, 8 failed, 21 s  CAUGHT
+    first failing test: a corrupted copy is detected on read, never served, and rewritten from the good copy
+read: withdrawn served                         -> artifacts.test.ts: exit 1, 2 failed, 21 s  CAUGHT
+    first failing test: a withdrawn artifact is never served, even with good copies; only staff run the scan
+read: bad copies not rewritten                 -> artifacts.test.ts: exit 1, 6 failed, 21 s  CAUGHT
+    first failing test: a corrupted copy is detected on read, never served, and rewritten from the good copy
+read: failures not logged                      -> artifacts.test.ts: exit 1, 2 failed, 22 s  CAUGHT
+    first failing test: a corrupted copy is detected on read, never served, and rewritten from the good copy
+status: changed without evidence               -> artifacts.test.ts: exit 1, 2 failed, 22 s  CAUGHT
+    first failing test: when no copy is good nothing is served and the artifact is marked damaged; an unreachable store changes no status
+status: damaged reported as missing            -> artifacts.test.ts: exit 1, 2 failed, 21 s  CAUGHT
+    first failing test: when no copy is good nothing is served and the artifact is marked damaged; an unreachable store changes no status
+scan: stops at the first good copy             -> artifacts.test.ts: exit 1, 2 failed, 21 s  CAUGHT
+    first failing test: when no copy is good nothing is served and the artifact is marked damaged; an unreachable store changes no status
+scan: includes withdrawn                       -> artifacts.test.ts: exit 1, 2 failed, 21 s  CAUGHT
+    first failing test: a withdrawn artifact is never served, even with good copies; only staff run the scan
+db: fixity log editable                        -> artifacts.test.ts: exit 1, 1 failed, 42 s  CAUGHT
+    first failing test: the fixity log cannot be edited or deleted
+db: stored record may lack rights              -> artifacts.test.ts: exit 1, 1 failed, 23 s  CAUGHT
+    first failing test: the database refuses stored bytes without their acquisition record (AX-025.02)
+db: same bytes stored twice for one owner      -> artifacts.test.ts: exit 1, 2 failed, 22 s  CAUGHT
+    first failing test: storing the same bytes again for the same edition returns the existing artifact and writes nothing new
+# files byte-identical after the run: true
+# not caught or not applied: 0/25

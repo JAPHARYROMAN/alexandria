@@ -1,0 +1,61 @@
+# M04-T06 mutation checks, 2026-12-03, HEAD 3546400 plus the uncommitted T06 work.
+# Each invariant is broken in source; its tests must then FAIL: a non-zero exit with at least one failed test.
+# Database: PGlite
+token: expiry not checked                              -> identity/staff-auth.test.ts: exit 1, 1 failed, 4 s  CAUGHT
+    first failing test: expired, revoked and disabled: each refused from the next request on
+token: revocation ignored                              -> identity/staff-auth.test.ts: exit 1, 1 failed, 4 s  CAUGHT
+    first failing test: expired, revoked and disabled: each refused from the next request on
+token: not tied to its record's principal              -> identity/staff-auth.test.ts: exit 1, 1 failed, 4 s  CAUGHT
+    first failing test: forged, foreign, malformed, older-format and tampered tokens are refused
+token: disabled member not told apart                  -> identity/staff-auth.test.ts: exit 1, 1 failed, 4 s  CAUGHT
+    first failing test: expired, revoked and disabled: each refused from the next request on
+db: token lifetime unbounded                           -> identity/staff-auth.test.ts: exit 1, 1 failed, 4 s  CAUGHT
+    first failing test: lifetimes are bounded and every issue, revocation and change of staff names who did it
+token: signature not checked                           -> identity/staff-auth.test.ts + contribution/staff-api.test.ts: exit 1, 1 failed, 5 s  CAUGHT
+    first failing test: forged, foreign, malformed, older-format and tampered tokens are refused
+contribute: consent not needed                         -> contribution/contributions.test.ts: exit 1, 1 failed, 13 s  CAUGHT
+    first failing test: only staff contribute, and provenance, a rights claim and consent come first: nothing is stored before them
+content: size unchecked                                -> contribution/contributions.test.ts: exit 1, 1 failed, 12 s  CAUGHT
+    first failing test: content is checked for size and type before anything is stored
+content: executables accepted                          -> contribution/contributions.test.ts: exit 1, 1 failed, 12 s  CAUGHT
+    first failing test: content is checked for size and type before anything is stored
+version: the same content twice                        -> contribution/contributions.test.ts: exit 1, 1 failed, 12 s  CAUGHT
+    first failing test: new content is a new version: earlier versions are kept unchanged and parsed apart; the same content twice is refused
+edit: a stale edit accepted                            -> contribution/contributions.test.ts: exit 1, 1 failed, 12 s  CAUGHT
+    first failing test: metadata corrections are edits: stale and empty edits are refused, and an edit returns a submitted contribution to draft
+db: history rewritable                                 -> contribution/contributions.test.ts: exit 1, 1 failed, 12 s  CAUGHT
+    first failing test: publication never bypasses the rights review: every other path is refused, in the code and in the database
+submit: an unparsed version submitted                  -> contribution/contributions.test.ts: exit 1, 2 failed, 12 s  CAUGHT
+    first failing test: unsafe content is quarantined, kept unchanged, and can never be submitted or published
+submit: without consent to publication                 -> contribution/contributions.test.ts: exit 1, 1 failed, 12 s  CAUGHT
+    first failing test: without consent to publication a contribution is kept and parsed but never submitted or published
+review: the uploader reviews (code)                    -> contribution/contributions.test.ts: exit 1, 2 failed, 12 s  CAUGHT
+    first failing test: from upload to publication: extraction, suggestions, recorded edits, submission and another reviewer's approval
+review: a stale review accepted (code)                 -> contribution/contributions.test.ts: exit 1, 2 failed, 12 s  CAUGHT
+    first failing test: metadata corrections are edits: stale and empty edits are refused, and an edit returns a submitted contribution to draft
+publish: record-only review publishes the text         -> contribution/contributions.test.ts: exit 1, 1 failed, 12 s  CAUGHT
+    first failing test: a rejection comes back with the reviewer's reason; after changes and another review it is published
+publish: every version moves to the edition            -> contribution/contributions.test.ts: exit 1, 1 failed, 12 s  CAUGHT
+    first failing test: new content is a new version: earlier versions are kept unchanged and parsed apart; the same content twice is refused
+db: the uploader reviews                               -> contribution/contributions.test.ts: exit 1, 1 failed, 12 s  CAUGHT
+    first failing test: publication never bypasses the rights review: every other path is refused, in the code and in the database
+db: a review without the role                          -> contribution/contributions.test.ts: exit 1, 1 failed, 12 s  CAUGHT
+    first failing test: publication never bypasses the rights review: every other path is refused, in the code and in the database
+db: publication without an approving review            -> contribution/contributions.test.ts: exit 1, 1 failed, 12 s  CAUGHT
+    first failing test: publication never bypasses the rights review: every other path is refused, in the code and in the database
+db: publication of an unparsed or quarantined version  -> contribution/contributions.test.ts: exit 1, 1 failed, 12 s  CAUGHT
+    first failing test: unsafe content is quarantined, kept unchanged, and can never be submitted or published
+db: a contribution created already published           -> contribution/contributions.test.ts: exit 1, 1 failed, 12 s  CAUGHT
+    first failing test: publication never bypasses the rights review: every other path is refused, in the code and in the database
+db: a contributed artifact leaves before publication   -> contribution/contributions.test.ts: exit 1, 1 failed, 13 s  CAUGHT
+    first failing test: publication never bypasses the rights review: every other path is refused, in the code and in the database
+db: rights granted on a contributed artifact           -> contribution/contributions.test.ts: exit 1, 1 failed, 12 s  CAUGHT
+    first failing test: publication never bypasses the rights review: every other path is refused, in the code and in the database
+parse: contribution consent not used                   -> contribution/contributions.test.ts: exit 1, 9 failed, 10 s  CAUGHT
+    first failing test: from upload to publication: extraction, suggestions, recorded edits, submission and another reviewer's approval
+web: forms from another site accepted                  -> web/e2e/staff.test.ts: exit 1, 1 failed, 3 s  CAUGHT
+    first failing test: forms from another site are refused, a revoked token signs the browser out, an API outage is said
+# files byte-identical after the run: true
+# not caught or not applied: 0/27
+(node:26844) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)

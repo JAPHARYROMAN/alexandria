@@ -35,6 +35,10 @@ export const PERMISSIONS = {
   "artifact.store": ["admin"],
   "artifact.verify": ["admin"],
   "artifact.process": ["admin"],
+  // M04-T06: named staff (founder decision); publication also needs a reviewer who is not the
+  // uploader, which the contribution code and the database enforce beyond this role check.
+  "contribution.upload": ["reviewer", "admin"],
+  "contribution.review": ["reviewer", "admin"],
 } as const satisfies Record<string, readonly Role[]>;
 
 export type Permission = keyof typeof PERMISSIONS;

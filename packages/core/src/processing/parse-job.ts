@@ -11,7 +11,7 @@
 //                     transform_not_permitted or original_unavailable)
 // and the job itself ends failed with the same class and message (last_error_class, last_error).
 // A store or database that cannot be reached is retried by the queue instead.
-import { evaluateRights } from "../admission/rights.ts";
+import { evaluateRights, type RightsEvaluation } from "../admission/rights.ts";
 import { enqueue, type Job, type JobHandler, PermanentJobError } from "../compute/jobs.ts";
 import { type Actor, authorize, systemActor } from "../identity/authz.ts";
 import { PARSER_NAME, PARSER_VERSION, READER_MEDIA_TYPE } from "../parser/limits.ts";
@@ -20,6 +20,7 @@ import { type Database, maybeOne, one, type Sql } from "../platform/db.ts";
 import {
   type ArtifactOwner,
   ArtifactUnavailableError,
+  type ConsentBasis,
   insertDerivative,
   readArtifact,
   type StoreSet,
@@ -151,18 +152,41 @@ export function parseJobHandler(db: Database, stores: StoreSet, options: RunOpti
       sha256: string;
       edition_id: string | null;
       work_id: string | null;
+      contribution_id: string | null;
     }>(
       db,
-      `select media_type, sha256, edition_id::text, work_id::text from artifact
+      `select media_type, sha256, edition_id::text, work_id::text, contribution_id::text from artifact
         where id = $1 and representation = 'original' and storage_locator is not null`,
       [artifactId],
     );
     const owner: ArtifactOwner = a.edition_id
       ? { kind: "edition", id: a.edition_id }
-      : { kind: "work", id: a.work_id as string };
-    const rights = await evaluateRights(db, owner, "transform");
-    if (!rights.allowed)
-      return settle(db, artifactId, job, "failed", "transform_not_permitted", rights.reason);
+      : a.contribution_id
+        ? { kind: "contribution", id: a.contribution_id }
+        : { kind: "work", id: a.work_id as string };
+    let rights: RightsEvaluation | ConsentBasis;
+    if (owner.kind === "contribution") {
+      // An unpublished contribution has no rights decisions (the database refuses them): it is
+      // processed on its uploader's recorded consent to processing (M04-T06).
+      const c = await one<{ process: boolean | null; version: string | null }>(
+        db,
+        "select (consent ->> 'process')::boolean as process, consent ->> 'version' as version from contribution where id = $1",
+        [owner.id],
+      );
+      if (c.process !== true)
+        return settle(db, artifactId, job, "failed", "transform_not_permitted", "no consent to processing");
+      rights = {
+        allowed: true,
+        reason: "contributor_consent",
+        contributionId: owner.id,
+        consentVersion: c.version ?? "",
+      };
+    } else {
+      const evaluation = await evaluateRights(db, owner, "transform");
+      if (!evaluation.allowed)
+        return settle(db, artifactId, job, "failed", "transform_not_permitted", evaluation.reason);
+      rights = evaluation;
+    }
 
     let original: { bytes: Uint8Array; sha256: string };
     try {
@@ -213,9 +237,21 @@ export function parseJobHandler(db: Database, stores: StoreSet, options: RunOpti
         );
         await tx.query(
           `update artifact_processing set status = 'succeeded', reason = null, detail = null, derivative_id = $4,
-                  updated_at = now()
+                  extracted = $5, updated_at = now()
             where artifact_id = $1 and processor = $2 and processor_version = $3`,
-          [artifactId, PARSER_NAME, PARSER_VERSION, d.artifactId],
+          [
+            artifactId,
+            PARSER_NAME,
+            PARSER_VERSION,
+            d.artifactId,
+            JSON.stringify({
+              title: result.document.title,
+              language: result.document.language,
+              sections: result.document.sections.length,
+              tocEntries: result.document.toc.length,
+              notes: result.document.notes,
+            }),
+          ],
         );
       },
     };

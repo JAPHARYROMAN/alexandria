@@ -813,7 +813,25 @@ tasks:
   - Metadata corrections are recorded as edits; a content change is a new version.
   - Unsafe files are quarantined; publication never bypasses rights review (negative tests for every path).
   - Without a valid staff token nothing can be uploaded.
-  status: NOT STARTED
+  status: VERIFIED WITHIN SCOPE
+  status_notes:
+  - "Founder decisions (2026-12-03): API + staff web pages; four-eyes publication (a rights review by a named reviewer or admin who is not the uploader); files (text, HTML, EPUB, several at once, up to 64 MiB each) and pasted text, with URL fetch and bulk import deferred. ADR-011."
+  - "Acceptance 1: a parser crash leaves the contribution in a stated error state (\"Text extraction failed: parse_crash. … Retry, or upload a new version.\") and the original's SHA-256 is checked unchanged in both stores and through the fixity read; a retry then succeeds. Quarantined content (binary text, a zip bomb) is kept unchanged, its checksum checked, and can never be submitted or published."
+  - "Acceptance 2: a metadata correction states the revision it was made against and a reason; it is recorded as one contribution_edit row per changed field (before, after, who, why); stale and empty corrections are refused; history is append-only (database). New content is a new version (contribution_version); earlier versions stay unchanged and parsed apart; the same bytes twice are refused; only the reviewed version moves to the published edition."
+  - "Acceptance 3: unsafe files are refused before storage (executable and PDF signatures, wrong container, unsupported types: 415; over 64 MiB: 413; empty) or quarantined by the isolated parser. Publication needs a submitted contribution, consent to publication, a successfully parsed current version and an approving review of that version and description revision by another reviewer or admin. Negative tests for every path, in code and by raw SQL against the triggers: self review, a principal without the role, anonymous, a stale review, a rejection, publication without a review, a forced status, a contribution created published, a changed uploader, rights granted on the contributed artifact, the artifact moved to an edition before publication, history rewritten, a published contribution changed."
+  - "Acceptance 4: every staff route answers 401 to a missing, malformed, forged, expired or revoked token and to Basic auth, and stores nothing; a member without a staff role gets 403; tokens are v2 signed claims backed by a revocable staff_token row, roles read from the database at each request; v1 reader sessions are refused; a disabled member is refused; the token is never stored, logged or echoed."
+  - "Web: sign-in by token (HttpOnly, SameSite=Strict cookie on /staff), contributions, contribute (files or pasted text, provenance, rights claim, consent), and the contribution page (progress in words, suggestions, recorded corrections, versions, duplicates, submit, retry, the four-eyes message, the review form for another reviewer). The journey runs in Chromium with JavaScript off; 17 page states scanned by axe-core at 1440, 375 and 320 px with no violation, every text meeting its contrast ratio and no page wider than its window; forms from another site are refused (403); a revoked token signs the browser out; an API outage is said."
+  - "Tests: contributions 11/11, staff tokens 4/4, staff API 4/4 on PGlite and PostgreSQL 19.0; staff web pages 2/2. npm run verify exit 0 (core PGlite 386 pass + 6 skipped; web 32/32); npm run test:pg with the S3 server 418/418, none skipped."
+  - "Mutation checks: 27/27 caught (tools/m04/mutation-check-t06.mjs; the first run caught 26/27: removing the API's own no-token check is an equivalent mutant, replaced by removing the signature check). Re-runs after the shared-code changes: T02 25/25 (with the S3 server; its index mutant now edits migration 0014, where the index is recreated), T03 26/26, the M03 API mutants 10/10."
+  - "Limitations: one staff member's token is a bearer secret until it expires or is revoked (at most 30 days, default 12 hours); no admin page for tokens (command line only); no malware scanner beyond signatures and the parser's quarantine; parser suggestions are title and language only; similar-title detection is trigram similarity; corrections after publication are M04-T08 and withdrawal of consent and takedown M04-T07; synthetic content only; no independent review yet."
+  evidence:
+  - verification/evidence/M04/contribution-tests.txt
+  - verification/evidence/M04/contribution-mutation-checks.txt
+  - verification/evidence/M04/contribution-mutation-checks-first-run.txt
+  - verification/evidence/M04/storage-mutation-recheck-t06.txt
+  - verification/evidence/M04/parser-mutation-recheck-t06.txt
+  - verification/evidence/M04/api-mutation-recheck-t06.txt
+  - architecture/decisions/ADR-011-staff-contribution.md
 - id: M04-T07
   milestone: M04
   requirements: [AX-100.03, AX-031.02, AX-025.02]

@@ -206,3 +206,13 @@ Newest last.
 
 ## 2026-12-03 — M04-T03 pushed; CI green
 - Founder-approved push of `790298a` and `f238bc7` to `main`. CI run 47043594342 passed both jobs. The parser tests ran on Linux for the first time; there the isolation test requires the parser process to receive an empty environment.
+
+## 2026-12-03 — M04-T06 staff sign-in and contribution
+- Founder decisions (2026-12-03): API + staff web pages; four-eyes publication by a reviewer other than the uploader; files (text, HTML, EPUB, several at once, up to 64 MiB) and pasted text, with URL fetch and bulk import deferred. ADR-011.
+- Staff tokens (`identity/staff-auth.ts`, `identity/staff-cli.ts`, table `staff_token`): signed claims {v: 2, sub, jti, exp} backed by a revocable row; commands add, issue, revoke, disable, list; roles from the database at each request; the token is printed once and never stored or logged.
+- Contributions (`contribution/contributions.ts`, migration 0014): provenance, rights claim and versioned consent first; type, size and signature checks before storage; versions; recorded edits; suggestions from the parser; exact duplicates and similar titles; submission; four-eyes rights review that publishes a work and edition with the reviewer's rights decisions. Triggers refuse every other path to publication, keep history append-only and freeze published contributions.
+- API (`api/staff-routes.ts`): `/api/v1/staff/me` and `/api/v1/contributions…`, Bearer authentication first on every route, 401/403/409/413/415 errors. `serve-cli` runs a parse worker (`processing/parse-worker.ts`) when staff sign-in is configured (`ALEXANDRIA_SESSION_SECRET`, `ALEXANDRIA_STORE_DIR`).
+- Web (`packages/web/app/staff/`, `lib/staff.ts`): sign-in, contributions, contribute and contribution pages, server-rendered with plain forms (no JavaScript needed), HttpOnly SameSite=Strict cookie, Origin check on every form.
+- Storage and parsing: an artifact may belong to a contribution until publication (`artifact_owner_check`); `insertOriginal` split out of `storeOriginal`; a contribution's artifact is parsed on its uploader's consent to processing, and `artifact_processing.extracted` keeps the title and language found. `run-parser.ts` names its empty environment `EMPTY_ENV` (typing under Next.js).
+- Tests: contributions 11, staff tokens 4, staff API 4 (PGlite and PostgreSQL 19.0), staff web pages 2. 27/27 mutation checks caught (`tools/m04/mutation-check-t06.mjs`); T02 (25/25), T03 (26/26) and M03 API (10/10) mutants re-run, with two runner patterns updated to the changed code. Full suite: PGlite 386 pass + 6 skipped; PostgreSQL 19.0 with the S3 server 418/418; web tests 32/32.
+- Ledger: AX-028.01 and AX-028.03 PARTIALLY IMPLEMENTED (L3); AX-028.02 extended.

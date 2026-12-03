@@ -824,14 +824,29 @@ entries:
   - packages/core/test/parser/hostile-corpus.test.ts
   - packages/core/test/parser/isolation.test.ts
 - id: AX-028.01
-  status: NOT STARTED
+  status: PARTIALLY IMPLEMENTED
   generation: G1
   milestones: [M04]
-  maturity: L0
+  maturity: L3
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
-  owner: null
+  - "M04-T06: named staff (founder decision: staff-only uploads, tokens from the command line) contribute several files at once (text, HTML, EPUB, up to 64 MiB each) or pasted text; provenance, a rights basis with a statement and versioned consent are captured before anything is stored; type, size and executable signatures are checked first (413, 415); exact duplicates (same SHA-256) and similar catalogue titles are shown, never linked by themselves; content goes to the isolated parser (quarantine with a reason); the parser's title and language are offered as suggestions; staff review and correct the description before a second reviewer's rights review publishes it. API and server-rendered staff pages that work without JavaScript; axe-core finds no violation in 17 states at three widths (ADR-011, verification/evidence/M04/contribution-tests.txt). Not implemented: URL fetch and bulk import (deferred by the founder), drag and drop, category suggestions, anonymous or pseudonymous contribution (staff only)"
+  owner: CEA
   blockers: []
+  implementation_paths:
+  - db/migrations/0014_m04_staff_contributions.sql
+  - packages/core/src/contribution/contributions.ts
+  - packages/core/src/identity/staff-auth.ts
+  - packages/core/src/identity/staff-cli.ts
+  - packages/core/src/api/staff-routes.ts
+  - packages/core/src/processing/parse-worker.ts
+  - packages/web/app/staff
+  - packages/web/lib/staff.ts
+  test_ids:
+  - packages/core/test/contribution/contributions.test.ts
+  - packages/core/test/contribution/staff-api.test.ts
+  - packages/core/test/identity/staff-auth.test.ts
+  - packages/web/e2e/staff.test.ts
 - id: AX-028.02
   status: PARTIALLY IMPLEMENTED
   generation: G1
@@ -840,23 +855,36 @@ entries:
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   - "M04-T03 (processing only): parsing runs as a durable, retryable job in an isolated process; the original is only read (its checksum is checked unchanged after a crash, a timeout and a quarantine); every request has an explicit state (pending, succeeded, quarantined, failed) with a reason and detail; the parser takes title and language from the document but never invents a work or edition link; PGlite and PostgreSQL 19.0 (ADR-010). Metadata correction, content versions and progress shown to contributors are M04-T06"
+  - "M04-T06: extracted title and language are suggestions staff accept or not; every field (title, creators, language, date, edition, publisher, notes, the work link) can be corrected, each correction recorded as an edit with its revision, before and after values, editor and reason; new content is a new version and earlier versions stay unchanged; the API server runs parsing asynchronously (parse worker); progress is always a sentence (\"Uploaded; text extraction pending.\", quarantined with the reason, extraction failed with the class and a retry); the original's checksum is checked unchanged after a parser crash. Author and date are not extracted by the parser (entered by staff)"
   owner: CEA
   blockers: []
   implementation_paths:
   - db/migrations/0013_m04_parsed_derivatives.sql
+  - db/migrations/0014_m04_staff_contributions.sql
   - packages/core/src/processing/parse-job.ts
   - packages/core/src/processing/run-parser.ts
+  - packages/core/src/processing/parse-worker.ts
+  - packages/core/src/contribution/contributions.ts
+  - packages/web/app/staff/contributions
   test_ids:
   - packages/core/test/processing/parse-job.test.ts
+  - packages/core/test/contribution/contributions.test.ts
+  - packages/web/e2e/staff.test.ts
 - id: AX-028.03
-  status: NOT STARTED
+  status: PARTIALLY IMPLEMENTED
   generation: G1
   milestones: [M04]
-  maturity: L0
+  maturity: L3
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
-  owner: null
+  - "M04-T06: original content (the artifact, unchanged, fixity-checked) and metadata (the contribution's description and its recorded edits) are kept apart; nothing reaches the catalogue, search or the public pages before a second reviewer's rights review; consent is recorded with the statement's version and hash, and the consent text says publication can be restricted or removed later; without consent to publication a contribution is kept but cannot be submitted (enforced by the database too). Not implemented: withdrawal of consent and rights complaints carried through indexes, caches, exports and mirrors (M04-T07); minimising sensitive information before publication"
+  owner: CEA
   blockers: []
+  implementation_paths:
+  - db/migrations/0014_m04_staff_contributions.sql
+  - packages/core/src/contribution/contributions.ts
+  test_ids:
+  - packages/core/test/contribution/contributions.test.ts
 - id: AX-029.01
   status: NOT STARTED
   generation: G1

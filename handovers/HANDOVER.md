@@ -849,3 +849,36 @@ Template: assignment, commit, requirements, changed paths, commands, results, ma
 - Re-probe Gutenberg's policy pages for T01 (still blocked, B-03).
 - Without T01, the next unblocked work is M04-T06 (staff sign-in and contribution), which depends on T02 and T03. The reader (T05) also needs only T03 and M03-T05.
 - Pushing `790298a` and the T03 commit needs your approval.
+
+## 2026-12-03 — M04-T06 staff sign-in and contribution (Chief Engineering Agent)
+
+**M04-T06: VERIFIED WITHIN SCOPE.**
+- Your decisions of today are built as given: API and staff web pages; publication only after a rights review by a second reviewer (not the uploader); files and pasted text, with URL fetch and bulk import left for later.
+- What it does:
+  - A library administrator adds a staff member and issues a token from the command line (`node packages/core/src/identity/staff-cli.ts`; commands add, issue, revoke, disable, list). The token is shown once; it can be revoked, and a member disabled, from the next request on.
+  - Staff sign in by pasting the token at `/staff/sign-in`. The browser keeps it in a cookie scripts cannot read.
+  - To contribute, staff first say where the material comes from, why it may be used (public domain, own work, open licence, permission, unknown) and give consent. Only then can files or pasted text be uploaded. Wrong types, oversized files and programs are refused before anything is stored.
+  - Each upload is parsed safely in the background. The page always says where things stand: "Uploaded; text extraction pending.", quarantined and why, extraction failed with a retry, ready.
+  - Staff correct the title, authors, language, date and the rest; every correction is kept with who made it and why. New content is a new version; old versions stay.
+  - Possible duplicates are shown, never merged by themselves.
+  - When ready, the uploader submits it. Another reviewer reviews the rights and approves (publishing the record and text, or the record only) or asks for changes. The uploader cannot approve their own. The database itself refuses any other way to publish.
+- How to run it: the API needs `ALEXANDRIA_SESSION_SECRET` and `ALEXANDRIA_STORE_DIR` (and optionally `ALEXANDRIA_STORE_REPLICA_DIR`); without them the staff routes answer 503 and nothing else changes. Design: ADR-011.
+- Tests:
+  - 19 core tests on PGlite and PostgreSQL 19.0, and 2 browser tests that take the whole journey with JavaScript off and scan 17 page states for accessibility (no violation).
+  - 27/27 mutation checks caught. The earlier tasks' checks were run again because shared code changed: storage 25/25, parser 26/26, the M03 API 10/10.
+  - Full suite: PGlite 386 pass + 6 skipped; PostgreSQL 19.0 418/418; web tests 32/32.
+- Evidence: `verification/evidence/M04/contribution-tests.txt`, `contribution-mutation-checks.txt` (and the first run), `storage-mutation-recheck-t06.txt`, `parser-mutation-recheck-t06.txt`, `api-mutation-recheck-t06.txt`.
+- Limits for you to know:
+  - A token works like a key until it expires (12 hours by default, at most 30 days) or is revoked. Give tokens through a private channel.
+  - No virus scanner: files are checked for program signatures and parsed in isolation, nothing more.
+  - The parser suggests only the title and language.
+  - Withdrawal of consent and takedown (T07) and corrections after publication (T08) are not built yet; a published contribution cannot be changed here.
+  - Synthetic content only; no independent review or screen-reader check yet.
+- Found on the way:
+  - Two mutation checks of earlier tasks had to follow the code: one T03 pattern (the rights check is now named `evaluation`) and the T02 duplicate-index check, which now edits migration 0014, where the index is recreated. Both are caught again.
+  - The first T06 mutation run had one equivalent mutant (the API's own "no token" check, which the token check below it repeats); it was replaced by removing the signature check, which is caught.
+  - Next.js reports its own address as localhost when started on 127.0.0.1, so the staff forms compare the browser's Origin with the Host header, and redirects are relative.
+
+**Next:**
+- Your approval to push `3546400` and the T06 commit.
+- M04-T05 (the reader) and M04-T07 (rights denial and takedown), which can now start; T04 still waits for Gutenberg (B-03).

@@ -24,6 +24,7 @@ import {
 } from "../search/documents.ts";
 import { type Federation, federatedSearch } from "../search/federation.ts";
 import { SEARCH_API_VERSION, SearchError, type SearchFilters, type SearchRequest } from "../search/query.ts";
+import { handleStaffRequest, type StaffOptions } from "./staff-routes.ts";
 
 export type ApiErrorCode =
   | "invalid_query"
@@ -34,7 +35,15 @@ export type ApiErrorCode =
   | "unknown_route"
   | "method_not_allowed"
   | "unavailable"
-  | "internal_error";
+  | "internal_error"
+  // M04-T06 staff routes (staff-routes.ts)
+  | "unauthenticated"
+  | "forbidden"
+  | "self_review"
+  | "conflict"
+  | "too_large"
+  | "unsupported_media_type"
+  | "invalid_body";
 
 const STATUS: Record<ApiErrorCode, number> = {
   invalid_query: 400,
@@ -46,6 +55,13 @@ const STATUS: Record<ApiErrorCode, number> = {
   method_not_allowed: 405,
   unavailable: 503,
   internal_error: 500,
+  unauthenticated: 401,
+  forbidden: 403,
+  self_review: 403,
+  conflict: 409,
+  too_large: 413,
+  unsupported_media_type: 415,
+  invalid_body: 400,
 };
 
 export class ApiError extends Error {
@@ -53,6 +69,8 @@ export class ApiError extends Error {
   readonly field: string | undefined;
   /** For a merged work: the work it now lives under. */
   readonly movedTo: string | undefined;
+  /** Extra response headers (www-authenticate, allow). */
+  headers: Record<string, string> = {};
   constructor(code: ApiErrorCode, message: string, field?: string, movedTo?: string) {
     super(message);
     this.name = "ApiError";
@@ -80,6 +98,11 @@ export interface ApiOptions {
    * library's catalogue is searched, and responses carry an empty coverage list.
    */
   federation?: Federation | null;
+  /**
+   * Staff sign-in and contribution (M04-T06): the session secret and the artifact stores. Absent or
+   * null: the staff routes answer 503 and nothing can be contributed.
+   */
+  staff?: StaffOptions | null;
 }
 
 /** A caller's correlation id is kept when it is a plain token; otherwise a new one is made. */
@@ -179,6 +202,19 @@ export function createApiHandler(options: ApiOptions) {
         throw new ApiError("invalid_parameter", "the request target is not a valid URL");
       }
       const route = url.pathname.replace(/\/+$/, "");
+      const staffAnswer = await handleStaffRequest(
+        options.staff ?? null,
+        options.db,
+        req,
+        route,
+        url,
+        correlationId,
+      );
+      if (staffAnswer) {
+        status = staffAnswer.status;
+        send(res, status, staffAnswer.body);
+        return;
+      }
       const routes: Record<string, () => Promise<unknown>> = {
         "/api/v1/search": async () => ({
           ...(await rightsApplied(() =>
@@ -253,7 +289,10 @@ export function createApiHandler(options: ApiOptions) {
         },
         correlation_id: correlationId,
       };
-      send(res, status, body, err.code === "method_not_allowed" ? { allow: "GET, HEAD" } : {});
+      send(res, status, body, {
+        ...(err.code === "method_not_allowed" ? { allow: "GET, HEAD" } : {}),
+        ...err.headers,
+      });
       if (err.code === "internal_error" || err.code === "unavailable")
         console.error(
           JSON.stringify({ event: "api.error", correlation_id: correlationId, error: String(e) }),

@@ -22,6 +22,9 @@ const ART = `${S}/artifacts.ts`;
 const MIG = "db/migrations/0012_m04_artifact_storage.sql";
 // 0013 (M04-T03) replaced 0012's stored-record check with one that exempts derivatives.
 const MIG13 = "db/migrations/0013_m04_parsed_derivatives.sql";
+// M04-T06 (migration 0014) recreated artifact_original_uq with the contribution as a third owner;
+// the live index is defined there, so its mutant edits 0014 (editing 0012 had become equivalent).
+const MIG14 = "db/migrations/0014_m04_staff_contributions.sql";
 
 /** [name, file, [[find, replace], ...], tests] */
 const MUTATIONS = [
@@ -149,7 +152,7 @@ const MUTATIONS = [
   ["db: stored record may lack rights", MIG13, [["and acquisition_rights is not null)", ")"]], [ART_T]],
   [
     "db: same bytes stored twice for one owner",
-    MIG,
+    MIG14,
     [["create unique index artifact_original_uq", "create index artifact_original_uq"]],
     [ART_T],
   ],
