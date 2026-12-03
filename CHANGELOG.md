@@ -203,3 +203,6 @@ Newest last.
 - Tests: hostile corpus 43, isolation 7 (with fault-injection workers), reader documents 8, parse job 7: 65/65 on PGlite and PostgreSQL 19.0. 26/26 mutation checks caught (`tools/m04/mutation-check-t03.mjs`); T02's re-run 25/25. Full suite: PGlite 367 pass + 6 skipped; PostgreSQL 19.0 with the S3 server 399/399; web tests 30/30.
 - Both M04 mutation runners now pass `--test-force-exit` and record each run's duration and any spawn error (D-14, new, low: a handle on the S3 test path can outlive a failing test). D-12 seen again on a busy machine, with two more timing-bound tests.
 - Ledger: AX-030.02 L1 → L3; AX-027.03 and AX-028.02 PARTIALLY IMPLEMENTED (L3) for their parser and processing parts.
+
+## 2026-12-03 — M04-T03 pushed; CI green
+- Founder-approved push of `790298a` and `f238bc7` to `main`. CI run 47043594342 passed both jobs. The parser tests ran on Linux for the first time; there the isolation test requires the parser process to receive an empty environment.
