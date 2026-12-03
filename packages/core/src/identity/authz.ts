@@ -34,6 +34,7 @@ export const PERMISSIONS = {
   "role.grant": ["admin"],
   "artifact.store": ["admin"],
   "artifact.verify": ["admin"],
+  "artifact.process": ["admin"],
 } as const satisfies Record<string, readonly Role[]>;
 
 export type Permission = keyof typeof PERMISSIONS;
@@ -46,6 +47,7 @@ export const SYSTEM_PERMISSIONS: ReadonlySet<Permission> = new Set<Permission>([
   "search.rebuild",
   "artifact.store",
   "artifact.verify",
+  "artifact.process",
 ]);
 
 export class AuthorizationError extends Error {

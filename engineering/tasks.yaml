@@ -758,7 +758,19 @@ tasks:
   - A hostile corpus (scripts, event handlers, external resources, zip bombs, path traversal, oversize and malformed files) is sanitized or quarantined; no output contains script or a reference that would fetch from outside.
   - A parser crash or timeout leaves the original intact and the job in an explained error state.
   - Parsing the same input twice gives the same output hash.
-  status: NOT STARTED
+  status: VERIFIED WITHIN SCOPE
+  status_notes:
+  - "Acceptance 1: a 43-case hostile corpus (scripts in many disguises, event handlers, javascript:/data:/vbscript:/protocol-relative links, images, stylesheets, frames, objects, media, forms, base and refresh, an entity bomb, malformed markup, control characters and invalid UTF-8, deep nesting, pathological markup, oversize, empty, binary, unsupported types; zip bombs by ratio and by lying sizes, overlapping entries, too many entries, path traversal, duplicate names, ZIP64, encryption, unknown compression, CRC mismatch, truncation, hostile content inside EPUBs) is sanitized or quarantined with a stated reason. Every output is checked by a validator independent of the parser: allowlisted elements and attributes only, balanced tags, no raw markup in text, and the only references are links to the document's own anchors or absolute http(s) links with rel=nofollow noopener noreferrer, which a browser does not fetch by itself."
+  - "Acceptance 2: the parser runs in a separate Node process under the permission model (no network, no files outside its own code, no processes or threads, no eval, empty environment; on Windows libuv adds 11 system variables, and a planted application variable is shown not to arrive), with a deadline, a heap cap and an output cap. A crash, a timeout, heap exhaustion and a protocol violation each give a stated failure class (parse_crash, parse_timeout, parse_memory, parse_protocol); the job records it and the request is marked failed with its reason; the original's bytes and checksum are checked unchanged afterwards; a retry is allowed after a failure, never after quarantine."
+  - "Acceptance 3: the same text, HTML, EPUB 3 and EPUB 2 inputs parsed in two separate processes give identical bytes and output hashes; anchors depend on document order only."
+  - "Derivatives (AX-030.02, migration 0013): stored like originals (content-addressed, every store, fixity checked) with processor, version, input SHA-256, output SHA-256, creation time and the transform rights basis; one per original and processor version; a parse needs artifact.process and a granted transform decision; every request's state is in artifact_processing. ADR-010."
+  - "Tests: 65/65 on PGlite and on PostgreSQL 19.0 (hostile 43, isolation 7, reader documents 8, parse job 7). npm run verify exit 0 (core PGlite 367 pass + 6 skipped; web 30/30) on an idle machine; a first run on a busy machine (347 s) failed three timing-bound tests of earlier tasks and no T03 test (D-12). npm run test:pg with the S3 server: 399/399, none skipped. Mutation checks 26/26 caught (tools/m04/mutation-check-t03.mjs). The T02 mutation checks were re-run after the storage refactor: 25/25 caught, three only after the runner gained --test-force-exit (D-14)."
+  - "Limitations: no new dependency, so the tokenizer, ZIP and EPUB readers are this project's own and have only been tested against synthetic hostile inputs, not a fuzzer or real EPUBs; plain-text chapter detection and the Windows-1252 fallback are heuristics (noted in each document); no CSS or images (alt text only); memory outside the V8 heap is bounded only by the size limits; the permission model is Node's, not an OS sandbox; Gutenberg boilerplate is not stripped (M04-T04); the reader's CSP is M04-T05; no real artifact parsed yet; no independent review yet."
+  evidence:
+  - verification/evidence/M04/parser-tests.txt
+  - verification/evidence/M04/parser-mutation-checks.txt
+  - verification/evidence/M04/storage-mutation-recheck-t03.txt
+  - architecture/decisions/ADR-010-isolated-parser.md
 - id: M04-T04
   milestone: M04
   requirements: [AX-025.01, AX-100.02, AX-035.02]

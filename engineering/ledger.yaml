@@ -807,14 +807,22 @@ entries:
   owner: null
   blockers: []
 - id: AX-027.03
-  status: NOT STARTED
+  status: PARTIALLY IMPLEMENTED
   generation: G1
   milestones: [M04]
-  maturity: L0
+  maturity: L3
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
-  owner: null
+  - "M04-T03 (the document side only): untrusted documents are parsed in an isolated process and rebuilt from an allowlist; no output contains script, event handlers or a reference that a browser would fetch by itself (external http(s) links kept only as rel=nofollow noopener noreferrer links); checked by a validator independent of the parser on a 43-case hostile corpus; mutation checks caught (verification/evidence/M04/parser-mutation-checks.txt, ADR-010). The reader itself (CSP, keyboard, screen-reader semantics, zoom, private history) is M04-T05"
+  owner: CEA
   blockers: []
+  implementation_paths:
+  - packages/core/src/parser/document.ts
+  - packages/core/src/parser/markup.ts
+  - packages/core/src/processing/run-parser.ts
+  test_ids:
+  - packages/core/test/parser/hostile-corpus.test.ts
+  - packages/core/test/parser/isolation.test.ts
 - id: AX-028.01
   status: NOT STARTED
   generation: G1
@@ -825,14 +833,21 @@ entries:
   owner: null
   blockers: []
 - id: AX-028.02
-  status: NOT STARTED
+  status: PARTIALLY IMPLEMENTED
   generation: G1
   milestones: [M04]
-  maturity: L0
+  maturity: L3
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
-  owner: null
+  - "M04-T03 (processing only): parsing runs as a durable, retryable job in an isolated process; the original is only read (its checksum is checked unchanged after a crash, a timeout and a quarantine); every request has an explicit state (pending, succeeded, quarantined, failed) with a reason and detail; the parser takes title and language from the document but never invents a work or edition link; PGlite and PostgreSQL 19.0 (ADR-010). Metadata correction, content versions and progress shown to contributors are M04-T06"
+  owner: CEA
   blockers: []
+  implementation_paths:
+  - db/migrations/0013_m04_parsed_derivatives.sql
+  - packages/core/src/processing/parse-job.ts
+  - packages/core/src/processing/run-parser.ts
+  test_ids:
+  - packages/core/test/processing/parse-job.test.ts
 - id: AX-028.03
   status: NOT STARTED
   generation: G1
@@ -882,16 +897,31 @@ entries:
   status: PARTIALLY IMPLEMENTED
   generation: G1–G2
   milestones: [M04]
-  maturity: L1
+  maturity: L3
   evidence:
   - "M00 audit 90847ad: no implementation exists in repository; prior external prototypes not imported (engineering/M00_AUDIT_REPORT.md)"
   - "M04-T02: the derivative manifest is designed into the schema (processor_version, input_sha256, rights_basis; required for stored derivatives by artifact_derivative_manifest_check) and originals are never replaced (a failed processing job leaves the checksum unchanged, tested); no derivative is produced yet (M04-T03)"
+  - "M04-T03: text, HTML and EPUB originals are parsed in an isolated process (Node permission model: no network, files, processes or environment; deadline, heap cap, size limits) into a safe reader representation; each derivative is stored with processor, version, input SHA-256, output SHA-256, creation time and the transform rights basis, one per original and processor version; the original is only read; hostile corpus 43/43, isolation 7/7, determinism across processes, parse job 7/7 on PGlite and PostgreSQL 19.0; 26/26 mutation checks caught (verification/evidence/M04/, ADR-010). No thumbnails, OCR, audio or format conversions; no real artifact parsed yet (M04-T04); derivative labelling in the reader comes with M04-T05"
   owner: CEA
   blockers: []
   implementation_paths:
   - db/migrations/0012_m04_artifact_storage.sql
+  - db/migrations/0013_m04_parsed_derivatives.sql
+  - packages/core/src/storage/artifacts.ts
+  - packages/core/src/processing/parse-job.ts
+  - packages/core/src/parser/markup.ts
+  - packages/core/src/parser/document.ts
+  - packages/core/src/parser/zip.ts
+  - packages/core/src/parser/epub.ts
+  - packages/core/src/parser/parse.ts
+  - packages/core/src/parser/worker.ts
+  - packages/core/src/processing/run-parser.ts
   test_ids:
   - packages/core/test/storage/artifacts.test.ts
+  - packages/core/test/parser/hostile-corpus.test.ts
+  - packages/core/test/parser/isolation.test.ts
+  - packages/core/test/parser/reader-document.test.ts
+  - packages/core/test/processing/parse-job.test.ts
 - id: AX-030.03
   status: NOT STARTED
   generation: G1–G2

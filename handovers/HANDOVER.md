@@ -815,3 +815,37 @@ Template: assignment, commit, requirements, changed paths, commands, results, ma
 **Next:**
 - M04-T03 (the isolated parser), which depends only on T02.
 - Re-probe Gutenberg's policy pages for T01.
+
+## 2026-12-03 — M04-T03 isolated parser (Chief Engineering Agent)
+
+**M04-T03: VERIFIED WITHIN SCOPE.**
+- What it does:
+  - Plain text, HTML and EPUB originals are turned into a safe reader document: title, language, table of contents, sections of clean XHTML and stable anchors.
+  - Parsing runs in a separate process that cannot use the network, read other files, start programs or see the application's settings. It has a time limit, a memory limit and size limits.
+  - Anything dangerous is removed: scripts, event handlers, styles, embedded and external resources. Images become their description text. Only ordinary web links stay, and a browser follows them only when clicked.
+  - Inputs that cannot be read safely (zip bombs, broken or tricky archives, binary or oversized files) are quarantined with a stated reason, never retried.
+  - A crash, timeout or memory exhaustion leaves the original untouched and the request marked failed with its reason. Staff can retry a failure.
+  - Each derivative is stored like an original and records the parser version, the input and output hashes, its creation time and the rights decision that allowed it. Parsing needs a granted "transform" decision.
+- No new dependency: the HTML tokenizer, ZIP reader and EPUB reader are written here (about 1,950 lines). Design and limits: ADR-010 (`architecture/decisions/ADR-010-isolated-parser.md`).
+- Tests:
+  - 65/65 on PGlite and on PostgreSQL 19.0: 43 hostile inputs, 7 isolation and failure cases, 8 document cases (including identical output from two processes), 7 job cases.
+  - 26/26 mutation checks caught; T02's checks re-run after the storage change, 25/25.
+  - Full suite: PGlite 367 pass + 6 skipped; PostgreSQL 19.0 with the S3 server 399/399; web tests 30/30.
+- Evidence:
+  - `verification/evidence/M04/parser-tests.txt`
+  - `verification/evidence/M04/parser-mutation-checks.txt`
+  - `verification/evidence/M04/storage-mutation-recheck-t03.txt`
+- Limits for you to know:
+  - Tested on synthetic hostile inputs only: no fuzzing and no real EPUB yet (real texts come with T04).
+  - Chapter detection in plain text and the legacy-encoding fallback are guesses, and each document notes them.
+  - No styling or pictures in the reader's text.
+  - The isolation is Node's permission model, not an operating-system sandbox. Before anyone outside staff can upload, an OS-level sandbox could be added.
+  - Gutenberg's licence header and footer are not removed yet (T04).
+- Found on the way:
+  - D-14 (low, tests only): after a failing test on the S3 path, the test process can stay alive. The mutation runners now force an exit and record durations.
+  - D-12 seen again: on a busy machine three timing-bound tests of earlier tasks failed. The re-run on an idle machine passed.
+
+**Next:**
+- Re-probe Gutenberg's policy pages for T01 (still blocked, B-03).
+- Without T01, the next unblocked work is M04-T06 (staff sign-in and contribution), which depends on T02 and T03. The reader (T05) also needs only T03 and M03-T05.
+- Pushing `790298a` and the T03 commit needs your approval.

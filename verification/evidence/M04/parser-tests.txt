@@ -1,0 +1,128 @@
+# M04-T03 parser tests, 2026-12-03, HEAD 790298a plus the uncommitted T03 work. Windows 11, Node v26.13.1.
+# Inputs are SYNTHETIC (built in the tests: hostile markup, forged ZIP archives, EPUBs); no real artifact.
+
+## 1. The four T03 test files on PGlite
+▶ hostile HTML is sanitized
+  ✔ script element (198.8103ms)
+  ✔ upper-case script with src (180.5821ms)
+  ✔ split tag (187.7238ms)
+  ✔ script with odd attributes (187.6811ms)
+  ✔ unclosed script at the end (190.4153ms)
+  ✔ script inside svg (190.0138ms)
+  ✔ math (210.9598ms)
+  ✔ script in a template (182.5837ms)
+  ✔ script in a comment and CDATA (172.5336ms)
+  ✔ noscript fallback (161.8942ms)
+  ✔ markup inside an attribute (173.1993ms)
+  ✔ a quote that would end the attribute (157.2313ms)
+  ✔ event handlers, styles and javascript:, data:, vbscript: and protocol-relative links (175.0011ms)
+  ✔ external resources: images, stylesheets, frames, objects, media, forms, base and refresh (155.9438ms)
+  ✔ a DOCTYPE's entity declarations are never expanded (billion laughs) (179.1721ms)
+  ✔ malformed markup: stray and unclosed tags, broken attributes, unterminated comment (166.4321ms)
+  ✔ control characters, lone surrogates and invalid UTF-8 never reach the output (294.2681ms)
+  ✔ deep nesting is flattened, not a crash (170.0173ms)
+  ✔ pathological markup is parsed in linear time (323.3636ms)
+✔ hostile HTML is sanitized (3660.7654ms)
+▶ hostile or unusable inputs are quarantined
+  ✔ more elements than the limit (446.4674ms)
+  ✔ an input over the size limit (271.6797ms)
+  ✔ an empty input (177.0201ms)
+  ✔ binary bytes declared as text (200.3609ms)
+  ✔ a media type the parser does not read (164.5606ms)
+  ✔ an EPUB that is not a ZIP archive (139.9818ms)
+✔ hostile or unusable inputs are quarantined (1400.6723ms)
+▶ hostile EPUB archives
+  ✔ a well-formed EPUB parses (control case) (155.7843ms)
+  ✔ a high compression ratio (zip bomb) (184.1939ms)
+  ✔ an entry that inflates past its declared size (145.5511ms)
+  ✔ entries that share one compressed stream (overlap) (145.7648ms)
+  ✔ more entries than the limit (161.8027ms)
+  ✔ a path-traversal entry name: ../evil.xhtml (131.4448ms)
+  ✔ a path-traversal entry name: OEBPS/../../evil.xhtml (135.1331ms)
+  ✔ a path-traversal entry name: /etc/passwd (139.1305ms)
+  ✔ a path-traversal entry name: C:/evil.xhtml (138.6244ms)
+  ✔ a path-traversal entry name: OEBPS\evil.xhtml (143.8313ms)
+  ✔ a path-traversal entry name: OEBPS/./c.xhtml (150.1962ms)
+  ✔ two entries with one name (170.667ms)
+  ✔ a package document outside the archive (146.2081ms)
+  ✔ manifest items outside the archive are not followed; the rest is read (139.0852ms)
+  ✔ ZIP64, encrypted entries and unknown compression are refused (469.9965ms)
+  ✔ a CRC-32 mismatch and a truncated archive are refused (332.5242ms)
+  ✔ hostile content inside an EPUB is sanitized like HTML (196.7559ms)
+  ✔ an entity bomb in the package document is not expanded (164.9563ms)
+✔ hostile EPUB archives (3252.8533ms)
+✔ the parser process cannot reach the network, read or write other files, start processes or evaluate strings (258.2202ms)
+✔ a parser that never finishes is killed at the deadline: parse_timeout (1523.4992ms)
+✔ the real parser is also killed at its deadline (12.4365ms)
+✔ a parser that exhausts its heap: parse_memory (380.3467ms)
+✔ a parser that crashes: parse_crash, with its message (117.7665ms)
+✔ a parser that answers with no outcome, or an outcome for other bytes: parse_protocol (222.9982ms)
+✔ a parser whose output grows past the limit is killed and its input quarantined (285.7942ms)
+✔ the same input parsed twice, in two processes, gives the same bytes and output hash (1584.6664ms)
+✔ the document records the processor and its input (173.9173ms)
+✔ HTML: title, language, heading anchors, internal links and a table of contents from the headings (166.1584ms)
+✔ plain text: a section per chapter heading, paragraphs at blank lines, line breaks kept (164.1723ms)
+✔ plain text in UTF-16 and in Windows-1252 is decoded, and the assumption is noted (306.3538ms)
+✔ EPUB 3: spine order, title and language from the package, the nav as table of contents, links across documents (159.2028ms)
+✔ EPUB 2: the NCX as table of contents (171.3159ms)
+✔ anchors depend on document order only: unchanged text keeps its anchors when attributes change (303.5599ms)
+✔ a parse job stores a derivative with its manifest: process version, input hash, output hash, creation time, rights basis (1882.1283ms)
+✔ only staff with artifact.process may request a parse; only stored originals can be parsed (1080.2361ms)
+✔ a parser crash leaves the original intact and the job failed with parse_crash; a retry with a working parser succeeds (1203.7845ms)
+✔ a parser that does not finish in time leaves the original intact and the job failed with parse_timeout (1105.6966ms)
+✔ a hostile input is quarantined with its reason; the original stays intact and is not retried (1068.6927ms)
+✔ without a granted transform decision nothing is parsed: transform_not_permitted (1011.226ms)
+✔ an original with no good copy is not parsed: original_unavailable, stated (1023.2731ms)
+ℹ tests 65
+ℹ suites 3
+ℹ pass 65
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8691.0362
+EXIT=0
+
+## 2. The same files on PostgreSQL 19.0 (DATABASE_URL, container alexandria-postgres-1)
+✔ a parser that never finishes is killed at the deadline: parse_timeout (1516.1857ms)
+✔ a parser that exhausts its heap: parse_memory (405.4ms)
+✔ a parser that crashes: parse_crash, with its message (111.3155ms)
+✔ a parser that answers with no outcome, or an outcome for other bytes: parse_protocol (233.1749ms)
+✔ a parser whose output grows past the limit is killed and its input quarantined (262.9079ms)
+✔ a parse job stores a derivative with its manifest: process version, input hash, output hash, creation time, rights basis (642.4971ms)
+✔ only staff with artifact.process may request a parse; only stored originals can be parsed (339.5496ms)
+✔ a parser crash leaves the original intact and the job failed with parse_crash; a retry with a working parser succeeds (707.2713ms)
+✔ a parser that does not finish in time leaves the original intact and the job failed with parse_timeout (445.4731ms)
+✔ a hostile input is quarantined with its reason; the original stays intact and is not retried (602.8216ms)
+✔ without a granted transform decision nothing is parsed: transform_not_permitted (313.4702ms)
+✔ an original with no good copy is not parsed: original_unavailable, stated (331.5269ms)
+ℹ tests 65
+ℹ pass 65
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+EXIT=0
+
+## 3. Full gates on the same code
+npm run verify (run 2, idle machine): EXIT=0
+  ℹ tests 373
+  ℹ pass 367
+  ℹ fail 0
+  ℹ cancelled 0
+  ℹ skipped 6
+  ℹ duration_ms 79822.9225
+  ℹ tests 30
+  ℹ pass 30
+  ℹ fail 0
+  ℹ cancelled 0
+  ℹ skipped 0
+  ℹ duration_ms 25449.9604
+  (first block: core on PGlite; second block: web tests)
+npm run verify (run 1, machine busy, 347 s): EXIT=1. Failed: federation timing (D-12, 827 ms), shared-send-slot 'transports built from the registry take the shared slot', artifact suite on two filesystem stores timed out at 60 s (6 cancelled). No T03 test failed. Recorded under D-12.
+DATABASE_URL=... ALEXANDRIA_TEST_S3=http://127.0.0.1:55470 npm run test:pg: EXIT=0
+  ℹ tests 399
+  ℹ pass 399
+  ℹ fail 0
+  ℹ cancelled 0
+  ℹ skipped 0
+  ℹ duration_ms 75398.2553

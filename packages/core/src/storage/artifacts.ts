@@ -64,7 +64,8 @@ export class StoreWriteError extends Error {
   }
 }
 
-interface Check {
+/** One check of one copy's bytes, recorded in fixity_event. */
+export interface Check {
   store: string;
   context: "write" | "read" | "scan" | "restore";
   observed: string | null;
@@ -147,6 +148,118 @@ async function writeVerified(
   }
 }
 
+/**
+ * Writes `bytes` under their content key to every store and reads each copy back. Throws
+ * StoreWriteError when a store cannot hold a verified copy; returns the write checks to record.
+ */
+export async function writeCopies(
+  stores: StoreSet,
+  key: string,
+  bytes: Uint8Array,
+  sha256: string,
+  mediaType: string,
+): Promise<Check[]> {
+  const checks: Check[] = [];
+  for (const store of stores) {
+    const check = await writeVerified(store, key, bytes, sha256, mediaType, "write");
+    checks.push(check);
+    if (check.outcome !== "ok") throw new StoreWriteError(store.name, check.detail ?? check.outcome);
+  }
+  return checks;
+}
+
+export interface NewDerivative {
+  original: { id: string; sha256: string; owner: ArtifactOwner };
+  bytes: Uint8Array;
+  sha256: string;
+  mediaType: string;
+  processor: string;
+  processorVersion: string;
+  /** The rights evaluation that allowed the transformation. */
+  rights: RightsEvaluation;
+  /** The checks of the copies writeCopies wrote. */
+  checks: Check[];
+}
+
+/**
+ * Records a derivative whose bytes writeCopies has stored (AX-030.02): its manifest (process and
+ * version, input hash, output hash, creation time, rights basis), copies, fixity checks, an audit
+ * event and work.changed, in the caller's transaction. A derivative already recorded for the same
+ * original, processor and version is returned instead.
+ */
+export async function insertDerivative(
+  tx: Sql,
+  stores: StoreSet,
+  actor: Actor,
+  d: NewDerivative,
+  correlationId: string | null = null,
+): Promise<{ artifactId: string; created: boolean }> {
+  const key = originalKey(d.sha256);
+  const ownerColumn = d.original.owner.kind === "edition" ? "edition_id" : "work_id";
+  const inserted = await maybeOne<{ id: string }>(
+    tx,
+    `insert into artifact(${ownerColumn}, representation, derived_from, processor, processor_version, input_sha256,
+       rights_basis, media_type, sha256, byte_size, storage_locator)
+     values ($1, 'derivative', $2, $3, $4, $5, $6, $7, $8, $9, $10)
+     on conflict (derived_from, processor, processor_version)
+       where representation <> 'original' and storage_locator is not null do nothing
+     returning id::text`,
+    [
+      d.original.owner.id,
+      d.original.id,
+      d.processor,
+      d.processorVersion,
+      d.original.sha256,
+      JSON.stringify({ action: "transform", object: d.original.owner, ...d.rights }),
+      d.mediaType,
+      d.sha256,
+      d.bytes.byteLength,
+      key,
+    ],
+  );
+  if (!inserted) {
+    const row = await one<{ id: string }>(
+      tx,
+      `select id::text from artifact where derived_from = $1 and processor = $2 and processor_version = $3
+          and representation <> 'original' and storage_locator is not null`,
+      [d.original.id, d.processor, d.processorVersion],
+    );
+    return { artifactId: row.id, created: false };
+  }
+  const id = inserted.id;
+  for (const store of stores)
+    await tx.query(
+      "insert into artifact_copy(artifact_id, store, object_key, status, verified_at) values ($1, $2, $3, 'ok', clock_timestamp())",
+      [id, store.name, key],
+    );
+  await recordChecks(tx, id, d.sha256, d.checks);
+  await recordAudit(tx, {
+    actor,
+    action: "artifact.derive",
+    objectKind: "artifact",
+    objectId: id,
+    after: {
+      derivedFrom: d.original.id,
+      inputSha256: d.original.sha256,
+      sha256: d.sha256,
+      mediaType: d.mediaType,
+      processor: d.processor,
+      processorVersion: d.processorVersion,
+      stores: stores.map((s) => s.name),
+    },
+    correlationId,
+  });
+  await publish(
+    tx,
+    "work.changed",
+    "work",
+    await workOf(tx, d.original.owner),
+    { change: "derivative_stored", artifactId: id, derivedFrom: d.original.id },
+    correlationId,
+  );
+  return { artifactId: id, created: true };
+}
+
 async function workOf(sql: Sql, owner: ArtifactOwner): Promise<string> {
   if (owner.kind === "work") return owner.id;
   return (await one<{ work_id: string }>(sql, "select work_id::text from edition where id = $1", [owner.id]))
@@ -182,12 +295,7 @@ export async function storeOriginal(
   );
   if (existing) return { artifactId: existing.id, created: false, sha256 };
 
-  const checks: Check[] = [];
-  for (const store of stores) {
-    const check = await writeVerified(store, key, input.bytes, sha256, input.mediaType, "write");
-    checks.push(check);
-    if (check.outcome !== "ok") throw new StoreWriteError(store.name, check.detail ?? check.outcome);
-  }
+  const checks = await writeCopies(stores, key, input.bytes, sha256, input.mediaType);
 
   try {
     return await db.transaction(async (tx) => {

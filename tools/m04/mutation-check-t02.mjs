@@ -20,6 +20,8 @@ const S3 = `${S}/s3-store.ts`;
 const OBJ = `${S}/object-store.ts`;
 const ART = `${S}/artifacts.ts`;
 const MIG = "db/migrations/0012_m04_artifact_storage.sql";
+// 0013 (M04-T03) replaced 0012's stored-record check with one that exempts derivatives.
+const MIG13 = "db/migrations/0013_m04_parsed_derivatives.sql";
 
 /** [name, file, [[find, replace], ...], tests] */
 const MUTATIONS = [
@@ -144,7 +146,7 @@ const MUTATIONS = [
     [["raise exception 'fixity_event is append-only';", "return null;"]],
     [ART_T],
   ],
-  ["db: stored record may lack rights", MIG, [["and acquisition_rights is not null)", ")"]], [ART_T]],
+  ["db: stored record may lack rights", MIG13, [["and acquisition_rights is not null)", ")"]], [ART_T]],
   [
     "db: same bytes stored twice for one owner",
     MIG,
@@ -188,7 +190,11 @@ for (const [name, file, edits, tests] of chosen) {
       file,
       edits.reduce((text, [find, replace]) => text.replace(find, replace), original),
     );
-    result = run(process.execPath, ["--test", ...tests]);
+    // --test-force-exit: a test that fails part-way can leave a handle open; the run must still end
+    // with its tally (one run of this file hung three mutants until the outer timeout).
+    const started = Date.now();
+    result = run(process.execPath, ["--test", "--test-force-exit", ...tests]);
+    result.seconds = Math.round((Date.now() - started) / 1000);
   } finally {
     writeFileSync(file, original);
   }
@@ -199,7 +205,7 @@ for (const [name, file, edits, tests] of chosen) {
   const which = tests.map((t) => t.replace(`${T}/`, "")).join(" + ");
   const first = /^\s*✖ (.+?) \(\d[\d.]*ms\)$/m.exec(result.stdout ?? "")?.[1] ?? "";
   console.log(
-    `${name.padEnd(46)} -> ${which}: exit ${result.status}, ${failed} failed  ${caught ? "CAUGHT" : "SURVIVED"}${first ? `\n    first failing test: ${first}` : ""}`,
+    `${name.padEnd(46)} -> ${which}: exit ${result.status}, ${failed} failed, ${result.seconds} s${result.error ? `, ${result.error.code ?? result.error.message}` : ""}  ${caught ? "CAUGHT" : "SURVIVED"}${first ? `\n    first failing test: ${first}` : ""}`,
   );
 }
 const restored = files.every((f) => hash(f) === before.get(f));
